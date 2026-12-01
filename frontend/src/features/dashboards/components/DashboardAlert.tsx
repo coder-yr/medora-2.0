@@ -11,10 +11,10 @@ interface DashboardAlertProps {
 }
 
 const stylesMap = {
-  warning: { bg: '#fffbeb', border: '#fef3c7', text: '#92400e', icon: AlertTriangle, iconColor: '#d97706' },
-  danger: { bg: '#fef2f2', border: '#fee2e2', text: '#991b1b', icon: AlertCircle, iconColor: '#dc2626' },
-  info: { bg: '#f0f9ff', border: '#e0f2fe', text: '#0369a1', icon: Info, iconColor: '#0284c7' },
-  success: { bg: '#ecfdf5', border: '#d1fae5', text: '#065f46', icon: CheckCircle2, iconColor: '#059669' },
+  warning: { bg: '#FFFBEB', border: '#FDE68A', text: '#B45309', icon: AlertTriangle, iconColor: '#D97706' },
+  danger: { bg: '#FEF2F2', border: '#FECACA', text: '#B91C1C', icon: AlertCircle, iconColor: '#DC2626' },
+  info: { bg: '#F0F9FF', border: '#BAE6FD', text: '#0369A1', icon: Info, iconColor: '#0369A1' },
+  success: { bg: '#F0FDF4', border: '#BBF7D0', text: '#15803D', icon: CheckCircle2, iconColor: '#15803D' },
 };
 
 export const DashboardAlert: React.FC<DashboardAlertProps> = ({

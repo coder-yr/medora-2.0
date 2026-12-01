@@ -84,7 +84,7 @@ export const ChangePasswordModal: React.FC<ChangePasswordModalProps> = ({
         </button>
 
         <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 16 }}>
-          <div style={{ background: '#e0f2fe', color: '#0284c7', padding: 8, borderRadius: 8 }}>
+          <div style={{ background: 'var(--primary-soft)', color: 'var(--primary)', padding: 8, borderRadius: 8 }}>
             <Lock size={20} />
           </div>
           <div>

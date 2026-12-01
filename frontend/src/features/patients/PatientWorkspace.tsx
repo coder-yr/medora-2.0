@@ -468,7 +468,7 @@ export const PatientWorkspace: React.FC<PatientWorkspaceProps> = ({
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 12 }}>
         <div>
           <h2 style={{ fontSize: 20, fontWeight: 700, margin: 0, display: 'flex', alignItems: 'center', gap: 8 }}>
-            <Users size={22} style={{ color: '#0284c7' }} />
+            <Users size={22} style={{ color: 'var(--primary)' }} />
             Outpatient Patient Central Registry
           </h2>
           <p style={{ margin: '4px 0 0 0', fontSize: 13, color: 'var(--text-muted)' }}>
@@ -571,7 +571,7 @@ export const PatientWorkspace: React.FC<PatientWorkspaceProps> = ({
               ) : (
                 patients.map((p) => (
                   <tr key={p.id} style={{ borderBottom: '1px solid var(--border-color)' }}>
-                    <td style={{ padding: '12px 16px', fontWeight: 700, color: '#0284c7' }}>
+                    <td style={{ padding: '12px 16px', fontWeight: 700, color: 'var(--primary)' }}>
                       #{p.patientId || p.id}
                     </td>
                     <td style={{ padding: '12px 16px' }}>
@@ -624,7 +624,7 @@ export const PatientWorkspace: React.FC<PatientWorkspaceProps> = ({
                         {onBookAppointment && (
                           <button
                             className="btn btn-secondary"
-                            style={{ padding: '5px 8px', fontSize: 12, color: '#0284c7' }}
+                            style={{ padding: '5px 8px', fontSize: 12, color: 'var(--primary)' }}
                             onClick={() => onBookAppointment(p)}
                             title="Book Outpatient Appointment"
                           >
@@ -700,7 +700,7 @@ export const PatientWorkspace: React.FC<PatientWorkspaceProps> = ({
             </button>
 
             <h3 style={{ margin: '0 0 16px 0', fontSize: 18, fontWeight: 700, display: 'flex', alignItems: 'center', gap: 8 }}>
-              <Plus size={20} style={{ color: '#0284c7' }} />
+              <Plus size={20} style={{ color: 'var(--primary)' }} />
               Register Outpatient Hospital Patient
             </h3>
 
@@ -762,7 +762,7 @@ export const PatientWorkspace: React.FC<PatientWorkspaceProps> = ({
             <form onSubmit={handleRegisterPatient}>
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 14 }}>
                 {/* SECTION 1: Demographics */}
-                <div style={{ gridColumn: 'span 2', fontWeight: 600, fontSize: 13, color: '#0284c7', borderBottom: '1px solid var(--border-color)', paddingBottom: 4, marginTop: 4 }}>
+                <div style={{ gridColumn: 'span 2', fontWeight: 600, fontSize: 13, color: 'var(--primary)', borderBottom: '1px solid var(--border-color)', paddingBottom: 4, marginTop: 4 }}>
                   1. Patient Demographics
                 </div>
 
@@ -886,7 +886,7 @@ export const PatientWorkspace: React.FC<PatientWorkspaceProps> = ({
                 </div>
 
                 {/* SECTION 2: Emergency Contact */}
-                <div style={{ gridColumn: 'span 2', fontWeight: 600, fontSize: 13, color: '#0284c7', borderBottom: '1px solid var(--border-color)', paddingBottom: 4, marginTop: 10 }}>
+                <div style={{ gridColumn: 'span 2', fontWeight: 600, fontSize: 13, color: 'var(--primary)', borderBottom: '1px solid var(--border-color)', paddingBottom: 4, marginTop: 10 }}>
                   2. Emergency Contact
                 </div>
 
@@ -924,7 +924,7 @@ export const PatientWorkspace: React.FC<PatientWorkspaceProps> = ({
                 </div>
 
                 {/* SECTION 3: Clinical Background & Alerts */}
-                <div style={{ gridColumn: 'span 2', fontWeight: 600, fontSize: 13, color: '#0284c7', borderBottom: '1px solid var(--border-color)', paddingBottom: 4, marginTop: 10 }}>
+                <div style={{ gridColumn: 'span 2', fontWeight: 600, fontSize: 13, color: 'var(--primary)', borderBottom: '1px solid var(--border-color)', paddingBottom: 4, marginTop: 10 }}>
                   3. Clinical Background & Alerts
                 </div>
 
@@ -1038,7 +1038,7 @@ export const PatientWorkspace: React.FC<PatientWorkspaceProps> = ({
 
             {/* Profile Header */}
             <div style={{ display: 'flex', alignItems: 'center', gap: 14, marginBottom: 16 }}>
-              <div style={{ width: 52, height: 52, borderRadius: 26, background: '#e0f2fe', color: '#0284c7', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 700, fontSize: 20 }}>
+              <div style={{ width: 52, height: 52, borderRadius: 26, background: 'var(--primary-soft)', color: 'var(--primary)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 700, fontSize: 20 }}>
                 {selectedPatient.name.charAt(0).toUpperCase()}
               </div>
               <div style={{ flex: 1 }}>
@@ -1067,9 +1067,9 @@ export const PatientWorkspace: React.FC<PatientWorkspaceProps> = ({
                   fontSize: 13,
                   fontWeight: 600,
                   border: 'none',
-                  borderBottom: activeTab === 'demographics' ? '2px solid #0284c7' : '2px solid transparent',
+                  borderBottom: activeTab === 'demographics' ? '2px solid var(--primary)' : '2px solid transparent',
                   background: 'none',
-                  color: activeTab === 'demographics' ? '#0284c7' : 'var(--text-muted)',
+                  color: activeTab === 'demographics' ? 'var(--primary)' : 'var(--text-muted)',
                   cursor: 'pointer',
                   display: 'flex',
                   alignItems: 'center',
@@ -1086,9 +1086,9 @@ export const PatientWorkspace: React.FC<PatientWorkspaceProps> = ({
                   fontSize: 13,
                   fontWeight: 600,
                   border: 'none',
-                  borderBottom: activeTab === 'clinical' ? '2px solid #0284c7' : '2px solid transparent',
+                  borderBottom: activeTab === 'clinical' ? '2px solid var(--primary)' : '2px solid transparent',
                   background: 'none',
-                  color: activeTab === 'clinical' ? '#0284c7' : 'var(--text-muted)',
+                  color: activeTab === 'clinical' ? 'var(--primary)' : 'var(--text-muted)',
                   cursor: 'pointer',
                   display: 'flex',
                   alignItems: 'center',
@@ -1105,9 +1105,9 @@ export const PatientWorkspace: React.FC<PatientWorkspaceProps> = ({
                   fontSize: 13,
                   fontWeight: 600,
                   border: 'none',
-                  borderBottom: activeTab === 'encounters' ? '2px solid #0284c7' : '2px solid transparent',
+                  borderBottom: activeTab === 'encounters' ? '2px solid var(--primary)' : '2px solid transparent',
                   background: 'none',
-                  color: activeTab === 'encounters' ? '#0284c7' : 'var(--text-muted)',
+                  color: activeTab === 'encounters' ? 'var(--primary)' : 'var(--text-muted)',
                   cursor: 'pointer',
                   display: 'flex',
                   alignItems: 'center',
@@ -1124,9 +1124,9 @@ export const PatientWorkspace: React.FC<PatientWorkspaceProps> = ({
                   fontSize: 13,
                   fontWeight: 600,
                   border: 'none',
-                  borderBottom: activeTab === 'documents' ? '2px solid #0284c7' : '2px solid transparent',
+                  borderBottom: activeTab === 'documents' ? '2px solid var(--primary)' : '2px solid transparent',
                   background: 'none',
-                  color: activeTab === 'documents' ? '#0284c7' : 'var(--text-muted)',
+                  color: activeTab === 'documents' ? 'var(--primary)' : 'var(--text-muted)',
                   cursor: 'pointer',
                   display: 'flex',
                   alignItems: 'center',
@@ -1181,7 +1181,7 @@ export const PatientWorkspace: React.FC<PatientWorkspaceProps> = ({
                       </div>
                       <div>
                         <span style={{ fontSize: 11, color: 'var(--text-muted)', display: 'block' }}>PHONE NUMBER</span>
-                        <a href={`tel:${selectedPatient.emergencyContactPhone}`} style={{ color: '#0284c7', fontWeight: 600 }}>
+                        <a href={`tel:${selectedPatient.emergencyContactPhone}`} style={{ color: 'var(--primary)', fontWeight: 600 }}>
                           {selectedPatient.emergencyContactPhone}
                         </a>
                       </div>
@@ -1328,9 +1328,9 @@ export const PatientWorkspace: React.FC<PatientWorkspaceProps> = ({
                   <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
                     {/* Summary Counters */}
                     <div style={{ display: 'grid', gridTemplateColumns: 'repeat(5, 1fr)', gap: 10 }}>
-                      <div style={{ background: '#f0f9ff', padding: 12, borderRadius: 8, textAlign: 'center' }}>
-                        <div style={{ fontSize: 18, fontWeight: 700, color: '#0284c7' }}>{encounters.summary.totalAppointments}</div>
-                        <div style={{ fontSize: 11, color: '#0369a1' }}>Appointments</div>
+                      <div style={{ background: 'var(--primary-soft)', padding: 12, borderRadius: 8, textAlign: 'center' }}>
+                        <div style={{ fontSize: 18, fontWeight: 700, color: 'var(--primary)' }}>{encounters.summary.totalAppointments}</div>
+                        <div style={{ fontSize: 11, color: 'var(--primary)' }}>Appointments</div>
                       </div>
                       <div style={{ background: '#fdf4ff', padding: 12, borderRadius: 8, textAlign: 'center' }}>
                         <div style={{ fontSize: 18, fontWeight: 700, color: '#a855f7' }}>{encounters.summary.totalConsultations}</div>
@@ -1387,9 +1387,9 @@ export const PatientWorkspace: React.FC<PatientWorkspaceProps> = ({
                       ))}
 
                       {encounters.appointments.map((a) => (
-                        <div key={`a-${a.id}`} style={{ borderLeft: '4px solid #0284c7', background: '#f0f9ff', padding: 12, borderRadius: '0 8px 8px 0', fontSize: 13 }}>
+                        <div key={`a-${a.id}`} style={{ borderLeft: '4px solid var(--primary)', background: 'var(--primary-soft)', padding: 12, borderRadius: '0 8px 8px 0', fontSize: 13 }}>
                           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                            <span style={{ fontWeight: 600, display: 'flex', alignItems: 'center', gap: 6, color: '#0369a1' }}>
+                            <span style={{ fontWeight: 600, display: 'flex', alignItems: 'center', gap: 6, color: 'var(--primary)' }}>
                               <Calendar size={15} /> Appointment #{a.id} {a.doctorName ? `with ${a.doctorName}` : ''}
                             </span>
                             <span style={{ fontSize: 11, color: 'var(--text-muted)' }}>{a.date} {a.time ? `at ${a.time}` : ''}</span>
@@ -1529,7 +1529,7 @@ export const PatientWorkspace: React.FC<PatientWorkspaceProps> = ({
                       <div key={d.id} className="card" style={{ padding: 12, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                         <div>
                           <div style={{ fontWeight: 600, fontSize: 13, display: 'flex', alignItems: 'center', gap: 8 }}>
-                            <FileText size={16} style={{ color: '#0284c7' }} />
+                            <FileText size={16} style={{ color: 'var(--primary)' }} />
                             {d.title}
                             <span className="badge" style={{ fontSize: 11, background: '#f1f5f9', color: '#475569' }}>
                               {d.documentType}

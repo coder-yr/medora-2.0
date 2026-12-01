@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { MEDORA_COLORS } from '../../theme/tokens';
 
 export const formatINR = (amount: number | null | undefined): string => {
   if (amount === null || amount === undefined || !Number.isFinite(amount)) {
@@ -47,7 +48,7 @@ export const TrendLineChart: React.FC<TrendLineChartProps> = ({
 
   if (!data || data.length === 0) {
     return (
-      <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+      <div className="rounded-xl border border-slate-200 bg-white p-5">
         <div className="mb-3">
           <h3 className="text-sm font-semibold text-slate-900">{title}</h3>
           {subtitle && <p className="text-xs text-slate-500">{subtitle}</p>}
@@ -87,7 +88,7 @@ export const TrendLineChart: React.FC<TrendLineChartProps> = ({
   const labelStep = Math.max(1, Math.ceil(data.length / 6));
 
   return (
-    <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+    <div className="rounded-xl border border-slate-200 bg-white p-5">
       <div className="mb-3 flex flex-wrap items-start justify-between gap-2">
         <div>
           <h3 className="text-sm font-semibold text-slate-900">{title}</h3>
@@ -227,11 +228,11 @@ export const BarComparisonChart: React.FC<BarComparisonChartProps> = ({
   items,
   valueFormatter = formatIndianNumber,
   emptyMessage = 'No data available for the selected filters.',
-  barColor = '#0284c7',
+  barColor = MEDORA_COLORS.primary,
 }) => {
   if (!items || items.length === 0) {
     return (
-      <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+      <div className="rounded-xl border border-slate-200 bg-white p-5">
         <div className="mb-3">
           <h3 className="text-sm font-semibold text-slate-900">{title}</h3>
           {subtitle && <p className="text-xs text-slate-500">{subtitle}</p>}
@@ -246,7 +247,7 @@ export const BarComparisonChart: React.FC<BarComparisonChartProps> = ({
   const maxVal = Math.max(1, ...items.map((i) => i.value));
 
   return (
-    <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+    <div className="rounded-xl border border-slate-200 bg-white p-5">
       <div className="mb-4">
         <h3 className="text-sm font-semibold text-slate-900">{title}</h3>
         {subtitle && <p className="text-xs text-slate-500">{subtitle}</p>}
@@ -309,7 +310,7 @@ export const DonutBreakdownChart: React.FC<DonutBreakdownChartProps> = ({
 
   if (nonZero.length === 0 || total <= 0) {
     return (
-      <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+      <div className="rounded-xl border border-slate-200 bg-white p-5">
         <div className="mb-3">
           <h3 className="text-sm font-semibold text-slate-900">{title}</h3>
           {subtitle && <p className="text-xs text-slate-500">{subtitle}</p>}
@@ -326,7 +327,7 @@ export const DonutBreakdownChart: React.FC<DonutBreakdownChartProps> = ({
   let cumulative = 0;
 
   return (
-    <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+    <div className="rounded-xl border border-slate-200 bg-white p-5">
       <div className="mb-4">
         <h3 className="text-sm font-semibold text-slate-900">{title}</h3>
         {subtitle && <p className="text-xs text-slate-500">{subtitle}</p>}

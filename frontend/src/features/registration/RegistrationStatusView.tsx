@@ -6,11 +6,8 @@ import {
   Clock,
   XCircle,
   Building2,
-  AlertTriangle,
   ArrowRight,
-  Shield,
   Stethoscope,
-  Sparkles,
 } from 'lucide-react';
 import { getApiBaseUrl } from '../../config/api';
 
@@ -106,16 +103,16 @@ export const RegistrationStatusView: React.FC = () => {
         {/* Top Header */}
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 28 }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-            <div style={{ width: 40, height: 40, borderRadius: 10, background: '#0284c7', color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+            <div style={{ width: 40, height: 40, borderRadius: 10, background: 'var(--primary)', color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
               <Stethoscope size={24} />
             </div>
             <div>
-              <h1 style={{ margin: 0, fontSize: 18, fontWeight: 700, color: '#0f172a' }}>MEDORA 2.0</h1>
-              <p style={{ margin: 0, fontSize: 12, color: '#64748b' }}>Application Tracking</p>
+              <h1 style={{ margin: 0, fontSize: 18, fontWeight: 700, color: 'var(--text-main)' }}>MEDORA 2.0</h1>
+              <p style={{ margin: 0, fontSize: 12, color: 'var(--text-muted)' }}>Application Tracking</p>
             </div>
           </div>
           <div style={{ display: 'flex', gap: 12, fontSize: 13 }}>
-            <Link to="/register-organization" style={{ color: '#0284c7', textDecoration: 'none', fontWeight: 600 }}>
+            <Link to="/register-organization" style={{ color: 'var(--primary)', textDecoration: 'none', fontWeight: 600 }}>
               + Register Organization
             </Link>
             <span style={{ color: '#cbd5e1' }}>•</span>
@@ -151,7 +148,7 @@ export const RegistrationStatusView: React.FC = () => {
               style={{
                 padding: '10px 20px',
                 borderRadius: 8,
-                background: loading ? '#94a3b8' : '#0284c7',
+                background: loading ? '#94a3b8' : 'var(--primary)',
                 color: '#ffffff',
                 border: 'none',
                 fontWeight: 600,
@@ -240,7 +237,7 @@ export const RegistrationStatusView: React.FC = () => {
                       {data.isEmailVerified ? '✓ Confirmed' : 'Waiting for verification token confirmation'}
                     </span>
                     {!data.isEmailVerified && (
-                      <Link to="/verify-email" style={{ fontSize: 12, color: '#0284c7', marginLeft: 10, fontWeight: 600 }}>
+                      <Link to="/verify-email" style={{ fontSize: 12, color: 'var(--primary)', marginLeft: 10, fontWeight: 600 }}>
                         Verify Now →
                       </Link>
                     )}

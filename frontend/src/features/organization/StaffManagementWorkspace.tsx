@@ -336,7 +336,7 @@ export const StaffManagementWorkspace: React.FC = () => {
               setShowInviteModal(true);
             }}
             className="btn btn-primary"
-            style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 13, padding: '8px 16px', background: '#0284c7', borderColor: '#0369a1' }}
+            style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 13, padding: '8px 16px' }}
           >
             <UserPlus size={16} /> Invite Staff Member
           </button>
@@ -344,17 +344,17 @@ export const StaffManagementWorkspace: React.FC = () => {
       </div>
 
       {/* Staff Table Card */}
-      <div className="card" style={{ borderRadius: 12, border: '1px solid #e2e8f0', background: '#ffffff', overflow: 'hidden' }}>
+      <div className="card" style={{ borderRadius: 12, border: '1px solid var(--border-color)', background: 'var(--bg-card)', overflow: 'hidden' }}>
         {/* Navigation Tabs */}
-        <div style={{ display: 'flex', borderBottom: '1px solid #e2e8f0', background: '#f8fafc', padding: '0 20px', gap: 8 }}>
+        <div style={{ display: 'flex', borderBottom: '1px solid var(--border-color)', background: 'var(--bg-main)', padding: '0 20px', gap: 8 }}>
           <button
             onClick={() => setActiveTab('staff')}
             style={{
               padding: '12px 16px',
               border: 'none',
               background: 'none',
-              borderBottom: activeTab === 'staff' ? '2px solid #0284c7' : '2px solid transparent',
-              color: activeTab === 'staff' ? '#0284c7' : '#64748b',
+              borderBottom: activeTab === 'staff' ? '2px solid var(--primary)' : '2px solid transparent',
+              color: activeTab === 'staff' ? 'var(--primary)' : 'var(--text-muted)',
               fontWeight: activeTab === 'staff' ? 700 : 500,
               fontSize: 13.5,
               cursor: 'pointer',
@@ -368,8 +368,8 @@ export const StaffManagementWorkspace: React.FC = () => {
               padding: '12px 16px',
               border: 'none',
               background: 'none',
-              borderBottom: activeTab === 'invitations' ? '2px solid #0284c7' : '2px solid transparent',
-              color: activeTab === 'invitations' ? '#0284c7' : '#64748b',
+              borderBottom: activeTab === 'invitations' ? '2px solid var(--primary)' : '2px solid transparent',
+              color: activeTab === 'invitations' ? 'var(--primary)' : 'var(--text-muted)',
               fontWeight: activeTab === 'invitations' ? 700 : 500,
               fontSize: 13.5,
               cursor: 'pointer',
@@ -590,9 +590,9 @@ export const StaffManagementWorkspace: React.FC = () => {
                               style={{
                                 padding: '4px 10px',
                                 fontSize: 12,
-                                color: '#0284c7',
-                                borderColor: '#bae6fd',
-                                background: '#f0f9ff',
+                                color: 'var(--primary)',
+                                borderColor: '#99f6e4',
+                                background: 'var(--primary-soft)',
                               }}
                             >
                               Re-issue Link
@@ -648,7 +648,7 @@ export const StaffManagementWorkspace: React.FC = () => {
           >
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                <UserPlus size={20} color="#0284c7" />
+                <UserPlus size={20} color="var(--primary)" />
                 <h3 style={{ margin: 0, fontSize: 18, fontWeight: 700 }}>Invite Staff Member</h3>
               </div>
               <button
@@ -683,13 +683,13 @@ export const StaffManagementWorkspace: React.FC = () => {
                     type="button"
                     onClick={copyToClipboard}
                     className="btn btn-primary"
-                    style={{ display: 'flex', alignItems: 'center', gap: 6, whiteSpace: 'nowrap', padding: '9px 16px', fontWeight: 700, background: '#0284c7', borderColor: '#0369a1' }}
+                    style={{ display: 'flex', alignItems: 'center', gap: 6, whiteSpace: 'nowrap', padding: '9px 16px', fontWeight: 700 }}
                   >
                     {copied ? <Check size={15} color="#ffffff" /> : <Copy size={15} />}
                     {copied ? 'Copied!' : 'Copy Link'}
                   </button>
                 </div>
-                <div style={{ fontSize: 11.5, color: '#64748b', marginBottom: 20 }}>
+                <div style={{ fontSize: 11.5, color: 'var(--text-muted)', marginBottom: 20 }}>
                   Click inside the field to select all or use the Copy Link button to copy the activation URL directly to your clipboard.
                 </div>
 
@@ -697,7 +697,7 @@ export const StaffManagementWorkspace: React.FC = () => {
                   <button
                     onClick={() => setShowInviteModal(false)}
                     className="btn btn-primary"
-                    style={{ fontSize: 13, background: '#0284c7', borderColor: '#0369a1' }}
+                    style={{ fontSize: 13 }}
                   >
                     Done
                   </button>
@@ -786,7 +786,7 @@ export const StaffManagementWorkspace: React.FC = () => {
                     type="submit"
                     disabled={inviting}
                     className="btn btn-primary"
-                    style={{ fontSize: 13, background: '#0284c7', borderColor: '#0369a1' }}
+                    style={{ fontSize: 13 }}
                   >
                     {inviting ? 'Generating...' : 'Issue Invitation'}
                   </button>
@@ -867,7 +867,7 @@ export const StaffManagementWorkspace: React.FC = () => {
                   type="submit"
                   disabled={updatingRole}
                   className="btn btn-primary"
-                  style={{ fontSize: 13, background: '#0284c7', borderColor: '#0369a1' }}
+                  style={{ fontSize: 13 }}
                 >
                   {updatingRole ? 'Updating...' : 'Save Role'}
                 </button>

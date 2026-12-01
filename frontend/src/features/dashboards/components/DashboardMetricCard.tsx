@@ -25,13 +25,13 @@ const variantStyles: Record<
   MetricCardVariant,
   { bg: string; color: string; borderAccent?: string }
 > = {
-  primary: { bg: '#e0f2fe', color: '#0284c7' },
-  teal: { bg: '#ccfbf1', color: '#0d9488' },
-  emerald: { bg: '#d1fae5', color: '#059669' },
-  amber: { bg: '#fef3c7', color: '#d97706' },
-  rose: { bg: '#fee2e2', color: '#dc2626' },
-  purple: { bg: '#ede9fe', color: '#7c3aed' },
-  slate: { bg: '#f1f5f9', color: '#475569' },
+  primary: { bg: '#F0FDFA', color: '#0F766E' },
+  teal: { bg: '#F0FDFA', color: '#0F766E' },
+  emerald: { bg: '#DCFCE7', color: '#15803D' },
+  amber: { bg: '#FEF3C7', color: '#D97706' },
+  rose: { bg: '#FEE2E2', color: '#DC2626' },
+  purple: { bg: '#E0F2FE', color: '#0369A1' },
+  slate: { bg: '#F1F5F9', color: '#475569' },
 };
 
 export const DashboardMetricCard: React.FC<DashboardMetricCardProps> = ({
@@ -56,19 +56,17 @@ export const DashboardMetricCard: React.FC<DashboardMetricCardProps> = ({
         flexDirection: 'column',
         justifyContent: 'space-between',
         cursor: onClick ? 'pointer' : 'default',
-        transition: 'transform 0.15s ease, box-shadow 0.15s ease',
+        transition: 'border-color 0.15s ease',
         minHeight: 120,
       }}
       onMouseEnter={(e) => {
         if (onClick) {
-          e.currentTarget.style.transform = 'translateY(-2px)';
-          e.currentTarget.style.boxShadow = 'var(--shadow-md)';
+          e.currentTarget.style.borderColor = 'var(--primary)';
         }
       }}
       onMouseLeave={(e) => {
         if (onClick) {
-          e.currentTarget.style.transform = 'none';
-          e.currentTarget.style.boxShadow = 'var(--shadow-sm)';
+          e.currentTarget.style.borderColor = 'var(--border-color)';
         }
       }}
     >

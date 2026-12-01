@@ -749,7 +749,7 @@ export function PharmacyWorkspace({
                 <div className="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm hover:shadow-md transition">
                   <div className="flex items-center justify-between text-slate-500">
                     <span className="text-xs font-bold uppercase tracking-wider text-slate-400">Active Formulary</span>
-                    <div className="w-9 h-9 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center border border-blue-100">
+                    <div className="w-9 h-9 rounded-lg bg-teal-50 text-teal-700 flex items-center justify-center border border-teal-200">
                       <Package className="w-5 h-5" />
                     </div>
                   </div>
@@ -878,12 +878,12 @@ export function PharmacyWorkspace({
                 <div className="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
                   <div className="flex items-center justify-between mb-4 pb-3 border-b border-slate-100">
                     <h3 className="font-bold text-slate-900 text-base flex items-center gap-2">
-                      <ShoppingCart className="w-4 h-4 text-blue-600" />
+                      <ShoppingCart className="w-4 h-4 text-teal-700" />
                       Pending Purchase Orders
                     </h3>
                     <button
                       onClick={() => setActiveTab('purchases')}
-                      className="text-xs font-bold text-blue-700 hover:text-blue-800 hover:underline flex items-center gap-1 cursor-pointer"
+                      className="text-xs font-bold text-teal-700 hover:text-teal-800 hover:underline flex items-center gap-1 cursor-pointer"
                     >
                       Manage orders &rarr;
                     </button>
@@ -1103,7 +1103,7 @@ export function PharmacyWorkspace({
                         </div>
                         <div className="text-right">
                           <div className="text-xs text-slate-400">Dispensed</div>
-                          <span className="font-bold text-blue-600">
+                          <span className="font-bold text-teal-700">
                             {line.quantityDispensed} units
                           </span>
                         </div>
@@ -1201,7 +1201,7 @@ export function PharmacyWorkspace({
 
           {/* Receipt Modal */}
           {dispensationReceipt && (
-            <div className="fixed inset-0 bg-black/50 backdrop-blur-xs flex items-center justify-center z-50 p-4">
+            <div className="fixed inset-0 bg-slate-900/45 flex items-center justify-center z-50 p-4">
               <div className="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl space-y-4">
                 <div className="flex items-center justify-between pb-3 border-b">
                   <div className="flex items-center gap-2">
@@ -1403,7 +1403,7 @@ export function PharmacyWorkspace({
 
           {/* Modal: Register Opening Batch */}
           {showCreateBatchModal && (
-            <div className="fixed inset-0 bg-black/50 backdrop-blur-xs flex items-center justify-center z-50 p-4">
+            <div className="fixed inset-0 bg-slate-900/45 flex items-center justify-center z-50 p-4">
               <div className="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl space-y-4">
                 <div className="flex items-center justify-between pb-3 border-b">
                   <h3 className="font-bold text-slate-900 text-lg">Intake Medicine Batch</h3>
@@ -1637,7 +1637,7 @@ export function PharmacyWorkspace({
                               po.status === 'RECEIVED'
                                 ? 'bg-emerald-50 text-emerald-700'
                                 : po.status === 'ORDERED'
-                                ? 'bg-blue-50 text-blue-700'
+                                ? 'bg-sky-50 text-sky-700'
                                 : 'bg-amber-50 text-amber-700'
                             }`}
                           >
@@ -1702,7 +1702,7 @@ export function PharmacyWorkspace({
 
           {/* Modal: Create Purchase Order (PO) */}
           {showCreatePOModal && (
-            <div className="fixed inset-0 bg-black/50 backdrop-blur-xs flex items-center justify-center z-50 p-4">
+            <div className="fixed inset-0 bg-slate-900/45 flex items-center justify-center z-50 p-4">
               <div className="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl space-y-4">
                 <div className="flex items-center justify-between pb-3 border-b">
                   <h3 className="font-bold text-slate-900 text-lg">Create Purchase Order</h3>
@@ -1824,7 +1824,7 @@ export function PharmacyWorkspace({
                     <button
                       type="submit"
                       disabled={loading}
-                      className="px-5 py-2 bg-blue-600 text-white rounded-xl text-sm font-medium hover:bg-blue-700"
+                      className="px-5 py-2 bg-teal-700 text-white rounded-lg text-sm font-medium hover:bg-teal-800"
                     >
                       Issue Purchase Order
                     </button>
@@ -1836,7 +1836,7 @@ export function PharmacyWorkspace({
 
           {/* Modal: Create Goods Receipt (GRN) */}
           {showCreateGRNModal && (
-            <div className="fixed inset-0 bg-black/50 backdrop-blur-xs flex items-center justify-center z-50 p-4">
+            <div className="fixed inset-0 bg-slate-900/45 flex items-center justify-center z-50 p-4">
               <div className="bg-white rounded-2xl max-w-xl w-full p-6 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto">
                 <div className="flex items-center justify-between pb-3 border-b">
                   <h3 className="font-bold text-slate-900 text-lg">Receive Goods Receipt (GRN)</h3>
@@ -2156,8 +2156,8 @@ export function PharmacyWorkspace({
                           <span
                             className={`px-2 py-0.5 rounded-full text-xs font-semibold ${
                               r.returnType === 'PATIENT_RETURN'
-                                ? 'bg-blue-50 text-blue-800'
-                                : 'bg-purple-50 text-purple-800'
+                                ? 'bg-sky-50 text-sky-700'
+                                : 'bg-teal-50 text-teal-700'
                             }`}
                           >
                             {r.returnType}
@@ -2185,7 +2185,7 @@ export function PharmacyWorkspace({
 
           {/* Modal: Physical Stock Adjustment */}
           {showAdjustmentModal && (
-            <div className="fixed inset-0 bg-black/50 backdrop-blur-xs flex items-center justify-center z-50 p-4">
+            <div className="fixed inset-0 bg-slate-900/45 flex items-center justify-center z-50 p-4">
               <div className="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4">
                 <div className="flex items-center justify-between pb-3 border-b">
                   <h3 className="font-bold text-slate-900 text-lg">Physical Stock Count Adjustment</h3>
@@ -2317,7 +2317,7 @@ export function PharmacyWorkspace({
 
           {/* Modal: Process Return */}
           {showReturnModal && (
-            <div className="fixed inset-0 bg-black/50 backdrop-blur-xs flex items-center justify-center z-50 p-4">
+            <div className="fixed inset-0 bg-slate-900/45 flex items-center justify-center z-50 p-4">
               <div className="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4">
                 <div className="flex items-center justify-between pb-3 border-b">
                   <h3 className="font-bold text-slate-900 text-lg">Process Pharmacy Return</h3>
@@ -2505,7 +2505,7 @@ export function PharmacyWorkspace({
                 </div>
                 <div className="bg-white p-5 rounded-2xl border">
                   <div className="text-xs text-slate-500 font-medium">Potential Gross Margin</div>
-                  <div className="text-2xl font-bold text-blue-700 mt-1">
+                  <div className="text-2xl font-bold text-teal-700 mt-1">
                     ${valuation.potentialProfit.toLocaleString()}
                   </div>
                 </div>
@@ -2701,7 +2701,7 @@ export function PharmacyWorkspace({
                               m.movementType.includes('RECEIPT') || m.movementType.includes('IN')
                                 ? 'bg-emerald-50 text-emerald-700'
                                 : m.movementType.includes('DISPENSING')
-                                ? 'bg-blue-50 text-blue-700'
+                                ? 'bg-sky-50 text-sky-700'
                                 : 'bg-slate-100 text-slate-700'
                             }`}
                           >

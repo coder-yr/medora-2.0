@@ -506,7 +506,7 @@ export const PlatformAdminWorkspace: React.FC = () => {
           <button
             onClick={() => setShowProvisionModal(true)}
             className="btn btn-primary"
-            style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 13, padding: '8px 16px', background: '#4f46e5', borderColor: '#4338ca' }}
+            style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 13, padding: '8px 16px' }}
           >
             <Plus size={16} /> Provision Organization
           </button>
@@ -515,51 +515,51 @@ export const PlatformAdminWorkspace: React.FC = () => {
 
       {/* Global Analytics Cards */}
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: 16, marginBottom: 24 }}>
-        <div className="card" style={{ padding: 18, borderRadius: 12, border: '1px solid #e2e8f0', background: '#ffffff' }}>
-          <div style={{ fontSize: 12, fontWeight: 600, color: '#64748b', textTransform: 'uppercase' }}>Total Organizations</div>
-          <div style={{ fontSize: 26, fontWeight: 800, color: '#0f172a', marginTop: 4 }}>
+        <div className="card" style={{ padding: 18, borderRadius: 12, border: '1px solid var(--border-color)', background: 'var(--bg-card)' }}>
+          <div style={{ fontSize: 12, fontWeight: 600, color: 'var(--text-muted)', textTransform: 'uppercase' }}>Total Organizations</div>
+          <div style={{ fontSize: 26, fontWeight: 800, color: 'var(--text-main)', marginTop: 4 }}>
             {analytics?.totalOrganizations ?? organizations.length}
           </div>
-          <div style={{ fontSize: 12, color: '#10b981', marginTop: 2, display: 'flex', alignItems: 'center', gap: 4 }}>
+          <div style={{ fontSize: 12, color: 'var(--success)', marginTop: 2, display: 'flex', alignItems: 'center', gap: 4 }}>
             <CheckCircle2 size={13} /> {analytics?.activeOrganizations ?? organizations.filter((o) => o.status === 'ACTIVE').length} Active
           </div>
         </div>
 
-        <div className="card" style={{ padding: 18, borderRadius: 12, border: '1px solid #e2e8f0', background: '#ffffff' }}>
-          <div style={{ fontSize: 12, fontWeight: 600, color: '#64748b', textTransform: 'uppercase' }}>Suspended Tenancies</div>
-          <div style={{ fontSize: 26, fontWeight: 800, color: '#e11d48', marginTop: 4 }}>
+        <div className="card" style={{ padding: 18, borderRadius: 12, border: '1px solid var(--border-color)', background: 'var(--bg-card)' }}>
+          <div style={{ fontSize: 12, fontWeight: 600, color: 'var(--text-muted)', textTransform: 'uppercase' }}>Suspended Tenancies</div>
+          <div style={{ fontSize: 26, fontWeight: 800, color: 'var(--danger)', marginTop: 4 }}>
             {analytics?.suspendedOrganizations ?? organizations.filter((o) => o.status === 'SUSPENDED').length}
           </div>
-          <div style={{ fontSize: 12, color: '#64748b', marginTop: 2 }}>Enforced compliance holds</div>
+          <div style={{ fontSize: 12, color: 'var(--text-muted)', marginTop: 2 }}>Enforced compliance holds</div>
         </div>
 
-        <div className="card" style={{ padding: 18, borderRadius: 12, border: '1px solid #e2e8f0', background: '#ffffff' }}>
-          <div style={{ fontSize: 12, fontWeight: 600, color: '#64748b', textTransform: 'uppercase' }}>Hospital Campuses</div>
-          <div style={{ fontSize: 26, fontWeight: 800, color: '#2563eb', marginTop: 4 }}>
+        <div className="card" style={{ padding: 18, borderRadius: 12, border: '1px solid var(--border-color)', background: 'var(--bg-card)' }}>
+          <div style={{ fontSize: 12, fontWeight: 600, color: 'var(--text-muted)', textTransform: 'uppercase' }}>Hospital Campuses</div>
+          <div style={{ fontSize: 26, fontWeight: 800, color: 'var(--primary)', marginTop: 4 }}>
             {analytics?.totalBranches ?? 2}
           </div>
-          <div style={{ fontSize: 12, color: '#64748b', marginTop: 2 }}>Multi-branch locations</div>
+          <div style={{ fontSize: 12, color: 'var(--text-muted)', marginTop: 2 }}>Multi-branch locations</div>
         </div>
 
-        <div className="card" style={{ padding: 18, borderRadius: 12, border: '1px solid #e2e8f0', background: '#ffffff' }}>
-          <div style={{ fontSize: 12, fontWeight: 600, color: '#64748b', textTransform: 'uppercase' }}>Provisioned Staff</div>
-          <div style={{ fontSize: 26, fontWeight: 800, color: '#7c3aed', marginTop: 4 }}>
+        <div className="card" style={{ padding: 18, borderRadius: 12, border: '1px solid var(--border-color)', background: 'var(--bg-card)' }}>
+          <div style={{ fontSize: 12, fontWeight: 600, color: 'var(--text-muted)', textTransform: 'uppercase' }}>Provisioned Staff</div>
+          <div style={{ fontSize: 26, fontWeight: 800, color: 'var(--info)', marginTop: 4 }}>
             {analytics?.totalUsers ?? 5}
           </div>
-          <div style={{ fontSize: 12, color: '#64748b', marginTop: 2 }}>Platform-wide directory</div>
+          <div style={{ fontSize: 12, color: 'var(--text-muted)', marginTop: 2 }}>Platform-wide directory</div>
         </div>
 
-        <div className="card" style={{ padding: 18, borderRadius: 12, border: '1px solid #e2e8f0', background: '#ffffff' }}>
-          <div style={{ fontSize: 12, fontWeight: 600, color: '#64748b', textTransform: 'uppercase' }}>Active Break-Glass</div>
-          <div style={{ fontSize: 26, fontWeight: 800, color: analytics?.activeSupportGrants ? '#f59e0b' : '#059669', marginTop: 4 }}>
+        <div className="card" style={{ padding: 18, borderRadius: 12, border: '1px solid var(--border-color)', background: 'var(--bg-card)' }}>
+          <div style={{ fontSize: 12, fontWeight: 600, color: 'var(--text-muted)', textTransform: 'uppercase' }}>Active Break-Glass</div>
+          <div style={{ fontSize: 26, fontWeight: 800, color: analytics?.activeSupportGrants ? 'var(--warning)' : 'var(--success)', marginTop: 4 }}>
             {analytics?.activeSupportGrants ?? 0}
           </div>
-          <div style={{ fontSize: 12, color: '#64748b', marginTop: 2 }}>Time-limited clinical grants</div>
+          <div style={{ fontSize: 12, color: 'var(--text-muted)', marginTop: 2 }}>Time-limited clinical grants</div>
         </div>
       </div>
 
       {/* Workspace Tabs */}
-      <div style={{ display: 'flex', borderBottom: '1px solid #e2e8f0', marginBottom: 20 }}>
+      <div style={{ display: 'flex', borderBottom: '1px solid var(--border-color)', marginBottom: 20 }}>
         <button
           onClick={() => setActiveTab('organizations')}
           style={{
@@ -568,8 +568,8 @@ export const PlatformAdminWorkspace: React.FC = () => {
             fontWeight: 600,
             background: 'none',
             border: 'none',
-            borderBottom: activeTab === 'organizations' ? '3px solid #4f46e5' : '3px solid transparent',
-            color: activeTab === 'organizations' ? '#4f46e5' : '#64748b',
+            borderBottom: activeTab === 'organizations' ? '3px solid var(--primary)' : '3px solid transparent',
+            color: activeTab === 'organizations' ? 'var(--primary)' : 'var(--text-muted)',
             cursor: 'pointer',
             display: 'flex',
             alignItems: 'center',
@@ -587,8 +587,8 @@ export const PlatformAdminWorkspace: React.FC = () => {
             fontWeight: 600,
             background: 'none',
             border: 'none',
-            borderBottom: activeTab === 'registrations' ? '3px solid #0284c7' : '3px solid transparent',
-            color: activeTab === 'registrations' ? '#0284c7' : '#64748b',
+            borderBottom: activeTab === 'registrations' ? '3px solid var(--primary)' : '3px solid transparent',
+            color: activeTab === 'registrations' ? 'var(--primary)' : 'var(--text-muted)',
             cursor: 'pointer',
             display: 'flex',
             alignItems: 'center',
@@ -597,7 +597,7 @@ export const PlatformAdminWorkspace: React.FC = () => {
         >
           <Layers size={16} /> Registrations & Approvals ({registrations.length})
           {registrations.filter((r) => r.status === 'PENDING_APPROVAL').length > 0 && (
-            <span style={{ background: '#f59e0b', color: '#ffffff', fontSize: 11, fontWeight: 700, padding: '2px 7px', borderRadius: 10 }}>
+            <span style={{ background: 'var(--warning)', color: '#ffffff', fontSize: 11, fontWeight: 700, padding: '2px 7px', borderRadius: 10 }}>
               {registrations.filter((r) => r.status === 'PENDING_APPROVAL').length} Pending
             </span>
           )}
@@ -611,8 +611,8 @@ export const PlatformAdminWorkspace: React.FC = () => {
             fontWeight: 600,
             background: 'none',
             border: 'none',
-            borderBottom: activeTab === 'audit' ? '3px solid #4f46e5' : '3px solid transparent',
-            color: activeTab === 'audit' ? '#4f46e5' : '#64748b',
+            borderBottom: activeTab === 'audit' ? '3px solid var(--primary)' : '3px solid transparent',
+            color: activeTab === 'audit' ? 'var(--primary)' : 'var(--text-muted)',
             cursor: 'pointer',
             display: 'flex',
             alignItems: 'center',
@@ -684,16 +684,16 @@ export const PlatformAdminWorkspace: React.FC = () => {
                             fontWeight: 600,
                             background:
                               org.edition === 'ENTERPRISE'
-                                ? '#f3e8ff'
+                                ? 'var(--info-soft)'
                                 : org.edition === 'HOSPITAL'
-                                ? '#dbeafe'
-                                : '#e0f2fe',
+                                ? 'var(--primary-soft)'
+                                : 'var(--bg-subtle)',
                             color:
                               org.edition === 'ENTERPRISE'
-                                ? '#7e22ce'
+                                ? 'var(--info)'
                                 : org.edition === 'HOSPITAL'
-                                ? '#1d4ed8'
-                                : '#0284c7',
+                                ? 'var(--primary)'
+                                : 'var(--text-muted)',
                           }}
                         >
                           {org.edition}
@@ -830,7 +830,7 @@ export const PlatformAdminWorkspace: React.FC = () => {
                   })
                   .map((r) => (
                     <tr key={r.id} style={{ borderBottom: '1px solid #f1f5f9' }}>
-                      <td style={{ padding: '12px 14px', fontFamily: 'monospace', fontWeight: 700, color: '#0284c7' }}>
+                      <td style={{ padding: '12px 14px', fontFamily: 'monospace', fontWeight: 700, color: 'var(--primary)' }}>
                         {r.reference}
                       </td>
                       <td style={{ padding: '12px 14px' }}>
@@ -895,7 +895,7 @@ export const PlatformAdminWorkspace: React.FC = () => {
                                   setShowRegReviewModal(true);
                                 }}
                                 className="btn btn-primary"
-                                style={{ padding: '5px 10px', fontSize: 12, background: '#0284c7', borderColor: '#0284c7' }}
+                                style={{ padding: '5px 10px', fontSize: 12 }}
                               >
                                 Review & Approve
                               </button>
@@ -1041,7 +1041,7 @@ export const PlatformAdminWorkspace: React.FC = () => {
           >
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                <Building2 size={20} color="#4f46e5" />
+                <Building2 size={20} color="var(--primary)" />
                 <h3 style={{ margin: 0, fontSize: 18, fontWeight: 700 }}>Provision Organization</h3>
               </div>
               <button
@@ -1161,7 +1161,7 @@ export const PlatformAdminWorkspace: React.FC = () => {
                   type="submit"
                   disabled={provisioning}
                   className="btn btn-primary"
-                  style={{ fontSize: 13, background: '#4f46e5', borderColor: '#4338ca' }}
+                  style={{ fontSize: 13 }}
                 >
                   {provisioning ? 'Provisioning...' : 'Provision Organization & Admin'}
                 </button>
@@ -1177,7 +1177,7 @@ export const PlatformAdminWorkspace: React.FC = () => {
           style={{
             position: 'fixed',
             inset: 0,
-            background: 'rgba(15, 23, 42, 0.6)',
+            background: 'rgba(15, 23, 42, 0.5)',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
@@ -1187,22 +1187,22 @@ export const PlatformAdminWorkspace: React.FC = () => {
         >
           <div
             style={{
-              background: '#ffffff',
-              borderRadius: 16,
+              background: 'var(--bg-card)',
+              borderRadius: 12,
               maxWidth: 620,
               width: '100%',
               padding: 24,
-              boxShadow: '0 20px 25px -5px rgba(0, 0, 0, 0.15)',
+              border: '1px solid var(--border-color)',
               maxHeight: '90vh',
               overflowY: 'auto',
             }}
           >
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
               <div>
-                <h3 style={{ margin: 0, fontSize: 18, fontWeight: 700, color: '#0f172a' }}>
+                <h3 style={{ margin: 0, fontSize: 18, fontWeight: 700, color: 'var(--text-main)' }}>
                   {selectedOrg.name} — Module Entitlements
                 </h3>
-                <div style={{ fontSize: 12, color: '#64748b', marginTop: 2 }}>
+                <div style={{ fontSize: 12, color: 'var(--text-muted)', marginTop: 2 }}>
                   Code: <code>{selectedOrg.code}</code> | Edition: <strong>{selectedOrg.edition}</strong>
                 </div>
               </div>
@@ -1214,7 +1214,7 @@ export const PlatformAdminWorkspace: React.FC = () => {
               </button>
             </div>
 
-            <p style={{ fontSize: 13, color: '#475569', marginBottom: 16 }}>
+            <p style={{ fontSize: 13, color: 'var(--text-muted)', marginBottom: 16 }}>
               Enable or disable granular operational modules for this organization. Modules outside the subscribed edition will be blocked by the server-side EntitlementGuard.
             </p>
 
@@ -1228,8 +1228,8 @@ export const PlatformAdminWorkspace: React.FC = () => {
                     style={{
                       padding: '10px 12px',
                       borderRadius: 8,
-                      border: isEnabled ? '1px solid #c7d2fe' : '1px solid #e2e8f0',
-                      background: isEnabled ? '#eef2ff' : '#f8fafc',
+                      border: isEnabled ? '1px solid #99f6e4' : '1px solid var(--border-color)',
+                      background: isEnabled ? 'var(--primary-soft)' : 'var(--bg-main)',
                       cursor: 'pointer',
                       display: 'flex',
                       alignItems: 'center',
@@ -1243,7 +1243,7 @@ export const PlatformAdminWorkspace: React.FC = () => {
                       onChange={() => {}} // Handled by parent div
                       style={{ cursor: 'pointer' }}
                     />
-                    <span style={{ fontSize: 12.5, fontWeight: isEnabled ? 600 : 400, color: isEnabled ? '#3730a3' : '#475569' }}>
+                    <span style={{ fontSize: 12.5, fontWeight: isEnabled ? 600 : 400, color: isEnabled ? 'var(--primary)' : 'var(--text-muted)' }}>
                       {mod.label}
                     </span>
                   </div>
@@ -1256,7 +1256,7 @@ export const PlatformAdminWorkspace: React.FC = () => {
                 type="button"
                 onClick={() => setShowDetailModal(false)}
                 className="btn btn-primary"
-                style={{ fontSize: 13, background: '#4f46e5', borderColor: '#4338ca' }}
+                style={{ fontSize: 13 }}
               >
                 Done
               </button>
@@ -1422,7 +1422,7 @@ export const PlatformAdminWorkspace: React.FC = () => {
                 <h3 style={{ margin: 0, fontSize: 18, fontWeight: 700, color: '#0f172a' }}>
                   Review Organization Registration
                 </h3>
-                <span style={{ fontSize: 12, color: '#0284c7', fontFamily: 'monospace' }}>Ref: {selectedReg.reference}</span>
+                <span style={{ fontSize: 12, color: 'var(--primary)', fontFamily: 'monospace' }}>Ref: {selectedReg.reference}</span>
               </div>
               <button
                 onClick={() => setShowRegReviewModal(false)}
@@ -1497,7 +1497,7 @@ export const PlatformAdminWorkspace: React.FC = () => {
                 disabled={actionSubmitting}
                 onClick={() => void handleApproveRegistration(selectedReg)}
                 className="btn btn-primary"
-                style={{ fontSize: 13, background: '#0284c7', borderColor: '#0284c7' }}
+                style={{ fontSize: 13 }}
               >
                 {actionSubmitting ? 'Provisioning...' : 'Approve & Provision Tenant'}
               </button>
@@ -1638,7 +1638,7 @@ export const PlatformAdminWorkspace: React.FC = () => {
             <button
               onClick={() => setProvisionedNotice(null)}
               className="btn btn-primary"
-              style={{ width: '100%', padding: '10px', fontSize: 14, fontWeight: 600, background: '#0284c7', borderColor: '#0284c7' }}
+              style={{ width: '100%', padding: '10px', fontSize: 14, fontWeight: 600 }}
             >
               Done
             </button>

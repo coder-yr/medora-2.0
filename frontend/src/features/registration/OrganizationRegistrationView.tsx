@@ -1,20 +1,12 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import {
-  Building2,
   CheckCircle2,
-  Shield,
   ArrowRight,
   ArrowLeft,
   Mail,
-  Phone,
-  MapPin,
-  User,
-  Globe,
-  Award,
   AlertCircle,
   Stethoscope,
-  Sparkles,
   RotateCcw,
 } from 'lucide-react';
 import { getApiBaseUrl } from '../../config/api';
@@ -275,25 +267,25 @@ export const OrganizationRegistrationView: React.FC = () => {
 
           <div style={{ background: '#f1f5f9', borderRadius: 12, padding: '16px 20px', marginBottom: 24, textAlign: 'left' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 8 }}>
-              <span style={{ fontSize: 13, color: '#64748b', fontWeight: 500 }}>Tracking Reference</span>
-              <span style={{ fontSize: 14, fontWeight: 700, color: '#0284c7', fontFamily: 'monospace' }}>{registeredReference}</span>
+              <span style={{ fontSize: 13, color: 'var(--text-muted)', fontWeight: 500 }}>Tracking Reference</span>
+              <span style={{ fontSize: 14, fontWeight: 700, color: 'var(--primary)', fontFamily: 'monospace' }}>{registeredReference}</span>
             </div>
             <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 8 }}>
-              <span style={{ fontSize: 13, color: '#64748b', fontWeight: 500 }}>Organization Name</span>
-              <span style={{ fontSize: 13, fontWeight: 600, color: '#1e293b' }}>{form.organizationName}</span>
+              <span style={{ fontSize: 13, color: 'var(--text-muted)', fontWeight: 500 }}>Organization Name</span>
+              <span style={{ fontSize: 13, fontWeight: 600, color: 'var(--text-main)' }}>{form.organizationName}</span>
             </div>
             <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-              <span style={{ fontSize: 13, color: '#64748b', fontWeight: 500 }}>Applicant Work Email</span>
-              <span style={{ fontSize: 13, fontWeight: 600, color: '#1e293b' }}>{form.adminEmail}</span>
+              <span style={{ fontSize: 13, color: 'var(--text-muted)', fontWeight: 500 }}>Applicant Work Email</span>
+              <span style={{ fontSize: 13, fontWeight: 600, color: 'var(--text-main)' }}>{form.adminEmail}</span>
             </div>
           </div>
 
-          <div style={{ textAlign: 'left', background: '#eff6ff', border: '1px solid #bfdbfe', borderRadius: 12, padding: 16, marginBottom: 32 }}>
+          <div style={{ textAlign: 'left', background: 'var(--info-soft)', border: '1px solid #bae6fd', borderRadius: 12, padding: 16, marginBottom: 32 }}>
             <div style={{ display: 'flex', gap: 12 }}>
-              <Mail size={20} style={{ color: '#2563eb', flexShrink: 0, marginTop: 2 }} />
+              <Mail size={20} style={{ color: 'var(--info)', flexShrink: 0, marginTop: 2 }} />
               <div>
-                <p style={{ margin: 0, fontSize: 14, fontWeight: 600, color: '#1e40af' }}>Next Step: Verify Your Email</p>
-                <p style={{ margin: '4px 0 0', fontSize: 13, color: '#3b82f6' }}>
+                <p style={{ margin: 0, fontSize: 14, fontWeight: 600, color: 'var(--info)' }}>Next Step: Verify Your Email</p>
+                <p style={{ margin: '4px 0 0', fontSize: 13, color: 'var(--text-main)' }}>
                   A verification link has been dispatched to <strong>{form.adminEmail}</strong>. Please check your inbox and confirm your email to advance your application to Super Admin approval.
                 </p>
               </div>
@@ -324,7 +316,7 @@ export const OrganizationRegistrationView: React.FC = () => {
           <div style={{ display: 'flex', gap: 12 }}>
             <button
               onClick={() => navigate(`/registration-status/${registeredReference}`)}
-              style={{ flex: 1, padding: '12px 20px', borderRadius: 8, background: '#0284c7', color: '#ffffff', fontWeight: 600, border: 'none', cursor: 'pointer' }}
+              style={{ flex: 1, padding: '12px 20px', borderRadius: 8, background: 'var(--primary)', color: '#ffffff', fontWeight: 600, border: 'none', cursor: 'pointer' }}
             >
               Track Status
             </button>
@@ -341,17 +333,17 @@ export const OrganizationRegistrationView: React.FC = () => {
   }
 
   return (
-    <div style={{ minHeight: '100vh', background: '#f8fafc', padding: '32px 16px' }}>
+    <div style={{ minHeight: '100vh', background: 'var(--bg-main)', padding: '32px 16px' }}>
       <div style={{ maxWidth: 860, margin: '0 auto' }}>
         {/* Header */}
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 32 }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-            <div style={{ width: 44, height: 44, borderRadius: 10, background: '#0284c7', color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+            <div style={{ width: 44, height: 44, borderRadius: 10, background: 'var(--primary)', color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
               <Stethoscope size={26} />
             </div>
             <div>
-              <h1 style={{ margin: 0, fontSize: 20, fontWeight: 700, color: '#0f172a' }}>MEDORA 2.0</h1>
-              <p style={{ margin: 0, fontSize: 12, color: '#64748b' }}>Healthcare Platform Registration</p>
+              <h1 style={{ margin: 0, fontSize: 20, fontWeight: 700, color: 'var(--text-main)' }}>MEDORA 2.0</h1>
+              <p style={{ margin: 0, fontSize: 12, color: 'var(--text-muted)' }}>Healthcare Platform Registration</p>
             </div>
           </div>
           <div style={{ display: 'flex', alignItems: 'center', gap: 12, fontSize: 14 }}>
@@ -379,11 +371,11 @@ export const OrganizationRegistrationView: React.FC = () => {
                 <span style={{ color: '#cbd5e1' }}>•</span>
               </>
             )}
-            <Link to="/registration-status" style={{ color: '#0284c7', textDecoration: 'none', fontWeight: 500 }}>
+            <Link to="/registration-status" style={{ color: 'var(--primary)', textDecoration: 'none', fontWeight: 600 }}>
               Track Application
             </Link>
             <span style={{ color: '#cbd5e1' }}>•</span>
-            <Link to="/login" style={{ color: '#64748b', textDecoration: 'none' }}>
+            <Link to="/login" style={{ color: 'var(--text-muted)', textDecoration: 'none' }}>
               Sign In
             </Link>
           </div>
@@ -423,7 +415,7 @@ export const OrganizationRegistrationView: React.FC = () => {
                       width: 32,
                       height: 32,
                       borderRadius: '50%',
-                      background: isPast ? '#10b981' : isCurrent ? '#0284c7' : '#f1f5f9',
+                      background: isPast ? 'var(--success)' : isCurrent ? 'var(--primary)' : '#f1f5f9',
                       color: isPast || isCurrent ? '#ffffff' : '#64748b',
                       display: 'flex',
                       alignItems: 'center',
@@ -696,17 +688,17 @@ export const OrganizationRegistrationView: React.FC = () => {
                       style={{
                         padding: 18,
                         borderRadius: 12,
-                        border: isSelected ? '2px solid #0284c7' : '1px solid #e2e8f0',
-                        background: isSelected ? '#f0f9ff' : '#ffffff',
+                        border: isSelected ? '2px solid var(--primary)' : '1px solid var(--border-color)',
+                        background: isSelected ? 'var(--primary-soft)' : 'var(--bg-card)',
                         cursor: 'pointer',
                         transition: 'all 0.15s ease',
                       }}
                     >
                       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
-                        <h3 style={{ margin: 0, fontSize: 16, fontWeight: 700, color: isSelected ? '#0369a1' : '#0f172a' }}>
+                        <h3 style={{ margin: 0, fontSize: 16, fontWeight: 700, color: isSelected ? 'var(--primary)' : 'var(--text-main)' }}>
                           {ed.title}
                         </h3>
-                        <span style={{ fontSize: 11, fontWeight: 600, background: isSelected ? '#0284c7' : '#f1f5f9', color: isSelected ? '#ffffff' : '#64748b', padding: '3px 8px', borderRadius: 12 }}>
+                        <span style={{ fontSize: 11, fontWeight: 600, background: isSelected ? 'var(--primary)' : '#f1f5f9', color: isSelected ? '#ffffff' : 'var(--text-muted)', padding: '3px 8px', borderRadius: 12 }}>
                           {ed.badge}
                         </span>
                       </div>
@@ -816,7 +808,7 @@ export const OrganizationRegistrationView: React.FC = () => {
 
                 <div style={{ background: '#f8fafc', padding: 16, borderRadius: 10, border: '1px solid #e2e8f0' }}>
                   <h4 style={{ margin: '0 0 10px', fontSize: 13, color: '#64748b', textTransform: 'uppercase' }}>Subscription & Location</h4>
-                  <p style={{ margin: '0 0 4px', fontSize: 15, fontWeight: 700, color: '#0284c7' }}>{form.requestedEdition} Edition</p>
+                  <p style={{ margin: '0 0 4px', fontSize: 15, fontWeight: 700, color: 'var(--primary)' }}>{form.requestedEdition} Edition</p>
                   <p style={{ margin: '0 0 4px', fontSize: 13, color: '#334155' }}>City: {form.city}, {form.country}</p>
                   <p style={{ margin: '0 0 4px', fontSize: 13, color: '#334155' }}>Email: {form.organizationEmail}</p>
                   <p style={{ margin: 0, fontSize: 13, color: '#334155' }}>Phone: {form.contactPhone}</p>
@@ -909,7 +901,7 @@ export const OrganizationRegistrationView: React.FC = () => {
                   padding: '10px 24px',
                   borderRadius: 8,
                   border: 'none',
-                  background: '#0284c7',
+                  background: 'var(--primary)',
                   color: '#ffffff',
                   fontSize: 14,
                   fontWeight: 600,

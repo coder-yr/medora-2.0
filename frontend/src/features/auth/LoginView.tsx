@@ -255,69 +255,61 @@ export const LoginView: React.FC<LoginViewProps> = ({ apiBaseUrl, onLoginSuccess
       display: 'flex',
       alignItems: 'center',
       justifyContent: 'center',
-      background: 'radial-gradient(ellipse at 15% 15%, #e0f2fe 0%, #f0fdf4 35%, #f8fafc 85%)',
+      background: 'var(--bg-main)',
       padding: '24px 16px',
       position: 'relative',
-      overflow: 'hidden'
     }}>
-      {/* Decorative Background Accents */}
-      <div style={{
-        position: 'absolute',
-        top: -120,
-        right: -120,
-        width: 380,
-        height: 380,
-        borderRadius: '50%',
-        background: 'rgba(2, 132, 199, 0.08)',
-        filter: 'blur(50px)',
-        pointerEvents: 'none',
-      }} />
-      <div style={{
-        position: 'absolute',
-        bottom: -100,
-        left: -100,
-        width: 350,
-        height: 350,
-        borderRadius: '50%',
-        background: 'rgba(16, 185, 129, 0.08)',
-        filter: 'blur(50px)',
-        pointerEvents: 'none',
-      }} />
-
       <div style={{
         maxWidth: 480,
         width: '100%',
-        background: '#ffffff',
-        borderRadius: 20,
-        padding: '34px 32px',
-        boxShadow: '0 20px 40px -15px rgba(2, 132, 199, 0.08), 0 1px 3px 0 rgba(15, 23, 42, 0.06)',
-        border: '1px solid #e2e8f0',
+        background: 'var(--bg-card)',
+        borderRadius: 12,
+        padding: '32px',
+        boxShadow: 'var(--shadow-sm)',
+        border: '1px solid var(--border-color)',
         position: 'relative',
         zIndex: 1,
       }}>
+        {/* Back to Landing Link */}
+        <div style={{ marginBottom: 10 }}>
+          <Link
+            to="/"
+            style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: 6,
+              fontSize: 12.5,
+              fontWeight: 600,
+              color: 'var(--text-muted)',
+              textDecoration: 'none',
+            }}
+          >
+            ← Back to Medora Home
+          </Link>
+        </div>
+
         {/* Hospital Branding Header */}
         <div style={{ textAlign: 'center', marginBottom: 22 }}>
           <div style={{
             display: 'inline-flex',
             alignItems: 'center',
             justifyContent: 'center',
-            width: 56,
-            height: 56,
-            borderRadius: 16,
-            background: 'linear-gradient(135deg, #0284c7 0%, #0369a1 100%)',
+            width: 52,
+            height: 52,
+            borderRadius: 12,
+            background: 'var(--primary)',
             color: '#ffffff',
             marginBottom: 12,
-            boxShadow: '0 8px 18px rgba(2, 132, 199, 0.3)',
           }}>
-            <Stethoscope size={30} />
+            <Stethoscope size={28} />
           </div>
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, marginBottom: 4 }}>
-            <h1 style={{ fontSize: 24, fontWeight: 800, margin: 0, color: '#0f172a', letterSpacing: '-0.02em' }}>
+            <h1 style={{ fontSize: 24, fontWeight: 800, margin: 0, color: 'var(--text-main)', letterSpacing: '-0.02em' }}>
               MEDORA 2.0
             </h1>
             <span style={{
-              background: '#e0f2fe',
-              color: '#0284c7',
+              background: 'var(--primary-soft)',
+              color: 'var(--primary)',
               fontSize: 11,
               fontWeight: 700,
               padding: '2px 8px',
@@ -328,16 +320,16 @@ export const LoginView: React.FC<LoginViewProps> = ({ apiBaseUrl, onLoginSuccess
               Enterprise
             </span>
           </div>
-          <p style={{ margin: 0, fontSize: 13, color: '#64748b' }}>
+          <p style={{ margin: 0, fontSize: 13, color: 'var(--text-muted)' }}>
             Hospital Clinical & Operational Management
           </p>
 
           {/* Security & System Trust Badges */}
           <div style={{ display: 'flex', justifyContent: 'center', gap: 6, marginTop: 10, flexWrap: 'wrap' }}>
-            <span style={{ fontSize: 11, color: '#059669', background: '#ecfdf5', padding: '3px 8px', borderRadius: 9999, fontWeight: 600, display: 'inline-flex', alignItems: 'center', gap: 4 }}>
+            <span style={{ fontSize: 11, color: 'var(--success)', background: 'var(--success-soft)', padding: '3px 8px', borderRadius: 9999, fontWeight: 600, display: 'inline-flex', alignItems: 'center', gap: 4 }}>
               <Shield size={12} /> Zero-Trust RBAC
             </span>
-            <span style={{ fontSize: 11, color: '#0284c7', background: '#f0f9ff', padding: '3px 8px', borderRadius: 9999, fontWeight: 600, display: 'inline-flex', alignItems: 'center', gap: 4 }}>
+            <span style={{ fontSize: 11, color: 'var(--primary)', background: 'var(--primary-soft)', padding: '3px 8px', borderRadius: 9999, fontWeight: 600, display: 'inline-flex', alignItems: 'center', gap: 4 }}>
               <HeartPulse size={12} /> Clinical Core
             </span>
           </div>
@@ -434,7 +426,7 @@ export const LoginView: React.FC<LoginViewProps> = ({ apiBaseUrl, onLoginSuccess
                   style={{
                     background: 'none',
                     border: 'none',
-                    color: '#0284c7',
+                    color: 'var(--primary)',
                     fontSize: 12,
                     fontWeight: 600,
                     cursor: 'pointer',
@@ -514,7 +506,7 @@ export const LoginView: React.FC<LoginViewProps> = ({ apiBaseUrl, onLoginSuccess
               justifyContent: 'center',
               gap: 6,
               background: authMode === 'register' ? '#ffffff' : 'transparent',
-              color: authMode === 'register' ? '#0284c7' : '#64748b',
+              color: authMode === 'register' ? 'var(--primary)' : 'var(--text-muted)',
               boxShadow: authMode === 'register' ? '0 2px 4px rgba(0,0,0,0.06)' : 'none',
               transition: 'all 0.15s ease',
             }}
@@ -572,7 +564,7 @@ export const LoginView: React.FC<LoginViewProps> = ({ apiBaseUrl, onLoginSuccess
                 <button
                   type="button"
                   onClick={() => setForgotModal(true)}
-                  style={{ fontSize: 12, fontWeight: 600, color: '#0284c7', textDecoration: 'none', background: 'none', border: 'none', cursor: 'pointer' }}
+                  style={{ fontSize: 12, fontWeight: 600, color: 'var(--primary)', textDecoration: 'none', background: 'none', border: 'none', cursor: 'pointer' }}
                 >
                   Forgot?
                 </button>
@@ -722,9 +714,9 @@ export const LoginView: React.FC<LoginViewProps> = ({ apiBaseUrl, onLoginSuccess
                 gap: 6,
                 padding: '8px 14px',
                 borderRadius: 8,
-                background: '#f0f9ff',
-                color: '#0284c7',
-                border: '1px solid #bae6fd',
+                background: 'var(--primary-soft)',
+                color: 'var(--primary)',
+                border: '1px solid #99f6e4',
                 fontSize: 12.5,
                 fontWeight: 600,
                 textDecoration: 'none',
@@ -768,7 +760,7 @@ export const LoginView: React.FC<LoginViewProps> = ({ apiBaseUrl, onLoginSuccess
               justifyContent: 'center',
               gap: 6
             }}>
-              <Sparkles size={12} style={{ color: '#0284c7' }} />
+              <Sparkles size={12} style={{ color: 'var(--primary)' }} />
               Authorized Test Account Quick Fill
             </div>
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 6 }}>
@@ -820,7 +812,7 @@ export const LoginView: React.FC<LoginViewProps> = ({ apiBaseUrl, onLoginSuccess
               <button
                 type="button"
                 className="btn btn-secondary"
-                style={{ fontSize: 11.5, padding: '6px 4px', background: '#f0f9ff', borderColor: '#bae6fd', color: '#0369a1', fontWeight: 600 }}
+                style={{ fontSize: 11.5, padding: '6px 4px', background: 'var(--primary-soft)', borderColor: '#99f6e4', color: 'var(--primary)', fontWeight: 600 }}
                 onClick={() => instantLogin('pharmacist.test@medora.hospital', 'Pharmacist')}
                 title="Sign in as Pharmacist"
               >

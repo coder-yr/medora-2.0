@@ -4,10 +4,7 @@ import {
   CheckCircle2,
   AlertCircle,
   Mail,
-  ArrowRight,
   RefreshCw,
-  Stethoscope,
-  Send,
 } from 'lucide-react';
 import { getApiBaseUrl } from '../../config/api';
 
@@ -109,11 +106,11 @@ export const VerifyEmailView: React.FC = () => {
   };
 
   return (
-    <div style={{ minHeight: '100vh', background: '#f8fafc', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 24 }}>
-      <div style={{ maxWidth: 540, width: '100%', background: '#ffffff', borderRadius: 16, border: '1px solid #e2e8f0', boxShadow: '0 20px 25px -5px rgba(0,0,0,0.05)', padding: 36 }}>
+    <div style={{ minHeight: '100vh', background: 'var(--bg-main)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 24 }}>
+      <div style={{ maxWidth: 540, width: '100%', background: 'var(--bg-card)', borderRadius: 12, border: '1px solid var(--border-color)', boxShadow: 'var(--shadow-sm)', padding: 36 }}>
         {/* Header */}
         <div style={{ textAlign: 'center', marginBottom: 28 }}>
-          <div style={{ width: 50, height: 50, borderRadius: 12, background: '#e0f2fe', color: '#0284c7', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 16px' }}>
+          <div style={{ width: 50, height: 50, borderRadius: 12, background: 'var(--primary-soft)', color: 'var(--primary)', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 16px' }}>
             <Mail size={26} />
           </div>
           <h1 style={{ fontSize: 22, fontWeight: 700, color: '#0f172a', margin: '0 0 6px' }}>
@@ -138,15 +135,15 @@ export const VerifyEmailView: React.FC = () => {
               Organization <strong>{successData.organizationName}</strong> is now verified and awaiting Platform Super Administrator approval.
             </p>
 
-            <div style={{ background: '#f1f5f9', borderRadius: 10, padding: 14, marginBottom: 24, fontSize: 13 }}>
-              <span style={{ color: '#64748b' }}>Reference: </span>
-              <strong style={{ color: '#0284c7', fontFamily: 'monospace' }}>{successData.reference}</strong>
+            <div style={{ background: 'var(--bg-subtle)', borderRadius: 8, padding: 14, marginBottom: 24, fontSize: 13 }}>
+              <span style={{ color: 'var(--text-muted)' }}>Reference: </span>
+              <strong style={{ color: 'var(--primary)', fontFamily: 'monospace' }}>{successData.reference}</strong>
             </div>
 
             <div style={{ display: 'flex', gap: 12 }}>
               <button
                 onClick={() => navigate(`/registration-status/${successData.reference}`)}
-                style={{ flex: 1, padding: '12px 16px', borderRadius: 8, background: '#0284c7', color: '#fff', fontWeight: 600, border: 'none', cursor: 'pointer' }}
+                style={{ flex: 1, padding: '12px 16px', borderRadius: 8, background: 'var(--primary)', color: '#fff', fontWeight: 600, border: 'none', cursor: 'pointer' }}
               >
                 Track Status
               </button>
@@ -193,7 +190,7 @@ export const VerifyEmailView: React.FC = () => {
                   style={{
                     padding: '10px 18px',
                     borderRadius: 8,
-                    background: verifying ? '#94a3b8' : '#0284c7',
+                    background: verifying ? '#94a3b8' : 'var(--primary)',
                     color: '#fff',
                     border: 'none',
                     fontWeight: 600,

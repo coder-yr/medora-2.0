@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import { Building2, ChevronDown, Check, Sparkles } from 'lucide-react';
+import { Building2, ChevronDown, Check } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 
 interface UserOrgMembership {
@@ -61,7 +61,7 @@ export const WorkspaceSelector: React.FC = () => {
   if (organizations.length <= 1 && !currentUser?.isSuperAdmin) {
     return (
       <div style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '4px 10px', background: '#f1f5f9', borderRadius: 8, fontSize: 13, color: '#334155', fontWeight: 600 }}>
-        <Building2 size={16} style={{ color: '#0284c7' }} />
+        <Building2 size={16} style={{ color: 'var(--primary)' }} />
         <span>{orgName}</span>
       </div>
     );
@@ -86,7 +86,7 @@ export const WorkspaceSelector: React.FC = () => {
           cursor: 'pointer',
         }}
       >
-        <Building2 size={16} style={{ color: '#0284c7' }} />
+        <Building2 size={16} style={{ color: 'var(--primary)' }} />
         <span style={{ maxWidth: 180, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
           {orgName}
         </span>
@@ -129,17 +129,17 @@ export const WorkspaceSelector: React.FC = () => {
                     alignItems: 'center',
                     justifyContent: 'space-between',
                     padding: '8px 10px',
-                    borderRadius: 6,
+                    borderRadius: 8,
                     cursor: 'pointer',
-                    background: isSelected ? '#f0f9ff' : 'transparent',
-                    color: isSelected ? '#0284c7' : '#1e293b',
+                    background: isSelected ? 'var(--primary-soft)' : 'transparent',
+                    color: isSelected ? 'var(--primary)' : 'var(--text-main)',
                     fontSize: 13,
                     fontWeight: isSelected ? 600 : 500,
                   }}
                 >
                   <div>
                     <div>{m.organization.name}</div>
-                    <div style={{ fontSize: 11, color: '#64748b' }}>Role: {m.accessRole}</div>
+                    <div style={{ fontSize: 11, color: 'var(--text-muted)' }}>Role: {m.accessRole}</div>
                   </div>
                   {isSelected && <Check size={16} />}
                 </div>

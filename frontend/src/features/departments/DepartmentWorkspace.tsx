@@ -241,7 +241,7 @@ export const DepartmentWorkspace: React.FC<DepartmentWorkspaceProps> = ({
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 12 }}>
         <div>
           <h2 style={{ fontSize: 20, fontWeight: 700, margin: 0, display: 'flex', alignItems: 'center', gap: 8 }}>
-            <Building2 size={22} style={{ color: '#0284c7' }} />
+            <Building2 size={22} style={{ color: 'var(--primary)' }} />
             Hospital Departments & Clinical Specialties
           </h2>
           <p style={{ margin: '4px 0 0 0', fontSize: 13, color: 'var(--text-muted)' }}>
@@ -295,7 +295,7 @@ export const DepartmentWorkspace: React.FC<DepartmentWorkspaceProps> = ({
       {/* Metric Cards */}
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(210px, 1fr))', gap: 14 }}>
         <div className="card" style={{ padding: '16px 18px', display: 'flex', alignItems: 'center', gap: 14 }}>
-          <div style={{ width: 44, height: 44, borderRadius: 10, background: '#e0f2fe', color: '#0284c7', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+          <div style={{ width: 44, height: 44, borderRadius: 10, background: 'var(--primary-soft)', color: 'var(--primary)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
             <Building2 size={22} />
           </div>
           <div>
@@ -381,8 +381,8 @@ export const DepartmentWorkspace: React.FC<DepartmentWorkspaceProps> = ({
                   <span
                     className="badge"
                     style={{
-                      background: dept.doctorCount > 0 ? '#e0f2fe' : '#f1f5f9',
-                      color: dept.doctorCount > 0 ? '#0369a1' : '#64748b',
+                      background: dept.doctorCount > 0 ? 'var(--primary-soft)' : 'var(--bg-subtle)',
+                      color: dept.doctorCount > 0 ? 'var(--primary)' : 'var(--text-muted)',
                       display: 'flex',
                       alignItems: 'center',
                       gap: 4,
@@ -416,7 +416,7 @@ export const DepartmentWorkspace: React.FC<DepartmentWorkspaceProps> = ({
                   {onViewDepartmentDoctors && (
                     <button
                       className="btn btn-secondary"
-                      style={{ padding: '4px 8px', fontSize: 11, color: '#0284c7' }}
+                      style={{ padding: '4px 8px', fontSize: 11, color: 'var(--primary)' }}
                       onClick={() => onViewDepartmentDoctors(dept.name)}
                       title="View Doctors in this department"
                     >
@@ -480,7 +480,7 @@ export const DepartmentWorkspace: React.FC<DepartmentWorkspaceProps> = ({
             justifyContent: 'center',
             zIndex: 100,
             padding: 16,
-            backdropFilter: 'blur(2px)',
+            backdropFilter: undefined,
           }}
         >
           <div className="card" style={{ maxWidth: 460, width: '100%', padding: 24, position: 'relative' }}>
@@ -492,7 +492,7 @@ export const DepartmentWorkspace: React.FC<DepartmentWorkspaceProps> = ({
             </button>
 
             <h3 style={{ margin: '0 0 16px 0', fontSize: 18, fontWeight: 700, display: 'flex', alignItems: 'center', gap: 8 }}>
-              <Plus size={20} style={{ color: '#0284c7' }} />
+              <Plus size={20} style={{ color: 'var(--primary)' }} />
               Add Hospital Department
             </h3>
 
@@ -557,7 +557,7 @@ export const DepartmentWorkspace: React.FC<DepartmentWorkspaceProps> = ({
             justifyContent: 'center',
             zIndex: 100,
             padding: 16,
-            backdropFilter: 'blur(2px)',
+            backdropFilter: undefined,
           }}
         >
           <div className="card" style={{ maxWidth: 460, width: '100%', padding: 24, position: 'relative' }}>
@@ -635,7 +635,7 @@ export const DepartmentWorkspace: React.FC<DepartmentWorkspaceProps> = ({
             justifyContent: 'center',
             zIndex: 110,
             padding: 16,
-            backdropFilter: 'blur(2px)',
+            backdropFilter: undefined,
           }}
         >
           <div className="card" style={{ maxWidth: 440, width: '100%', padding: 24, position: 'relative' }}>

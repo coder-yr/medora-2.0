@@ -7,7 +7,6 @@ import {
   Play,
   FileText,
   Search,
-  Calendar,
   Layers,
   Info,
   ShieldCheck,
@@ -16,12 +15,19 @@ import {
 } from 'lucide-react';
 import { useAuth } from '../../../context/AuthContext';
 import { DashboardHeader } from '../components/DashboardHeader';
-import { DashboardMetricCard } from '../components/DashboardMetricCard';
 import { DashboardSection } from '../components/DashboardSection';
 import { DashboardAlert } from '../components/DashboardAlert';
 import { DashboardEmptyState } from '../components/DashboardEmptyState';
-import { DashboardSkeletonCards } from '../components/DashboardSkeleton';
+import { QuickActionRow } from '../components/DashboardVisuals';
 import type { RadiologyDashboardMetrics, RadiologyOrder } from '../../../types/radiology';
+
+function matchesModality(rawModality: string, selected: string): boolean {
+  if (selected === 'all') return true;
+  const m = rawModality.toLowerCase().trim();
+  if (selected === 'xray') return m === 'xray' || m === 'xr' || m === 'x-ray';
+  if (selected === 'ultrasound') return m === 'ultrasound' || m === 'us' || m === 'usg';
+  return m === selected;
+}
 
 export const RadiologistDashboard: React.FC = () => {
   const { token, apiBaseUrl, currentUser, userBranches, activeBranchId, userPermissions, userRole } = useAuth();
@@ -36,11 +42,15 @@ export const RadiologistDashboard: React.FC = () => {
   const [orders, setOrders] = useState<RadiologyOrder[]>([]);
 
   const [selectedModality, setSelectedModality] = useState<string>('all');
-  const [statusFilter, setStatusFilter] = useState<'all' | 'pending' | 'in_progress' | 'reporting' | 'completed'>('all');
+  const [statusFilter, setStatusFilter] = useState<
+    'all' | 'pending' | 'in_progress' | 'reporting' | 'completed'
+  >('all');
   const [searchQuery, setSearchQuery] = useState<string>('');
 
   const [actionInProgressId, setActionInProgressId] = useState<number | null>(null);
-  const [actionFeedback, setActionFeedback] = useState<{ type: 'info' | 'danger'; message: string } | null>(null);
+  const [actionFeedback, setActionFeedback] = useState<{ type: 'info' | 'danger'; message: string } | null>(
+    null,
+  );
 
   const [loading, setLoading] = useState<boolean>(true);
   const [refreshing, setRefreshing] = useState<boolean>(false);
@@ -58,14 +68,15 @@ export const RadiologistDashboard: React.FC = () => {
     try {
       const headers = { Authorization: `Bearer ${token}` };
 
-      // 1. Fetch Radiology Dashboard KPIs
-      const metricsRes = await fetch(`${apiBaseUrl}/api/v1/radiology/dashboard`, { headers }).then((r) => r.json());
+      const [metricsRes, ordersRes] = await Promise.all([
+        fetch(`${apiBaseUrl}/api/v1/radiology/dashboard`, { headers }).then((r) => r.json()),
+        fetch(`${apiBaseUrl}/api/v1/radiology/orders?limit=50`, { headers }).then((r) => r.json()),
+      ]);
+
       if (metricsRes.success && metricsRes.data) {
         setMetrics(metricsRes.data.metrics || metricsRes.data);
       }
 
-      // 2. Fetch Radiology Orders Queue
-      const ordersRes = await fetch(`${apiBaseUrl}/api/v1/radiology/orders?limit=50`, { headers }).then((r) => r.json());
       if (ordersRes.success) {
         const list = Array.isArray(ordersRes.data)
           ? ordersRes.data
@@ -89,7 +100,6 @@ export const RadiologistDashboard: React.FC = () => {
     fetchRadiologyData();
   };
 
-  // Quick Action: Advance Study Pipeline (e.g. Start Scan, Complete Scan)
   const handleAdvanceStudy = async (orderId: number, nextAction: 'start' | 'complete' | 'verify') => {
     if (!token) return;
     setActionInProgressId(orderId);
@@ -122,7 +132,7 @@ export const RadiologistDashboard: React.FC = () => {
       if (res.success || res.status === 200 || res.id) {
         setActionFeedback({
           type: 'info',
-          message: `Order #${orderId} successfully advanced to next stage (${nextAction}).`,
+          message: `Order #${orderId} successfully advanced (${nextAction}).`,
         });
         fetchRadiologyData();
       } else {
@@ -141,32 +151,35 @@ export const RadiologistDashboard: React.FC = () => {
     }
   };
 
-  // Filter orders by modality, status and search query
+  const modalityCounts = useMemo(() => {
+    const count = (key: string) =>
+      orders.filter((o) => matchesModality(o.modality || o.radiologyExam?.modality || '', key)).length;
+    return {
+      all: orders.length,
+      xray: count('xray'),
+      ct: count('ct'),
+      mri: count('mri'),
+      ultrasound: count('ultrasound'),
+      mammography: count('mammography'),
+    };
+  }, [orders]);
+
   const filteredOrders = useMemo(() => {
     return orders.filter((order) => {
       const status = (order.status || '').toLowerCase();
-      const modality = (order.modality || order.radiologyExam?.modality || '').toLowerCase();
+      const modality = order.modality || order.radiologyExam?.modality || '';
 
-      // Modality filter
-      if (selectedModality !== 'all' && modality !== selectedModality) {
+      if (!matchesModality(modality, selectedModality)) return false;
+
+      if (statusFilter === 'pending' && !['ordered', 'scheduled'].includes(status)) return false;
+      if (statusFilter === 'in_progress' && !['arrived', 'in_progress'].includes(status)) return false;
+      if (statusFilter === 'reporting' && !['done', 'report_pending', 'reported'].includes(status)) {
+        return false;
+      }
+      if (statusFilter === 'completed' && !['reported', 'verified', 'completed'].includes(status)) {
         return false;
       }
 
-      // Status filter
-      let matchesStatus = true;
-      if (statusFilter === 'pending') {
-        matchesStatus = ['ordered', 'scheduled'].includes(status);
-      } else if (statusFilter === 'in_progress') {
-        matchesStatus = ['arrived', 'in_progress'].includes(status);
-      } else if (statusFilter === 'reporting') {
-        matchesStatus = ['done', 'report_pending'].includes(status);
-      } else if (statusFilter === 'completed') {
-        matchesStatus = ['reported', 'verified', 'completed'].includes(status);
-      }
-
-      if (!matchesStatus) return false;
-
-      // Text search
       if (searchQuery.trim()) {
         const q = searchQuery.toLowerCase();
         const pName = (order.patient?.name || '').toLowerCase();
@@ -174,7 +187,6 @@ export const RadiologistDashboard: React.FC = () => {
         const orderNum = String(order.orderNumber || order.id || '').toLowerCase();
         const exam = (order.examName || order.radiologyExam?.name || '').toLowerCase();
         const doctor = (order.doctor?.name || '').toLowerCase();
-
         return (
           pName.includes(q) ||
           pMrn.includes(q) ||
@@ -188,12 +200,55 @@ export const RadiologistDashboard: React.FC = () => {
     });
   }, [orders, selectedModality, statusFilter, searchQuery]);
 
+  const modalities = [
+    { id: 'all', code: 'ALL', label: 'All Studies', count: modalityCounts.all },
+    { id: 'xray', code: 'XR', label: 'X-Ray', count: modalityCounts.xray },
+    { id: 'ct', code: 'CT', label: 'CT Scan', count: modalityCounts.ct },
+    { id: 'mri', code: 'MRI', label: 'MRI', count: modalityCounts.mri },
+    { id: 'ultrasound', code: 'US', label: 'Ultrasound', count: modalityCounts.ultrasound },
+    { id: 'mammography', code: 'MG', label: 'Mammography', count: modalityCounts.mammography },
+  ];
+
+  const pipelineSteps = [
+    {
+      id: 'pending' as const,
+      label: 'Scheduled / Ordered',
+      value: metrics?.pendingOrders ?? 0,
+      sub: `${metrics?.scheduledToday ?? 0} today`,
+      icon: Clock,
+      tone: 'text-amber-700',
+    },
+    {
+      id: 'in_progress' as const,
+      label: 'Suite Acquisition',
+      value: (metrics?.inProgress ?? 0) + (metrics?.awaitingExamination ?? 0),
+      sub: 'In exam room',
+      icon: Play,
+      tone: 'text-teal-700',
+    },
+    {
+      id: 'reporting' as const,
+      label: 'Interpretation & Verify',
+      value: (metrics?.reportsPending ?? 0) + (metrics?.awaitingVerification ?? 0),
+      sub: `${metrics?.awaitingVerification ?? 0} awaiting QA`,
+      icon: FileText,
+      tone: 'text-sky-700',
+    },
+    {
+      id: 'completed' as const,
+      label: 'Finalized Studies',
+      value: metrics?.completedReports ?? 0,
+      sub: 'Verified today',
+      icon: CheckCircle2,
+      tone: 'text-emerald-700',
+    },
+  ];
+
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 24, paddingBottom: 40 }}>
-      {/* 1. Header Banner */}
+    <div className="flex flex-col gap-5 pb-10">
       <DashboardHeader
-        title="Diagnostic Imaging & Radiology Cockpit"
-        subtitle="Imaging study requisitions, multi-modality worklists, and diagnostic interpretation reporting."
+        title="Radiology & PACS Reading Console"
+        subtitle="Multi-modality study tracking, acquisition suite workflow, and structured reporting"
         userName={currentUser?.name}
         userRole="Radiologist"
         branchName={activeBranch.name}
@@ -202,42 +257,102 @@ export const RadiologistDashboard: React.FC = () => {
         onRefresh={handleManualRefresh}
         isRefreshing={refreshing}
         actions={
-          <div style={{ display: 'flex', gap: 8 }}>
-            <button
-              onClick={() => navigate('/radiology')}
-              className="btn btn-primary"
-              style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 13 }}
-            >
-              <Radio size={15} />
-              Open RIS Workspace
-            </button>
-          </div>
+          <button
+            type="button"
+            onClick={() => navigate('/radiology')}
+            className="btn btn-primary"
+            style={{ fontSize: 13 }}
+          >
+            <Radio size={15} />
+            <span>Open RIS Workspace</span>
+          </button>
         }
       />
 
-      {/* 2. PACS/DICOM Integration Status Notice */}
-      <div
-        className="card"
-        style={{
-          padding: '12px 16px',
-          display: 'flex',
-          alignItems: 'center',
-          gap: 12,
-          borderLeft: '4px solid #0284c7',
-          backgroundColor: '#f0f9ff',
-        }}
-      >
-        <Info size={20} style={{ color: '#0284c7', flexShrink: 0 }} />
-        <div style={{ fontSize: 13, color: '#0369a1' }}>
-          <strong>PACS-Ready Architecture:</strong> Medora RIS tracks requisition workflows, modality schedules, scan states, and structured interpretations in real-time. Direct DICOM Web / Orthanc PACS viewer integration is pending; local study metadata and turnaround logs remain fully active.
+      {/* Modality Selector Matrix */}
+      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5">
+        {modalities.map((m) => {
+          const isSelected = selectedModality === m.id;
+          return (
+            <button
+              key={m.id}
+              type="button"
+              onClick={() => setSelectedModality(m.id)}
+              className={`rounded-xl border px-3.5 py-3 text-left transition-colors ${
+                isSelected
+                  ? 'bg-slate-900 border-slate-900 text-white'
+                  : 'bg-white border-slate-200 text-slate-900 hover:border-teal-700'
+              }`}
+            >
+              <div className="flex items-center justify-between gap-2">
+                <span
+                  className={`text-[10.5px] font-extrabold px-1.5 py-0.5 rounded uppercase tracking-wider ${
+                    isSelected
+                      ? 'bg-teal-600 text-white'
+                      : 'bg-teal-50 text-teal-700 border border-teal-200'
+                  }`}
+                >
+                  {m.code}
+                </span>
+                <strong className="text-lg font-extrabold tabular-nums">
+                  {loading ? '—' : m.count}
+                </strong>
+              </div>
+              <div
+                className={`text-xs font-semibold mt-1.5 truncate ${
+                  isSelected ? 'text-slate-200' : 'text-slate-600'
+                }`}
+              >
+                {m.label}
+              </div>
+            </button>
+          );
+        })}
+      </div>
+
+      {/* Reading Pipeline Bar + PACS Info Chip */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-3.5 items-stretch">
+        <div className="lg:col-span-9 grid grid-cols-2 sm:grid-cols-4 gap-3">
+          {pipelineSteps.map((step) => {
+            const StepIcon = step.icon;
+            const active = statusFilter === step.id;
+            return (
+              <button
+                key={step.id}
+                type="button"
+                onClick={() => setStatusFilter(active ? 'all' : step.id)}
+                className={`rounded-xl border p-3.5 text-left transition-colors ${
+                  active
+                    ? 'bg-teal-50 border-teal-700'
+                    : 'bg-white border-slate-200 hover:border-teal-700'
+                }`}
+              >
+                <div className="flex items-center justify-between text-xs font-semibold text-slate-500">
+                  <span>{step.label}</span>
+                  <StepIcon size={15} className={step.tone} />
+                </div>
+                <div className="text-xl font-extrabold text-slate-900 mt-1 tabular-nums">
+                  {loading ? '—' : step.value}
+                </div>
+                <div className="text-[11px] text-slate-500 mt-0.5">{step.sub}</div>
+              </button>
+            );
+          })}
+        </div>
+
+        <div className="lg:col-span-3 bg-sky-50 border border-sky-200 rounded-xl p-3.5 flex items-start gap-2.5">
+          <Info size={16} className="text-sky-700 shrink-0 mt-0.5" />
+          <div className="text-[11.5px] text-sky-900 leading-relaxed">
+            <strong className="block text-sky-950">PACS-Ready RIS Active</strong>
+            Live modality routing, scan state transitions, and verified report logs active; external DICOM Web bridge optional.
+          </div>
         </div>
       </div>
 
-      {/* Action feedback / error notification */}
       {actionFeedback && (
         <DashboardAlert
           type={actionFeedback.type}
-          title={actionFeedback.type === 'info' ? 'Action Completed' : 'Operation Notice'}
+          title={actionFeedback.type === 'info' ? 'Study Stage Updated' : 'Operation Notice'}
           message={actionFeedback.message}
           onDismiss={() => setActionFeedback(null)}
         />
@@ -252,251 +367,83 @@ export const RadiologistDashboard: React.FC = () => {
         />
       )}
 
-      {/* 3. Imaging Key Performance Indicators (6 Cards) */}
-      {loading ? (
-        <DashboardSkeletonCards count={6} />
-      ) : (
-        <div
-          style={{
-            display: 'grid',
-            gridTemplateColumns: 'repeat(auto-fit, minmax(210px, 1fr))',
-            gap: 16,
-          }}
-        >
-          <DashboardMetricCard
-            title="Pending Requisitions"
-            value={metrics?.pendingOrders ?? 0}
-            subtext="Awaiting scan scheduling"
-            icon={Clock}
-            variant="amber"
-            badge="Orders"
-            onClick={() => setStatusFilter('pending')}
-          />
-
-          <DashboardMetricCard
-            title="Scheduled Today"
-            value={metrics?.scheduledToday ?? 0}
-            subtext="Acquisitions slated for today"
-            icon={Calendar}
-            variant="primary"
-            badge="Today"
-          />
-
-          <DashboardMetricCard
-            title="Scans in Progress"
-            value={(metrics?.inProgress ?? 0) + (metrics?.awaitingExamination ?? 0)}
-            subtext="Active examination suites"
-            icon={Play}
-            variant="teal"
-            badge="Active"
-            onClick={() => setStatusFilter('in_progress')}
-          />
-
-          <DashboardMetricCard
-            title="Pending Interpretation"
-            value={metrics?.reportsPending ?? 0}
-            subtext="Scans acquired; report pending"
-            icon={FileText}
-            variant="purple"
-            badge="Reporting"
-            onClick={() => setStatusFilter('reporting')}
-          />
-
-          <DashboardMetricCard
-            title="Quality Review"
-            value={metrics?.awaitingVerification ?? 0}
-            subtext="Reports awaiting verification"
-            icon={ShieldCheck}
-            variant="rose"
-            badge="Verification"
-          />
-
-          <DashboardMetricCard
-            title="Completed Studies"
-            value={metrics?.completedReports ?? 0}
-            subtext="Verified reports today"
-            icon={CheckCircle2}
-            variant="emerald"
-            badge="Finalized"
-            onClick={() => setStatusFilter('completed')}
-          />
-        </div>
-      )}
-
-      {/* 4. Diagnostic Imaging Worklist */}
+      {/* Main Modality Reading Worklist */}
       <DashboardSection
-        title="Diagnostic Imaging Worklist"
-        subtitle="Filter exams by imaging modality, clinical priority, and workflow progression."
-        badge={`${filteredOrders.length} EXAMS`}
+        title="Diagnostic Reading Worklist"
+        subtitle="Filter studies by modality, suite progression, and priority"
+        icon={Radio}
+        badge={`${filteredOrders.length} exams`}
+        noPadding
         action={
-          <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
-            {/* Status Filter Tabs */}
-            <div style={{ display: 'flex', background: 'var(--bg-card-header)', borderRadius: 6, padding: 2 }}>
-              <button
-                onClick={() => setStatusFilter('all')}
-                style={{
-                  border: 'none',
-                  background: statusFilter === 'all' ? 'var(--bg-card)' : 'transparent',
-                  padding: '4px 8px',
-                  borderRadius: 4,
-                  fontSize: 12,
-                  fontWeight: statusFilter === 'all' ? 700 : 500,
-                  cursor: 'pointer',
-                  color: statusFilter === 'all' ? 'var(--primary)' : 'var(--text-muted)',
-                }}
-              >
-                All
-              </button>
-              <button
-                onClick={() => setStatusFilter('pending')}
-                style={{
-                  border: 'none',
-                  background: statusFilter === 'pending' ? 'var(--bg-card)' : 'transparent',
-                  padding: '4px 8px',
-                  borderRadius: 4,
-                  fontSize: 12,
-                  fontWeight: statusFilter === 'pending' ? 700 : 500,
-                  cursor: 'pointer',
-                  color: statusFilter === 'pending' ? 'var(--primary)' : 'var(--text-muted)',
-                }}
-              >
-                Pending
-              </button>
-              <button
-                onClick={() => setStatusFilter('in_progress')}
-                style={{
-                  border: 'none',
-                  background: statusFilter === 'in_progress' ? 'var(--bg-card)' : 'transparent',
-                  padding: '4px 8px',
-                  borderRadius: 4,
-                  fontSize: 12,
-                  fontWeight: statusFilter === 'in_progress' ? 700 : 500,
-                  cursor: 'pointer',
-                  color: statusFilter === 'in_progress' ? 'var(--primary)' : 'var(--text-muted)',
-                }}
-              >
-                In Progress
-              </button>
-              <button
-                onClick={() => setStatusFilter('reporting')}
-                style={{
-                  border: 'none',
-                  background: statusFilter === 'reporting' ? 'var(--bg-card)' : 'transparent',
-                  padding: '4px 8px',
-                  borderRadius: 4,
-                  fontSize: 12,
-                  fontWeight: statusFilter === 'reporting' ? 700 : 500,
-                  cursor: 'pointer',
-                  color: statusFilter === 'reporting' ? 'var(--primary)' : 'var(--text-muted)',
-                }}
-              >
-                Reporting
-              </button>
-              <button
-                onClick={() => setStatusFilter('completed')}
-                style={{
-                  border: 'none',
-                  background: statusFilter === 'completed' ? 'var(--bg-card)' : 'transparent',
-                  padding: '4px 8px',
-                  borderRadius: 4,
-                  fontSize: 12,
-                  fontWeight: statusFilter === 'completed' ? 700 : 500,
-                  cursor: 'pointer',
-                  color: statusFilter === 'completed' ? 'var(--primary)' : 'var(--text-muted)',
-                }}
-              >
-                Completed
-              </button>
+          <div className="flex flex-wrap items-center gap-2">
+            <div className="flex bg-slate-100 rounded-lg p-0.5">
+              {(
+                [
+                  { id: 'all', label: 'All' },
+                  { id: 'pending', label: 'Pending' },
+                  { id: 'in_progress', label: 'Scanning' },
+                  { id: 'reporting', label: 'Report / QA' },
+                  { id: 'completed', label: 'Final' },
+                ] as const
+              ).map((tab) => (
+                <button
+                  key={tab.id}
+                  type="button"
+                  onClick={() => setStatusFilter(tab.id)}
+                  className={`px-2.5 py-1 text-xs font-semibold rounded-md transition-colors ${
+                    statusFilter === tab.id
+                      ? 'bg-white text-teal-700 shadow-xs'
+                      : 'text-slate-600 hover:text-slate-900'
+                  }`}
+                >
+                  {tab.label}
+                </button>
+              ))}
             </div>
 
-            {/* Search Input */}
-            <div style={{ position: 'relative', width: 220 }}>
-              <Search
-                size={14}
-                style={{
-                  position: 'absolute',
-                  left: 9,
-                  top: '50%',
-                  transform: 'translateY(-50%)',
-                  color: 'var(--text-muted)',
-                }}
-              />
+            <div className="relative">
+              <Search size={13} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-400" />
               <input
                 type="text"
-                placeholder="Search patient, study, exam..."
+                placeholder="Search patient, study, doctor..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                style={{
-                  width: '100%',
-                  padding: '5px 8px 5px 28px',
-                  fontSize: 12,
-                  borderRadius: 6,
-                  border: '1px solid var(--border-color)',
-                  backgroundColor: 'var(--bg-card)',
-                }}
+                className="pl-7 pr-3 py-1.5 text-xs border border-slate-200 rounded-lg bg-white text-slate-800 focus:outline-none focus:border-teal-700 w-52"
               />
             </div>
           </div>
         }
       >
-        {/* Modality Filter Chips */}
-        <div style={{ display: 'flex', gap: 6, marginBottom: 16, overflowX: 'auto', paddingBottom: 4 }}>
-          {[
-            { id: 'all', label: 'All Modalities' },
-            { id: 'xray', label: 'X-Ray (XR)' },
-            { id: 'ct', label: 'Computed Tomography (CT)' },
-            { id: 'mri', label: 'Magnetic Resonance (MRI)' },
-            { id: 'ultrasound', label: 'Ultrasound (US)' },
-            { id: 'mammography', label: 'Mammography' },
-          ].map((m) => (
-            <button
-              key={m.id}
-              onClick={() => setSelectedModality(m.id)}
-              style={{
-                border: 'none',
-                background: selectedModality === m.id ? 'var(--primary)' : 'var(--bg-card-header)',
-                color: selectedModality === m.id ? '#fff' : 'var(--text-main)',
-                padding: '4px 10px',
-                borderRadius: 14,
-                fontSize: 12,
-                fontWeight: selectedModality === m.id ? 700 : 500,
-                cursor: 'pointer',
-                whiteSpace: 'nowrap',
-              }}
-            >
-              {m.label}
-            </button>
-          ))}
-        </div>
-
         {loading ? (
-          <div style={{ padding: 40, textAlign: 'center', color: 'var(--text-muted)' }}>
-            Loading diagnostic imaging worklist...
+          <div className="p-6 space-y-3">
+            {[1, 2, 3, 4].map((r) => (
+              <div key={r} className="h-12 rounded-lg bg-slate-100 animate-pulse" />
+            ))}
           </div>
         ) : filteredOrders.length === 0 ? (
           <DashboardEmptyState
             title="No imaging orders found"
             description={
               searchQuery
-                ? `No orders match query "${searchQuery}".`
-                : 'There are currently no imaging studies matching the selected filters.'
+                ? `No orders match "${searchQuery}".`
+                : 'No diagnostic imaging studies match the current modality and stage filters.'
             }
             icon={Radio}
             actionText="Open RIS Order Entry"
             onAction={() => navigate('/radiology')}
           />
         ) : (
-          <div className="table-responsive" style={{ overflowX: 'auto' }}>
-            <table className="table" style={{ width: '100%', fontSize: 13, borderCollapse: 'collapse' }}>
+          <div className="overflow-x-auto">
+            <table className="data-table">
               <thead>
-                <tr style={{ borderBottom: '2px solid var(--border-color)', textAlign: 'left' }}>
-                  <th style={{ padding: '10px 12px' }}>Order # / Date</th>
-                  <th style={{ padding: '10px 12px' }}>Patient Details</th>
-                  <th style={{ padding: '10px 12px' }}>Modality & Exam</th>
-                  <th style={{ padding: '10px 12px' }}>Referring Doctor</th>
-                  <th style={{ padding: '10px 12px' }}>Priority</th>
-                  <th style={{ padding: '10px 12px' }}>Status</th>
-                  <th style={{ padding: '10px 12px', textAlign: 'right' }}>Workflow Action</th>
+                <tr>
+                  <th>Study # / Date</th>
+                  <th>Patient</th>
+                  <th>Modality & Exam</th>
+                  <th>Referrer</th>
+                  <th>Priority</th>
+                  <th>Status</th>
+                  <th style={{ textAlign: 'right' }}>Workflow</th>
                 </tr>
               </thead>
               <tbody>
@@ -509,59 +456,45 @@ export const RadiologistDashboard: React.FC = () => {
                     <tr
                       key={ord.id}
                       style={{
-                        borderBottom: '1px solid var(--border-color)',
-                        backgroundColor: isUrgent ? '#fff1f2' : 'transparent',
+                        borderLeft:
+                          ord.urgency === 'stat'
+                            ? '3px solid #DC2626'
+                            : isUrgent
+                              ? '3px solid #D97706'
+                              : '3px solid transparent',
                       }}
                     >
-                      {/* Order # and Date */}
-                      <td style={{ padding: '10px 12px', fontWeight: 600 }}>
-                        <div>{ord.orderNumber || `RAD-${ord.id}`}</div>
-                        <div style={{ fontSize: 11, color: 'var(--text-muted)', fontWeight: 400 }}>
+                      <td className="tabular-nums">
+                        <div className="font-bold text-slate-900">
+                          {ord.orderNumber || `RAD-${ord.id}`}
+                        </div>
+                        <div className="text-[11px] text-slate-500">
                           {ord.orderDate ? new Date(ord.orderDate).toLocaleDateString() : 'N/A'}
                         </div>
                       </td>
 
-                      {/* Patient Details */}
-                      <td style={{ padding: '10px 12px' }}>
-                        <div style={{ fontWeight: 600, color: 'var(--text-main)' }}>
+                      <td>
+                        <div className="font-semibold text-slate-900">
                           {ord.patient?.name || `Patient #${ord.patientId}`}
                         </div>
-                        <div style={{ fontSize: 11, color: 'var(--text-muted)' }}>
-                          MRN: {ord.patient?.patientId || `PAT-${ord.patientId}`}
+                        <div className="text-[11px] text-slate-500 tabular-nums">
+                          MRN {ord.patient?.patientId || `PAT-${ord.patientId}`}
                           {ord.patient?.sex ? ` • ${ord.patient.sex}` : ''}
                         </div>
                       </td>
 
-                      {/* Modality & Exam */}
-                      <td style={{ padding: '10px 12px' }}>
-                        <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-                          <span
-                            style={{
-                              fontSize: 10,
-                              fontWeight: 800,
-                              padding: '2px 6px',
-                              borderRadius: 4,
-                              backgroundColor: '#e0f2fe',
-                              color: '#0284c7',
-                            }}
-                          >
+                      <td>
+                        <div className="flex items-center gap-1.5">
+                          <span className="px-1.5 py-0.5 rounded bg-teal-50 border border-teal-200 text-teal-700 text-[10px] font-extrabold uppercase">
                             {modality}
                           </span>
-                          <span style={{ fontWeight: 600 }}>
+                          <span className="font-semibold text-slate-900">
                             {ord.examName || ord.radiologyExam?.name || 'General Radiograph'}
                           </span>
                         </div>
                         {ord.clinicalIndication && (
                           <div
-                            style={{
-                              fontSize: 11,
-                              color: 'var(--text-muted)',
-                              marginTop: 2,
-                              maxWidth: 240,
-                              overflow: 'hidden',
-                              textOverflow: 'ellipsis',
-                              whiteSpace: 'nowrap',
-                            }}
+                            className="text-[11px] text-slate-500 truncate max-w-[230px] mt-0.5"
                             title={ord.clinicalIndication}
                           >
                             Ind: {ord.clinicalIndication}
@@ -569,142 +502,94 @@ export const RadiologistDashboard: React.FC = () => {
                         )}
                       </td>
 
-                      {/* Referring Doctor */}
-                      <td style={{ padding: '10px 12px' }}>
-                        <div style={{ fontWeight: 500 }}>{ord.doctor?.name || 'Attending Physician'}</div>
-                        <div style={{ fontSize: 11, color: 'var(--text-muted)' }}>
+                      <td>
+                        <div className="font-medium text-slate-800">
+                          {ord.doctor?.name || 'Attending Physician'}
+                        </div>
+                        <div className="text-[11px] text-slate-500">
                           {ord.doctor?.department || 'Clinical Medicine'}
                         </div>
                       </td>
 
-                      {/* Priority */}
-                      <td style={{ padding: '10px 12px' }}>
+                      <td>
                         <span
-                          style={{
-                            fontSize: 11,
-                            fontWeight: 700,
-                            padding: '2px 6px',
-                            borderRadius: 4,
-                            textTransform: 'uppercase',
-                            backgroundColor:
-                              ord.urgency === 'stat'
-                                ? '#fee2e2'
-                                : ord.urgency === 'urgent'
-                                ? '#fef3c7'
-                                : '#f1f5f9',
-                            color:
-                              ord.urgency === 'stat'
-                                ? '#dc2626'
-                                : ord.urgency === 'urgent'
-                                ? '#d97706'
-                                : '#475569',
-                          }}
+                          className={`badge ${
+                            ord.urgency === 'stat'
+                              ? 'badge-danger'
+                              : isUrgent
+                                ? 'badge-warning'
+                                : 'badge-neutral'
+                          }`}
                         >
                           {ord.urgency || (ord.urgent ? 'URGENT' : 'ROUTINE')}
                         </span>
                       </td>
 
-                      {/* Status */}
-                      <td style={{ padding: '10px 12px' }}>
+                      <td>
                         <span
-                          style={{
-                            fontSize: 11,
-                            fontWeight: 700,
-                            padding: '3px 8px',
-                            borderRadius: 6,
-                            textTransform: 'uppercase',
-                            backgroundColor:
-                              status === 'reported' || status === 'completed' || status === 'verified'
-                                ? '#dcfce7'
-                                : status === 'in_progress' || status === 'arrived'
-                                ? '#ccfbf1'
-                                : status === 'done'
-                                ? '#ede9fe'
-                                : '#fef3c7',
-                            color:
-                              status === 'reported' || status === 'completed' || status === 'verified'
-                                ? '#15803d'
-                                : status === 'in_progress' || status === 'arrived'
-                                ? '#0f766e'
-                                : status === 'done'
-                                ? '#7c3aed'
-                                : '#b45309',
-                          }}
+                          className={`badge ${
+                            ['reported', 'completed', 'verified'].includes(status)
+                              ? 'badge-success'
+                              : ['in_progress', 'arrived'].includes(status)
+                                ? 'badge-primary'
+                                : status === 'done' || status === 'report_pending'
+                                  ? 'badge-info'
+                                  : 'badge-warning'
+                          }`}
                         >
                           {status}
                         </span>
                       </td>
 
-                      {/* Action */}
-                      <td style={{ padding: '10px 12px', textAlign: 'right' }}>
-                        <div style={{ display: 'flex', gap: 6, justifyContent: 'flex-end' }}>
+                      <td style={{ textAlign: 'right' }}>
+                        <div className="inline-flex gap-1.5 justify-end">
                           {status === 'ordered' || status === 'scheduled' ? (
                             <button
+                              type="button"
                               onClick={() => handleAdvanceStudy(ord.id, 'start')}
                               disabled={actionInProgressId === ord.id || !hasPermission('radiology_process')}
-                              className="btn btn-primary"
-                              style={{ fontSize: 11, padding: '4px 8px', display: 'flex', alignItems: 'center', gap: 4 }}
-                              title="Start Scan Acquisition"
+                              className="btn btn-primary btn-sm"
                             >
                               <Play size={11} />
-                              {actionInProgressId === ord.id ? 'Starting...' : 'Start Scan'}
+                              <span>{actionInProgressId === ord.id ? 'Starting...' : 'Start Scan'}</span>
                             </button>
                           ) : status === 'arrived' || status === 'in_progress' ? (
                             <button
+                              type="button"
                               onClick={() => handleAdvanceStudy(ord.id, 'complete')}
                               disabled={actionInProgressId === ord.id || !hasPermission('radiology_process')}
-                              className="btn btn-primary"
-                              style={{
-                                fontSize: 11,
-                                padding: '4px 8px',
-                                display: 'flex',
-                                alignItems: 'center',
-                                gap: 4,
-                                backgroundColor: '#0d9488',
-                                borderColor: '#0d9488',
-                              }}
-                              title="Complete Scan Acquisition"
+                              className="btn btn-success btn-sm"
                             >
                               <CheckCircle2 size={11} />
-                              {actionInProgressId === ord.id ? 'Completing...' : 'Complete Scan'}
+                              <span>{actionInProgressId === ord.id ? 'Completing...' : 'Complete Scan'}</span>
                             </button>
-                          ) : status === 'done' ? (
+                          ) : status === 'done' || status === 'report_pending' ? (
                             <button
+                              type="button"
                               onClick={() => navigate('/radiology')}
-                              className="btn btn-primary"
-                              style={{
-                                fontSize: 11,
-                                padding: '4px 8px',
-                                display: 'flex',
-                                alignItems: 'center',
-                                gap: 4,
-                                backgroundColor: '#7c3aed',
-                                borderColor: '#7c3aed',
-                              }}
-                              title="Enter findings and clinical impression"
+                              className="btn btn-primary btn-sm"
                             >
                               <FileText size={11} />
-                              Enter Findings
+                              <span>Enter Findings</span>
                             </button>
                           ) : status === 'reported' ? (
                             <button
+                              type="button"
                               onClick={() => handleAdvanceStudy(ord.id, 'verify')}
                               disabled={actionInProgressId === ord.id || !hasPermission('radiology_verify')}
-                              className="btn btn-primary"
-                              style={{ fontSize: 11, padding: '4px 8px', display: 'flex', alignItems: 'center', gap: 4 }}
-                              title="Verify Report Quality"
+                              className="btn btn-primary btn-sm"
                             >
                               <ShieldCheck size={11} />
-                              {actionInProgressId === ord.id ? 'Verifying...' : 'Verify'}
+                              <span>{actionInProgressId === ord.id ? 'Verifying...' : 'Verify'}</span>
                             </button>
                           ) : (
                             <button
+                              type="button"
                               onClick={() => navigate('/radiology')}
-                              className="btn btn-secondary"
-                              style={{ fontSize: 11, padding: '4px 8px', display: 'flex', alignItems: 'center', gap: 4 }}
+                              className="btn btn-secondary btn-sm"
                             >
                               <Eye size={11} />
-                              View
+                              <span>View</span>
                             </button>
                           )}
                         </div>
@@ -718,100 +603,30 @@ export const RadiologistDashboard: React.FC = () => {
         )}
       </DashboardSection>
 
-      {/* 5. Quick RIS Navigation */}
-      <DashboardSection
-        title="Radiology & RIS Workspaces"
-        subtitle="Quick access to diagnostic imaging formulary, orders, and turnaround metrics."
-      >
-        <div
-          style={{
-            display: 'grid',
-            gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))',
-            gap: 14,
-          }}
-        >
-          <div
-            className="card"
-            style={{ padding: 16, cursor: 'pointer' }}
-            onClick={() => navigate('/radiology')}
-          >
-            <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 6 }}>
-              <div
-                style={{
-                  width: 32,
-                  height: 32,
-                  borderRadius: 8,
-                  backgroundColor: '#e0f2fe',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  color: '#0284c7',
-                }}
-              >
-                <Radio size={18} />
-              </div>
-              <h4 style={{ margin: 0, fontSize: 14, fontWeight: 700 }}>Imaging Orders & Scheduler</h4>
-            </div>
-            <p style={{ margin: 0, fontSize: 12, color: 'var(--text-muted)' }}>
-              Create new diagnostic imaging requisitions, schedule scanning slots, and track equipment rooms.
-            </p>
-          </div>
-
-          <div
-            className="card"
-            style={{ padding: 16, cursor: 'pointer' }}
-            onClick={() => navigate('/radiology')}
-          >
-            <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 6 }}>
-              <div
-                style={{
-                  width: 32,
-                  height: 32,
-                  borderRadius: 8,
-                  backgroundColor: '#ede9fe',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  color: '#7c3aed',
-                }}
-              >
-                <Layers size={18} />
-              </div>
-              <h4 style={{ margin: 0, fontSize: 14, fontWeight: 700 }}>Modality Exam Catalogue</h4>
-            </div>
-            <p style={{ margin: 0, fontSize: 12, color: 'var(--text-muted)' }}>
-              Maintain standard radiologic exam definitions, preparation instructions, and pricing tiers.
-            </p>
-          </div>
-
-          <div
-            className="card"
-            style={{ padding: 16, cursor: 'pointer' }}
-            onClick={() => navigate('/consultations')}
-          >
-            <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 6 }}>
-              <div
-                style={{
-                  width: 32,
-                  height: 32,
-                  borderRadius: 8,
-                  backgroundColor: '#d1fae5',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  color: '#059669',
-                }}
-              >
-                <Stethoscope size={18} />
-              </div>
-              <h4 style={{ margin: 0, fontSize: 14, fontWeight: 700 }}>Clinical Consultations</h4>
-            </div>
-            <p style={{ margin: 0, fontSize: 12, color: 'var(--text-muted)' }}>
-              Review outpatient clinical encounters, physician notes, and differential diagnoses.
-            </p>
-          </div>
-        </div>
-      </DashboardSection>
+      {/* Bottom RIS Navigation Strip */}
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+        <QuickActionRow
+          icon={Radio}
+          label="Imaging Orders & Scheduler"
+          description="Schedule modality suites & create requisitions"
+          onClick={() => navigate('/radiology')}
+          tone="teal"
+        />
+        <QuickActionRow
+          icon={Layers}
+          label="Modality Exam Catalogue"
+          description="Exam definitions, prep notes & pricing"
+          onClick={() => navigate('/radiology')}
+          tone="info"
+        />
+        <QuickActionRow
+          icon={Stethoscope}
+          label="Clinical Consultations"
+          description="Cross-reference referring physician notes"
+          onClick={() => navigate('/consultations')}
+          tone="success"
+        />
+      </div>
     </div>
   );
 };

@@ -5,24 +5,20 @@ import {
   Lock,
   Unlock,
   Receipt,
-  AlertCircle,
   CheckCircle2,
   ArrowRight,
   MinusCircle,
   CreditCard,
-  Building2,
   Calendar,
   X,
   Activity,
 } from 'lucide-react';
 import { useAuth } from '../../../context/AuthContext';
 import { DashboardHeader } from '../components/DashboardHeader';
-import { DashboardMetricCard } from '../components/DashboardMetricCard';
 import { DashboardSection } from '../components/DashboardSection';
-import { DashboardAlert } from '../components/DashboardAlert';
 import { DashboardEmptyState } from '../components/DashboardEmptyState';
 import { DashboardErrorState } from '../components/DashboardErrorState';
-import { DashboardSkeletonCards } from '../components/DashboardSkeleton';
+import { SegmentedBar, QuickActionRow } from '../components/DashboardVisuals';
 import type { CashierShift, CashDrawer } from '../../../types/cashier';
 
 interface InvoiceQueueItem {
@@ -73,38 +69,35 @@ export const CashierDashboard: React.FC = () => {
     try {
       const headers = { Authorization: `Bearer ${token}` };
 
-      // 1. Fetch Active Cashier Shift for Current User
-      const shiftRes = await fetch(`${apiBaseUrl}/api/v1/cashier/shifts/active`, { headers }).then((r) => r.json());
+      const [shiftRes, drawersRes, invRes] = await Promise.all([
+        fetch(`${apiBaseUrl}/api/v1/cashier/shifts/active`, { headers }).then((r) => r.json()),
+        fetch(`${apiBaseUrl}/api/v1/cashier/drawers`, { headers }).then((r) => r.json()),
+        fetch(`${apiBaseUrl}/api/v1/invoices?show=outstanding&limit=15`, { headers }).then((r) => r.json()),
+      ]);
+
       if (shiftRes.success && shiftRes.data) {
         setActiveShift(shiftRes.data);
 
-        // Fetch recent transactions for the active shift
-        const txRes = await fetch(`${apiBaseUrl}/api/v1/cashier/shifts/${shiftRes.data.id}/totals`, { headers }).then((r) => r.json());
+        const [txRes] = await Promise.all([
+          fetch(`${apiBaseUrl}/api/v1/cashier/shifts/${shiftRes.data.id}/totals`, { headers }).then((r) =>
+            r.json(),
+          ),
+          fetch(`${apiBaseUrl}/api/v1/cashier/shifts`, { headers }).catch(() => null),
+        ]);
+
         if (txRes.success && txRes.data) {
           setActiveShift((prev) => (prev ? { ...prev, liveTotals: txRes.data } : null));
-        }
-
-        // Fetch shift transaction list
-        const txListRes = await fetch(`${apiBaseUrl}/api/v1/cashier/shifts`, { headers }).then((r) => r.json());
-        if (txListRes.success) {
-          // Non-blocking
         }
       } else {
         setActiveShift(null);
       }
 
-      // 2. Fetch Drawers (for opening new shift if none open)
-      const drawersRes = await fetch(`${apiBaseUrl}/api/v1/cashier/drawers`, { headers }).then((r) => r.json());
       if (drawersRes.success) {
         const dList = Array.isArray(drawersRes.data) ? drawersRes.data : drawersRes.data?.items || [];
         setDrawers(dList);
-        if (dList.length > 0 && !selectedDrawerId) {
-          setSelectedDrawerId(String(dList[0].id));
-        }
+        setSelectedDrawerId((prev) => prev || (dList.length > 0 ? String(dList[0].id) : ''));
       }
 
-      // 3. Fetch Outstanding Invoices Queue (Patient folios awaiting POS payment)
-      const invRes = await fetch(`${apiBaseUrl}/api/v1/invoices?show=outstanding&limit=15`, { headers }).then((r) => r.json());
       if (invRes.success) {
         const list = Array.isArray(invRes.data)
           ? invRes.data
@@ -117,7 +110,7 @@ export const CashierDashboard: React.FC = () => {
       setLoading(false);
       setRefreshing(false);
     }
-  }, [token, apiBaseUrl, selectedDrawerId]);
+  }, [token, apiBaseUrl]);
 
   useEffect(() => {
     fetchCashierData();
@@ -128,7 +121,6 @@ export const CashierDashboard: React.FC = () => {
     fetchCashierData();
   };
 
-  // Open Shift handler
   const handleOpenShift = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!token) return;
@@ -165,16 +157,26 @@ export const CashierDashboard: React.FC = () => {
     }
   };
 
-  const totalOutstandingBalance = useMemo(() => {
-    return unpaidInvoices.reduce((sum, inv) => sum + Number(inv.balance || 0), 0);
-  }, [unpaidInvoices]);
+  const totalOutstandingBalance = useMemo(
+    () => unpaidInvoices.reduce((sum, inv) => sum + Number(inv.balance || 0), 0),
+    [unpaidInvoices],
+  );
+
+  const expectedCash = activeShift?.liveTotals
+    ? Number(activeShift.liveTotals.expectedCash || 0)
+    : activeShift
+      ? Number(activeShift.openingCash || 0)
+      : 0;
+  const cashInflow = Number(activeShift?.liveTotals?.cashInflow || 0);
+  const cardTotal = Number(activeShift?.liveTotals?.cardTotal || 0);
+  const cashOutflow = Number(activeShift?.liveTotals?.cashOutflow || 0);
+  const totalCollected = Number(activeShift?.liveTotals?.totalCollected || 0);
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
-      {/* 1. Header */}
+    <div className="flex flex-col gap-5 pb-8">
       <DashboardHeader
-        title="Cashier & Point-of-Sale (POS) Cockpit"
-        subtitle="Manage POS cash drawers, collect outpatient & inpatient payments, issue digital receipts, and execute daily reconciliation."
+        title="Point-of-Sale & Register Till"
+        subtitle="Cash drawer shift control, fast invoice collection, digital receipts, and register reconciliation"
         userName={currentUser?.name || 'Cashier'}
         userRole="Cashier POS"
         branchName={activeBranch.name}
@@ -183,342 +185,285 @@ export const CashierDashboard: React.FC = () => {
         onRefresh={handleManualRefresh}
         isRefreshing={refreshing}
         actions={
-          <div style={{ display: 'flex', gap: 10 }}>
+          <div className="flex flex-wrap gap-2">
             {!activeShift ? (
               <button
+                type="button"
                 onClick={() => setShowOpenModal(true)}
                 className="btn btn-primary"
-                style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 13 }}
+                style={{ fontSize: 13 }}
               >
-                <Unlock size={16} />
-                Open Shift Drawer
+                <Unlock size={15} />
+                <span>Open Shift Drawer</span>
               </button>
             ) : (
               <button
+                type="button"
                 onClick={() => navigate('/cashier')}
                 className="btn btn-primary"
-                style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 13 }}
+                style={{ fontSize: 13 }}
               >
-                <CreditCard size={16} />
-                Open POS Terminal
+                <CreditCard size={15} />
+                <span>Open POS Terminal</span>
               </button>
             )}
             <button
+              type="button"
               onClick={() => navigate('/cashier')}
               className="btn btn-secondary"
-              style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 13 }}
+              style={{ fontSize: 13 }}
             >
-              <Calendar size={16} />
-              Day Book Report
+              <Calendar size={15} />
+              <span>Day Book Report</span>
             </button>
           </div>
         }
       />
 
-      {/* 2. Shift Status Alert */}
-      {!activeShift ? (
-        <DashboardAlert
-          type="warning"
-          title="Terminal Inactive: No Open Cashier Shift"
-          message="You cannot record cash or card payments until you open a register drawer and declare your opening cash float."
-          actionText="Open Shift Now"
-          onAction={() => setShowOpenModal(true)}
-        />
-      ) : (
-        <DashboardAlert
-          type="info"
-          title={`Active Shift: #${activeShift.shiftNumber} in ${activeShift.cashDrawer?.name || 'Main POS Drawer'}`}
-          message={`Shift opened at ${new Date(activeShift.openedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })} with ₹${Number(activeShift.openingCash).toLocaleString()} opening float.`}
-          actionText="Go to POS Register"
-          onAction={() => navigate('/cashier')}
-        />
+      {error && (
+        <DashboardErrorState title="Cashier POS Service Error" message={error} onRetry={fetchCashierData} />
       )}
 
-      {error && <DashboardErrorState title="Cashier POS Service Error" message={error} onRetry={fetchCashierData} />}
-
-      {/* 3. KPI Metrics Banner (6 Cards) */}
+      {/* Hero POS Register Banner */}
       {loading ? (
-        <DashboardSkeletonCards count={6} />
+        <div className="h-32 rounded-xl bg-white border border-slate-200 animate-pulse" />
+      ) : activeShift ? (
+        <div className="bg-white border border-slate-200 border-l-4 border-l-teal-700 rounded-xl p-5 grid grid-cols-1 lg:grid-cols-12 gap-5 items-center">
+          <div className="lg:col-span-5">
+            <div className="flex items-center gap-2">
+              <span className="badge badge-success">
+                <Unlock size={11} /> SHIFT OPEN
+              </span>
+              <span className="text-xs font-bold text-slate-500 tabular-nums">
+                #{activeShift.shiftNumber}
+              </span>
+            </div>
+            <div className="text-lg font-extrabold text-slate-900 mt-1.5">
+              {activeShift.cashDrawer?.name || 'Main POS Drawer'}
+            </div>
+            <div className="text-xs text-slate-500 mt-0.5 tabular-nums">
+              Opened at{' '}
+              {new Date(activeShift.openedAt).toLocaleTimeString([], {
+                hour: '2-digit',
+                minute: '2-digit',
+              })}{' '}
+              • Opening Float ₹{Number(activeShift.openingCash).toLocaleString()}
+            </div>
+          </div>
+
+          <div className="lg:col-span-7 grid grid-cols-2 sm:grid-cols-4 gap-3">
+            <div className="p-3 rounded-lg bg-teal-50 border border-teal-200">
+              <div className="text-[11px] font-semibold text-teal-800">Expected Cash</div>
+              <div className="text-lg font-extrabold text-teal-900 mt-0.5 tabular-nums">
+                ₹{expectedCash.toLocaleString()}
+              </div>
+            </div>
+            <div className="p-3 rounded-lg bg-slate-50 border border-slate-200">
+              <div className="text-[11px] font-semibold text-slate-500">Shift Collections</div>
+              <div className="text-lg font-extrabold text-slate-900 mt-0.5 tabular-nums">
+                ₹{totalCollected.toLocaleString()}
+              </div>
+            </div>
+            <div className="p-3 rounded-lg bg-slate-50 border border-slate-200">
+              <div className="text-[11px] font-semibold text-slate-500">Transactions</div>
+              <div className="text-lg font-extrabold text-slate-900 mt-0.5 tabular-nums">
+                {activeShift.liveTotals?.transactionCount ?? 0}
+              </div>
+            </div>
+            <div className="p-3 rounded-lg bg-amber-50 border border-amber-200">
+              <div className="text-[11px] font-semibold text-amber-800">Pending Invoices</div>
+              <div className="text-lg font-extrabold text-amber-800 mt-0.5 tabular-nums">
+                {unpaidInvoices.length}
+              </div>
+            </div>
+          </div>
+        </div>
       ) : (
-        <div
-          style={{
-            display: 'grid',
-            gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))',
-            gap: 16,
-          }}
-        >
-          {/* Card 1: Shift Status */}
-          <DashboardMetricCard
-            title="Terminal Shift Status"
-            value={activeShift ? 'OPEN / ACTIVE' : 'NO ACTIVE SHIFT'}
-            subtext={activeShift ? `Shift #${activeShift.shiftNumber}` : 'Register drawer closed'}
-            icon={activeShift ? Unlock : Lock}
-            variant={activeShift ? 'emerald' : 'amber'}
-            badge={activeShift ? 'Live' : 'Standby'}
-            onClick={() => (!activeShift ? setShowOpenModal(true) : navigate('/cashier'))}
-          />
-
-          {/* Card 2: Opening Cash Float */}
-          <DashboardMetricCard
-            title="Opening Cash Float"
-            value={activeShift ? `₹${Number(activeShift.openingCash).toLocaleString()}` : '₹0'}
-            subtext="Declared at shift start"
-            icon={Building2}
-            variant="primary"
-          />
-
-          {/* Card 3: Expected Cash In Drawer */}
-          <DashboardMetricCard
-            title="Expected Cash In Drawer"
-            value={
-              activeShift?.liveTotals
-                ? `₹${Number(activeShift.liveTotals.expectedCash || 0).toLocaleString()}`
-                : activeShift
-                ? `₹${Number(activeShift.openingCash).toLocaleString()}`
-                : '₹0'
-            }
-            subtext="Float + cash inflows - payouts"
-            icon={IndianRupee}
-            variant="teal"
-          />
-
-          {/* Card 4: Collections This Shift */}
-          <DashboardMetricCard
-            title="Collections This Shift"
-            value={
-              activeShift?.liveTotals
-                ? `₹${Number(activeShift.liveTotals.totalCollected || 0).toLocaleString()}`
-                : '₹0'
-            }
-            subtext={
-              activeShift?.liveTotals
-                ? `Card: ₹${Number(activeShift.liveTotals.cardTotal || 0).toLocaleString()}`
-                : 'Gross shift revenue'
-            }
-            icon={Receipt}
-            variant="purple"
-            badge="Shift"
-          />
-
-          {/* Card 5: Transactions Processed */}
-          <DashboardMetricCard
-            title="Transactions Processed"
-            value={activeShift?.liveTotals?.transactionCount ?? 0}
-            subtext="Total payment receipts logged"
-            icon={CheckCircle2}
-            variant="emerald"
-          />
-
-          {/* Card 6: Pending Invoices Queue */}
-          <DashboardMetricCard
-            title="Pending Patient Invoices"
-            value={unpaidInvoices.length}
-            subtext={`₹${totalOutstandingBalance.toLocaleString()} balance due`}
-            icon={AlertCircle}
-            variant={unpaidInvoices.length > 0 ? 'amber' : 'slate'}
-            badge={unpaidInvoices.length > 0 ? 'Awaiting POS' : undefined}
-          />
+        <div className="bg-amber-50 border border-amber-200 border-l-4 border-l-amber-600 rounded-xl p-5 flex flex-wrap items-center justify-between gap-4">
+          <div className="flex items-start gap-3">
+            <div className="w-10 h-10 rounded-lg bg-amber-100 text-amber-700 flex items-center justify-center shrink-0">
+              <Lock size={20} />
+            </div>
+            <div>
+              <div className="text-sm font-bold text-amber-950">
+                Register Closed — Open Cashier Shift to Accept Payments
+              </div>
+              <div className="text-xs text-amber-800 mt-0.5">
+                Declare opening cash float and select your physical drawer before processing patient settlements.
+              </div>
+            </div>
+          </div>
+          <button
+            type="button"
+            onClick={() => setShowOpenModal(true)}
+            className="btn btn-primary"
+            style={{ fontSize: 13 }}
+          >
+            <Unlock size={15} />
+            <span>Open Shift Now</span>
+          </button>
         </div>
       )}
 
-      {/* 4. Main Operational Layout: POS Payment Queue & Terminal Management */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1.6fr) minmax(0, 1.2fr)', gap: 20 }}>
-        {/* LEFT COLUMN: Patient Payment Queue */}
-        <DashboardSection
-          title="Point-of-Sale (POS) Payment Queue"
-          subtitle="Collect payments for outpatient consultations, diagnostics, pharmacy orders, and inpatient folios"
-          icon={Receipt}
-          badge={unpaidInvoices.length}
-          action={
-            <button
-              onClick={() => navigate('/billing')}
-              className="btn btn-secondary"
-              style={{ fontSize: 12, padding: '4px 10px' }}
-            >
-              Search All Invoices
-            </button>
-          }
-          noPadding
-        >
-          {loading ? (
-            <div style={{ padding: 24, textAlign: 'center', color: 'var(--text-muted)' }}>
-              Loading patient payment folios...
-            </div>
-          ) : unpaidInvoices.length === 0 ? (
-            <DashboardEmptyState
-              title="No pending invoices in queue"
-              description="When doctors, laboratories, or wards generate bills for patients, they will appear here ready for payment."
-              icon={CheckCircle2}
-              actionText="Refresh Folios"
-              onAction={handleManualRefresh}
-            />
-          ) : (
-            <div style={{ overflowX: 'auto' }}>
-              <table className="data-table" style={{ width: '100%', borderCollapse: 'collapse', fontSize: 13 }}>
-                <thead>
-                  <tr style={{ background: '#f8fafc', borderBottom: '1px solid var(--border-color)', textAlign: 'left' }}>
-                    <th style={{ padding: '12px 14px', fontWeight: 600, color: 'var(--text-muted)' }}>Invoice #</th>
-                    <th style={{ padding: '12px 14px', fontWeight: 600, color: 'var(--text-muted)' }}>Patient & MRN</th>
-                    <th style={{ padding: '12px 14px', fontWeight: 600, color: 'var(--text-muted)' }}>Setting</th>
-                    <th style={{ padding: '12px 14px', fontWeight: 600, color: 'var(--text-muted)' }}>Gross Total</th>
-                    <th style={{ padding: '12px 14px', fontWeight: 600, color: 'var(--text-muted)' }}>Balance Due</th>
-                    <th style={{ padding: '12px 14px', fontWeight: 600, color: 'var(--text-muted)', textAlign: 'right' }}>Action</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {unpaidInvoices.slice(0, 10).map((inv) => (
-                    <tr key={inv.id} style={{ borderBottom: '1px solid var(--border-color)' }}>
-                      <td style={{ padding: '12px 14px', fontWeight: 700, color: '#0284c7' }}>
-                        #{inv.invoiceNumber || inv.id}
-                      </td>
-                      <td style={{ padding: '12px 14px' }}>
-                        <div style={{ fontWeight: 600, color: 'var(--text-main)' }}>
-                          {inv.patient?.name || 'Walk-in Patient'}
-                        </div>
-                        <div style={{ fontSize: 11, color: 'var(--text-muted)' }}>
-                          MRN #{inv.patient?.patientId || 'N/A'}
-                        </div>
-                      </td>
-                      <td style={{ padding: '12px 14px' }}>
-                        <span
-                          className="badge"
-                          style={{
-                            background: '#f1f5f9',
-                            color: '#475569',
-                            padding: '2px 6px',
-                            borderRadius: 4,
-                            fontSize: 11,
-                          }}
-                        >
-                          {inv.careSetting || 'OPD'}
-                        </span>
-                      </td>
-                      <td style={{ padding: '12px 14px', color: 'var(--text-muted)' }}>
-                        ₹{Number(inv.grossTotal || 0).toLocaleString()}
-                      </td>
-                      <td style={{ padding: '12px 14px', fontWeight: 700, color: '#dc2626' }}>
-                        ₹{Number(inv.balance || 0).toLocaleString()}
-                      </td>
-                      <td style={{ padding: '12px 14px', textAlign: 'right' }}>
-                        <button
-                          onClick={() => {
-                            if (!activeShift) {
-                              setShowOpenModal(true);
-                            } else {
-                              navigate('/cashier');
-                            }
-                          }}
-                          className="btn btn-primary"
-                          style={{
-                            padding: '4px 10px',
-                            fontSize: 12,
-                            display: 'inline-flex',
-                            alignItems: 'center',
-                            gap: 4,
-                          }}
-                        >
-                          <span>Collect</span>
-                          <ArrowRight size={13} />
-                        </button>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          )}
-        </DashboardSection>
-
-        {/* RIGHT COLUMN: Terminal Shift Management & Actions */}
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
-          {/* Active Shift Card */}
+      {/* Main Split: 7 Col Payment Queue / 5 Col Till Breakdown & Actions */}
+      <div className="grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
+        {/* Left 7 Cols: POS Patient Folios */}
+        <div className="xl:col-span-7">
           <DashboardSection
-            title="Terminal Shift Summary"
-            subtitle="Current register balance and shift breakdown"
-            icon={Building2}
+            title="Outstanding Patient Folios"
+            subtitle={`Total balance due across queue: ₹${totalOutstandingBalance.toLocaleString()}`}
+            icon={Receipt}
+            badge={`${unpaidInvoices.length} folios`}
+            noPadding
+            action={
+              <button
+                type="button"
+                onClick={() => navigate('/billing')}
+                className="btn btn-secondary btn-sm"
+              >
+                Search All Invoices
+              </button>
+            }
+          >
+            {loading ? (
+              <div className="p-5 space-y-3">
+                {[1, 2, 3, 4].map((r) => (
+                  <div key={r} className="h-11 rounded-lg bg-slate-100 animate-pulse" />
+                ))}
+              </div>
+            ) : unpaidInvoices.length === 0 ? (
+              <DashboardEmptyState
+                title="No pending invoices in queue"
+                description="Newly generated outpatient, diagnostic, or inpatient invoices will appear here for collection."
+                icon={CheckCircle2}
+                actionText="Refresh Folios"
+                onAction={handleManualRefresh}
+              />
+            ) : (
+              <div className="overflow-x-auto">
+                <table className="data-table">
+                  <thead>
+                    <tr>
+                      <th>Invoice #</th>
+                      <th>Patient & MRN</th>
+                      <th>Setting</th>
+                      <th>Gross</th>
+                      <th>Balance Due</th>
+                      <th style={{ textAlign: 'right' }}>Collect</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {unpaidInvoices.slice(0, 10).map((inv) => (
+                      <tr key={inv.id}>
+                        <td className="font-bold text-teal-700 tabular-nums">
+                          #{inv.invoiceNumber || inv.id}
+                        </td>
+                        <td>
+                          <div className="font-semibold text-slate-900">
+                            {inv.patient?.name || 'Walk-in Patient'}
+                          </div>
+                          <div className="text-[11px] text-slate-500 tabular-nums">
+                            MRN #{inv.patient?.patientId || 'N/A'}
+                          </div>
+                        </td>
+                        <td>
+                          <span className="badge badge-neutral">{inv.careSetting || 'OPD'}</span>
+                        </td>
+                        <td className="text-slate-600 tabular-nums">
+                          ₹{Number(inv.grossTotal || 0).toLocaleString()}
+                        </td>
+                        <td className="font-bold text-red-600 tabular-nums">
+                          ₹{Number(inv.balance || 0).toLocaleString()}
+                        </td>
+                        <td style={{ textAlign: 'right' }}>
+                          <button
+                            type="button"
+                            onClick={() => (!activeShift ? setShowOpenModal(true) : navigate('/cashier'))}
+                            className="btn btn-primary btn-sm"
+                          >
+                            <span>Collect</span>
+                            <ArrowRight size={12} />
+                          </button>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </DashboardSection>
+        </div>
+
+        {/* Right 5 Cols: Shift Tender Mix & POS Shortcuts */}
+        <div className="xl:col-span-5 flex flex-col gap-4">
+          <DashboardSection
+            title="Shift Tender Mix & Cash Reconciliation"
+            subtitle="Live breakdown of cash inflows, card payments, and payouts"
+            icon={IndianRupee}
           >
             {activeShift ? (
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-                <div style={{ display: 'flex', justifyContent: 'space-between', padding: '8px 0', borderBottom: '1px solid var(--border-color)' }}>
-                  <span style={{ color: 'var(--text-muted)', fontSize: 13 }}>Shift Number</span>
-                  <strong style={{ color: '#0284c7' }}>#{activeShift.shiftNumber}</strong>
+              <div className="flex flex-col gap-4">
+                <SegmentedBar
+                  height={10}
+                  segments={[
+                    { key: 'cash', label: 'Cash Sales', value: cashInflow, color: '#0F766E' },
+                    { key: 'card', label: 'Card / UPI', value: cardTotal, color: '#0369A1' },
+                    { key: 'out', label: 'Payouts', value: cashOutflow, color: '#DC2626' },
+                  ]}
+                />
+
+                <div className="divide-y divide-slate-200 border border-slate-200 rounded-lg bg-slate-50/70 px-3.5 text-[13px] tabular-nums">
+                  <div className="py-2.5 flex justify-between">
+                    <span className="text-slate-600">Opening Float</span>
+                    <strong className="text-slate-900">
+                      ₹{Number(activeShift.openingCash).toLocaleString()}
+                    </strong>
+                  </div>
+                  <div className="py-2.5 flex justify-between">
+                    <span className="text-slate-600">Cash Inflow</span>
+                    <strong className="text-emerald-700">+₹{cashInflow.toLocaleString()}</strong>
+                  </div>
+                  <div className="py-2.5 flex justify-between">
+                    <span className="text-slate-600">Card & Digital Collections</span>
+                    <strong className="text-sky-700">₹{cardTotal.toLocaleString()}</strong>
+                  </div>
+                  <div className="py-2.5 flex justify-between">
+                    <span className="text-slate-600">Petty Cash Payouts</span>
+                    <strong className="text-red-600">-₹{cashOutflow.toLocaleString()}</strong>
+                  </div>
                 </div>
 
-                <div style={{ display: 'flex', justifyContent: 'space-between', padding: '8px 0', borderBottom: '1px solid var(--border-color)' }}>
-                  <span style={{ color: 'var(--text-muted)', fontSize: 13 }}>Cash Drawer</span>
-                  <span>{activeShift.cashDrawer?.name || 'Default POS Drawer'}</span>
-                </div>
-
-                <div style={{ display: 'flex', justifyContent: 'space-between', padding: '8px 0', borderBottom: '1px solid var(--border-color)' }}>
-                  <span style={{ color: 'var(--text-muted)', fontSize: 13 }}>Opening Cash Float</span>
-                  <strong>₹{Number(activeShift.openingCash).toLocaleString()}</strong>
-                </div>
-
-                <div style={{ display: 'flex', justifyContent: 'space-between', padding: '8px 0', borderBottom: '1px solid var(--border-color)' }}>
-                  <span style={{ color: 'var(--text-muted)', fontSize: 13 }}>Cash Inflow (Sales)</span>
-                  <span style={{ color: '#059669', fontWeight: 600 }}>
-                    +₹{Number(activeShift.liveTotals?.cashInflow || 0).toLocaleString()}
-                  </span>
-                </div>
-
-                <div style={{ display: 'flex', justifyContent: 'space-between', padding: '8px 0', borderBottom: '1px solid var(--border-color)' }}>
-                  <span style={{ color: 'var(--text-muted)', fontSize: 13 }}>Card & Digital Collections</span>
-                  <span style={{ color: '#7c3aed', fontWeight: 600 }}>
-                    ₹{Number(activeShift.liveTotals?.cardTotal || 0).toLocaleString()}
-                  </span>
-                </div>
-
-                <div style={{ display: 'flex', justifyContent: 'space-between', padding: '8px 0', borderBottom: '1px solid var(--border-color)' }}>
-                  <span style={{ color: 'var(--text-muted)', fontSize: 13 }}>Cash Payouts</span>
-                  <span style={{ color: '#dc2626', fontWeight: 600 }}>
-                    -₹{Number(activeShift.liveTotals?.cashOutflow || 0).toLocaleString()}
-                  </span>
-                </div>
-
-                <div
-                  style={{
-                    display: 'flex',
-                    justifyContent: 'space-between',
-                    padding: '12px',
-                    background: '#f0f9ff',
-                    borderRadius: 8,
-                    marginTop: 4,
-                  }}
-                >
-                  <span style={{ fontWeight: 700, color: '#0369a1', fontSize: 14 }}>Expected Physical Cash</span>
-                  <span style={{ fontWeight: 800, color: '#0369a1', fontSize: 16 }}>
-                    ₹{Number(activeShift.liveTotals?.expectedCash ?? activeShift.openingCash).toLocaleString()}
-                  </span>
-                </div>
-
-                <div style={{ display: 'flex', gap: 10, marginTop: 8 }}>
+                <div className="flex gap-2">
                   <button
+                    type="button"
                     onClick={() => navigate('/cashier')}
-                    className="btn btn-primary"
-                    style={{ flex: 1, fontSize: 12, padding: '8px 0' }}
+                    className="btn btn-primary flex-1"
+                    style={{ fontSize: 12.5 }}
                   >
                     POS Workspace
                   </button>
                   <button
+                    type="button"
                     onClick={() => navigate('/cashier')}
-                    className="btn btn-secondary"
-                    style={{ flex: 1, fontSize: 12, padding: '8px 0' }}
+                    className="btn btn-secondary flex-1"
+                    style={{ fontSize: 12.5 }}
                   >
                     Close Shift
                   </button>
                 </div>
               </div>
             ) : (
-              <div style={{ textAlign: 'center', padding: '20px 0' }}>
-                <Lock size={36} style={{ color: '#94a3b8', margin: '0 auto 12px' }} />
-                <h4 style={{ margin: '0 0 6px 0', fontSize: 15 }}>No Register Open</h4>
-                <p style={{ fontSize: 12.5, color: 'var(--text-muted)', margin: '0 0 16px 0' }}>
-                  Declare opening cash float and select a physical cash drawer to begin POS sessions.
+              <div className="py-5 text-center">
+                <Lock size={30} className="text-slate-400 mx-auto mb-2" />
+                <div className="text-sm font-bold text-slate-800">No Active Register Session</div>
+                <p className="text-xs text-slate-500 mt-1 mb-4">
+                  Open a shift drawer to track cash & card collections in real time.
                 </p>
                 <button
+                  type="button"
                   onClick={() => setShowOpenModal(true)}
-                  className="btn btn-primary"
-                  style={{ width: '100%', fontSize: 13 }}
+                  className="btn btn-primary w-full"
+                  style={{ fontSize: 13 }}
                 >
                   Open Cashier Shift
                 </button>
@@ -526,72 +471,36 @@ export const CashierDashboard: React.FC = () => {
             )}
           </DashboardSection>
 
-          {/* Quick Cashier Actions */}
-          <DashboardSection title="POS Fast Shortcuts" icon={Activity}>
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: 10 }}>
-              <button
+          <DashboardSection title="POS Terminal Actions" icon={Activity}>
+            <div className="flex flex-col gap-2">
+              <QuickActionRow
+                icon={Receipt}
+                label="Collect POS Payment"
+                description="Settle patient bills via cash, card or UPI"
                 onClick={() => navigate('/cashier')}
-                className="btn btn-secondary"
-                style={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: 8,
-                  fontSize: 12,
-                  padding: '10px 12px',
-                  justifyContent: 'flex-start',
-                }}
-              >
-                <Receipt size={15} style={{ color: '#0284c7' }} />
-                <span>Collect POS</span>
-              </button>
-
-              <button
+                tone="teal"
+              />
+              <QuickActionRow
+                icon={MinusCircle}
+                label="Record Petty Cash Payout"
+                description="Authorized register cash disbursements"
                 onClick={() => navigate('/cashier')}
-                className="btn btn-secondary"
-                style={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: 8,
-                  fontSize: 12,
-                  padding: '10px 12px',
-                  justifyContent: 'flex-start',
-                }}
-              >
-                <MinusCircle size={15} style={{ color: '#dc2626' }} />
-                <span>Petty Payout</span>
-              </button>
-
-              <button
+                tone="warning"
+              />
+              <QuickActionRow
+                icon={CreditCard}
+                label="All Patient Invoices"
+                description="Inspect billing folios & itemized charges"
                 onClick={() => navigate('/billing')}
-                className="btn btn-secondary"
-                style={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: 8,
-                  fontSize: 12,
-                  padding: '10px 12px',
-                  justifyContent: 'flex-start',
-                }}
-              >
-                <CreditCard size={15} style={{ color: '#7c3aed' }} />
-                <span>All Invoices</span>
-              </button>
-
-              <button
+                tone="info"
+              />
+              <QuickActionRow
+                icon={Calendar}
+                label="Day Book & Shift History"
+                description="Review closed registers & audit slips"
                 onClick={() => navigate('/cashier')}
-                className="btn btn-secondary"
-                style={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: 8,
-                  fontSize: 12,
-                  padding: '10px 12px',
-                  justifyContent: 'flex-start',
-                }}
-              >
-                <Calendar size={15} style={{ color: '#10b981' }} />
-                <span>Day Book</span>
-              </button>
+                tone="success"
+              />
             </div>
           </DashboardSection>
         </div>
@@ -599,58 +508,37 @@ export const CashierDashboard: React.FC = () => {
 
       {/* MODAL: Open Cashier Shift */}
       {showOpenModal && (
-        <div
-          style={{
-            position: 'fixed',
-            inset: 0,
-            background: 'rgba(15, 23, 42, 0.65)',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            zIndex: 9999,
-            padding: 16,
-          }}
-        >
-          <div
-            className="card"
-            style={{
-              width: '100%',
-              maxWidth: 440,
-              padding: 24,
-              boxShadow: '0 20px 25px -5px rgba(0,0,0,0.2)',
-            }}
-          >
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                <div style={{ width: 36, height: 36, borderRadius: 8, background: '#e0f2fe', color: '#0284c7', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+        <div className="modal-backdrop">
+          <div className="modal-dialog w-full max-w-md p-6">
+            <div className="flex justify-between items-center mb-4">
+              <div className="flex items-center gap-2.5">
+                <div className="w-9 h-9 rounded-lg bg-teal-50 text-teal-700 flex items-center justify-center">
                   <Unlock size={18} />
                 </div>
-                <h3 style={{ margin: 0, fontSize: 16, fontWeight: 700 }}>Open Cashier Shift</h3>
+                <h3 className="m-0 text-base font-bold text-slate-900">Open Cashier Shift</h3>
               </div>
               <button
+                type="button"
                 onClick={() => setShowOpenModal(false)}
-                style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--text-muted)' }}
+                className="text-slate-400 hover:text-slate-700"
               >
                 <X size={18} />
               </button>
             </div>
 
             {modalError && (
-              <div style={{ padding: '8px 12px', background: '#fee2e2', color: '#991b1b', borderRadius: 6, fontSize: 12, marginBottom: 14 }}>
+              <div className="px-3 py-2 bg-red-50 border border-red-200 text-red-800 rounded-lg text-xs mb-3.5">
                 {modalError}
               </div>
             )}
 
             <form onSubmit={handleOpenShift}>
-              <div style={{ marginBottom: 14 }}>
-                <label className="form-label" style={{ fontWeight: 600, fontSize: 13, marginBottom: 6, display: 'block' }}>
-                  Select Physical Cash Drawer *
-                </label>
+              <div className="form-group">
+                <label className="form-label">Select Physical Cash Drawer *</label>
                 <select
-                  className="form-input"
+                  className="form-select"
                   value={selectedDrawerId}
                   onChange={(e) => setSelectedDrawerId(e.target.value)}
-                  style={{ width: '100%' }}
                   required
                 >
                   {drawers.map((d) => (
@@ -662,10 +550,8 @@ export const CashierDashboard: React.FC = () => {
                 </select>
               </div>
 
-              <div style={{ marginBottom: 14 }}>
-                <label className="form-label" style={{ fontWeight: 600, fontSize: 13, marginBottom: 6, display: 'block' }}>
-                  Opening Cash Float (₹) *
-                </label>
+              <div className="form-group">
+                <label className="form-label">Opening Cash Float (₹) *</label>
                 <input
                   type="number"
                   min="0"
@@ -674,44 +560,34 @@ export const CashierDashboard: React.FC = () => {
                   value={openingFloat}
                   onChange={(e) => setOpeningFloat(e.target.value)}
                   placeholder="e.g. 5000"
-                  style={{ width: '100%' }}
                   required
                 />
-                <span style={{ fontSize: 11, color: 'var(--text-muted)', marginTop: 4, display: 'block' }}>
-                  Starting change in the physical drawer before commencing transactions.
+                <span className="text-[11px] text-slate-500 mt-1 block">
+                  Starting physical cash in drawer before transactions begin.
                 </span>
               </div>
 
-              <div style={{ marginBottom: 20 }}>
-                <label className="form-label" style={{ fontWeight: 600, fontSize: 13, marginBottom: 6, display: 'block' }}>
-                  Opening Notes (Optional)
-                </label>
+              <div className="form-group">
+                <label className="form-label">Opening Notes (Optional)</label>
                 <input
                   type="text"
                   className="form-input"
                   value={openingNotes}
                   onChange={(e) => setOpeningNotes(e.target.value)}
-                  placeholder="e.g. Morning OPD shift, starting float verified"
-                  style={{ width: '100%' }}
+                  placeholder="e.g. Morning OPD shift, float verified"
                 />
               </div>
 
-              <div style={{ display: 'flex', gap: 10, justifyContent: 'flex-end' }}>
+              <div className="flex gap-2.5 justify-end mt-5">
                 <button
                   type="button"
                   onClick={() => setShowOpenModal(false)}
                   className="btn btn-secondary"
-                  style={{ fontSize: 13 }}
                   disabled={modalLoading}
                 >
                   Cancel
                 </button>
-                <button
-                  type="submit"
-                  className="btn btn-primary"
-                  style={{ fontSize: 13 }}
-                  disabled={modalLoading}
-                >
+                <button type="submit" className="btn btn-primary" disabled={modalLoading}>
                   {modalLoading ? 'Opening...' : 'Confirm & Open Shift'}
                 </button>
               </div>

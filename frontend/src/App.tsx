@@ -9,6 +9,7 @@ import { getDefaultRouteForRole } from './app/navigation-utils';
 import { resolveUserRole } from './app/role-resolution';
 
 // Features & Workspaces
+import { LandingView } from './features/landing/LandingView';
 import { LoginView } from './features/auth/LoginView';
 import { AcceptInvitationView } from './features/auth/AcceptInvitationView';
 import { OrganizationRegistrationView } from './features/registration/OrganizationRegistrationView';
@@ -45,15 +46,6 @@ import { ClinicAnalyticsWorkspace } from './features/analytics/ClinicAnalyticsWo
 import type { Patient } from './types/patient';
 import type { Doctor } from './types/doctor';
 import type { Appointment } from './types/appointment';
-
-// Root Redirect Component
-const RootRedirect: React.FC = () => {
-  const { userRole, token } = useAuth();
-  if (!token) {
-    return <Navigate to="/login" replace />;
-  }
-  return <Navigate to={getDefaultRouteForRole(userRole)} replace />;
-};
 
 // Login Route Wrapper
 const LoginRoute: React.FC = () => {
@@ -343,7 +335,8 @@ export function App() {
     <BrowserRouter>
       <AuthProvider>
         <Routes>
-          {/* Public Auth Routes */}
+          {/* Public Landing & Auth Routes */}
+          <Route path="/" element={<LandingView />} />
           <Route path="/login" element={<LoginRoute />} />
           <Route path="/accept-invitation" element={<AcceptInvitationView />} />
           <Route path="/register-organization" element={<OrganizationRegistrationView />} />
@@ -544,8 +537,7 @@ export function App() {
               element={<OnboardingWorkspace />}
             />
 
-            {/* Root & Fallback Redirects */}
-            <Route path="/" element={<RootRedirect />} />
+            {/* Fallback Redirect inside Protected Shell */}
             <Route path="*" element={<Navigate to="/dashboard" replace />} />
           </Route>
         </Routes>

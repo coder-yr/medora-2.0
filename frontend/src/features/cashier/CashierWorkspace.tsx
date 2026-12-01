@@ -834,11 +834,11 @@ export function CashierWorkspace({ token, userRole: _userRole }: Props) {
             <div style={{ fontSize: 12, color: '#047857', marginTop: 4 }}>Float + Inflow - Outflow</div>
           </div>
 
-          <div style={{ background: '#f8fafc', padding: 16, borderRadius: 10, border: '1px solid #e2e8f0', boxShadow: '0 1px 2px rgba(0,0,0,0.04)' }}>
-            <div style={{ fontSize: 12, fontWeight: 600, color: '#0284c7', textTransform: 'uppercase', display: 'flex', alignItems: 'center', gap: 4 }}>
+          <div style={{ background: 'var(--bg-main)', padding: 16, borderRadius: 12, border: '1px solid var(--border-color)' }}>
+            <div style={{ fontSize: 12, fontWeight: 600, color: 'var(--primary)', textTransform: 'uppercase', display: 'flex', alignItems: 'center', gap: 4 }}>
               <CreditCard size={14} /> Non-Cash Collected
             </div>
-            <div style={{ fontSize: 20, fontWeight: 700, color: '#0284c7', marginTop: 4 }}>
+            <div style={{ fontSize: 20, fontWeight: 700, color: 'var(--primary)', marginTop: 4 }}>
               ₹{fmt(activeShift.liveTotals?.nonCashTotal)}
             </div>
             <div style={{ fontSize: 12, color: '#64748b', marginTop: 4 }}>Card, Bank, Cheque & Online</div>
@@ -980,28 +980,28 @@ export function CashierWorkspace({ token, userRole: _userRole }: Props) {
             )}
           </div>
 
-          <div style={{ background: '#ffffff', padding: 20, borderRadius: 12, border: '1px solid #e2e8f0', boxShadow: '0 1px 3px rgba(0,0,0,0.05)' }}>
+          <div style={{ background: 'var(--bg-card)', padding: 20, borderRadius: 12, border: '1px solid var(--border-color)' }}>
             <h3 style={{ margin: '0 0 16px 0', fontSize: 16, fontWeight: 700, display: 'flex', alignItems: 'center', gap: 8 }}>
-              <CreditCard size={18} color="#0284c7" /> Payment Breakdown
+              <CreditCard size={18} color="var(--primary)" /> Payment Breakdown
             </h3>
 
             {activeShift?.liveTotals ? (
               <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-                <div style={{ display: 'flex', justifyContent: 'space-between', padding: '6px 0', borderBottom: '1px solid #f1f5f9' }}>
-                  <span style={{ color: '#64748b' }}>Cash Inflow (Drawer):</span>
-                  <span style={{ fontWeight: 700, color: '#059669' }}>₹{fmt(activeShift.liveTotals.cashInflow)}</span>
+                <div style={{ display: 'flex', justifyContent: 'space-between', padding: '6px 0', borderBottom: '1px solid var(--border-color)' }}>
+                  <span style={{ color: 'var(--text-muted)' }}>Cash Inflow (Drawer):</span>
+                  <span style={{ fontWeight: 700, color: 'var(--success)' }}>₹{fmt(activeShift.liveTotals.cashInflow)}</span>
                 </div>
-                <div style={{ display: 'flex', justifyContent: 'space-between', padding: '6px 0', borderBottom: '1px solid #f1f5f9' }}>
-                  <span style={{ color: '#64748b' }}>Card / POS Payments:</span>
-                  <span style={{ fontWeight: 600, color: '#0284c7' }}>₹{fmt(activeShift.liveTotals.cardTotal)}</span>
+                <div style={{ display: 'flex', justifyContent: 'space-between', padding: '6px 0', borderBottom: '1px solid var(--border-color)' }}>
+                  <span style={{ color: 'var(--text-muted)' }}>Card / POS Payments:</span>
+                  <span style={{ fontWeight: 600, color: 'var(--primary)' }}>₹{fmt(activeShift.liveTotals.cardTotal)}</span>
                 </div>
-                <div style={{ display: 'flex', justifyContent: 'space-between', padding: '6px 0', borderBottom: '1px solid #f1f5f9' }}>
-                  <span style={{ color: '#64748b' }}>Bank Transfers:</span>
-                  <span style={{ fontWeight: 600, color: '#0284c7' }}>₹{fmt(activeShift.liveTotals.bankTransferTotal)}</span>
+                <div style={{ display: 'flex', justifyContent: 'space-between', padding: '6px 0', borderBottom: '1px solid var(--border-color)' }}>
+                  <span style={{ color: 'var(--text-muted)' }}>Bank Transfers:</span>
+                  <span style={{ fontWeight: 600, color: 'var(--primary)' }}>₹{fmt(activeShift.liveTotals.bankTransferTotal)}</span>
                 </div>
-                <div style={{ display: 'flex', justifyContent: 'space-between', padding: '6px 0', borderBottom: '1px solid #f1f5f9' }}>
-                  <span style={{ color: '#64748b' }}>Cheques:</span>
-                  <span style={{ fontWeight: 600, color: '#0284c7' }}>₹{fmt(activeShift.liveTotals.chequeTotal)}</span>
+                <div style={{ display: 'flex', justifyContent: 'space-between', padding: '6px 0', borderBottom: '1px solid var(--border-color)' }}>
+                  <span style={{ color: 'var(--text-muted)' }}>Cheques:</span>
+                  <span style={{ fontWeight: 600, color: 'var(--primary)' }}>₹{fmt(activeShift.liveTotals.chequeTotal)}</span>
                 </div>
                 <div style={{ display: 'flex', justifyContent: 'space-between', padding: '6px 0', borderBottom: '1px solid #f1f5f9' }}>
                   <span style={{ color: '#64748b' }}>Write-offs / Concessions:</span>
@@ -1209,7 +1209,7 @@ export function CashierWorkspace({ token, userRole: _userRole }: Props) {
 
           {/* Adjustment Form */}
           <div style={{ background: '#ffffff', padding: 20, borderRadius: 12, border: '1px solid #e2e8f0' }}>
-            <h3 style={{ margin: '0 0 16px 0', fontSize: 16, fontWeight: 700, color: '#0284c7', display: 'flex', alignItems: 'center', gap: 8 }}>
+            <h3 style={{ margin: '0 0 16px 0', fontSize: 16, fontWeight: 700, color: 'var(--primary)', display: 'flex', alignItems: 'center', gap: 8 }}>
               <PlusCircle size={18} /> Drawer Cash Float Adjustment
             </h3>
 
@@ -1272,7 +1272,7 @@ export function CashierWorkspace({ token, userRole: _userRole }: Props) {
                 type="submit"
                 className="btn btn-primary"
                 disabled={loading || !activeShift || activeShift.status !== 'OPEN'}
-                style={{ width: '100%', background: '#0284c7', borderColor: '#0284c7' }}
+                style={{ width: '100%' }}
               >
                 Record Float Adjustment
               </button>
@@ -1578,15 +1578,15 @@ export function CashierWorkspace({ token, userRole: _userRole }: Props) {
                   ₹{fmt(dayBookReport.collections.cash)}
                 </div>
               </div>
-              <div style={{ background: '#f8fafc', padding: 12, borderRadius: 8, border: '1px solid #e2e8f0' }}>
-                <div style={{ fontSize: 11, color: '#64748b', fontWeight: 600 }}>CARD / POS</div>
-                <div style={{ fontSize: 16, fontWeight: 700, color: '#0284c7', marginTop: 2 }}>
+              <div style={{ background: 'var(--bg-main)', padding: 12, borderRadius: 8, border: '1px solid var(--border-color)' }}>
+                <div style={{ fontSize: 11, color: 'var(--text-muted)', fontWeight: 600 }}>CARD / POS</div>
+                <div style={{ fontSize: 16, fontWeight: 700, color: 'var(--primary)', marginTop: 2 }}>
                   ₹{fmt(dayBookReport.collections.card)}
                 </div>
               </div>
-              <div style={{ background: '#f8fafc', padding: 12, borderRadius: 8, border: '1px solid #e2e8f0' }}>
-                <div style={{ fontSize: 11, color: '#64748b', fontWeight: 600 }}>BANK TRANSFER</div>
-                <div style={{ fontSize: 16, fontWeight: 700, color: '#0284c7', marginTop: 2 }}>
+              <div style={{ background: 'var(--bg-main)', padding: 12, borderRadius: 8, border: '1px solid var(--border-color)' }}>
+                <div style={{ fontSize: 11, color: 'var(--text-muted)', fontWeight: 600 }}>BANK TRANSFER</div>
+                <div style={{ fontSize: 16, fontWeight: 700, color: 'var(--primary)', marginTop: 2 }}>
                   ₹{fmt(dayBookReport.collections.bank_transfer)}
                 </div>
               </div>
@@ -1646,7 +1646,7 @@ export function CashierWorkspace({ token, userRole: _userRole }: Props) {
                       <td style={{ padding: '8px 10px', textAlign: 'right' }}>{fmt(l.gross)}</td>
                       <td style={{ padding: '8px 10px', textAlign: 'right', color: '#dc2626' }}>{fmt(l.discount)}</td>
                       <td style={{ padding: '8px 10px', textAlign: 'right', fontWeight: 600 }}>{fmt(l.net)}</td>
-                      <td style={{ padding: '8px 10px', textAlign: 'right', color: '#0284c7' }}>{fmt(l.doctorShare)}</td>
+                      <td style={{ padding: '8px 10px', textAlign: 'right', color: 'var(--primary)' }}>{fmt(l.doctorShare)}</td>
                       <td style={{ padding: '8px 10px', textAlign: 'right', color: '#059669' }}>{fmt(l.hospitalShare)}</td>
                     </tr>
                   ))

@@ -684,7 +684,7 @@ export function LaboratoryWorkspace({ token, userRole }: Props) {
               ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
               : notification.type === 'error'
               ? 'bg-rose-50 text-rose-800 border-rose-200'
-              : 'bg-blue-50 text-blue-800 border-blue-200'
+              : 'bg-sky-50 text-sky-800 border-sky-200'
           }`}
         >
           <div className="flex items-center gap-3">
@@ -693,7 +693,7 @@ export function LaboratoryWorkspace({ token, userRole }: Props) {
             ) : notification.type === 'error' ? (
               <AlertCircle className="w-5 h-5 text-rose-600" />
             ) : (
-              <Activity className="w-5 h-5 text-blue-600" />
+              <Activity className="w-5 h-5 text-sky-700" />
             )}
             <span className="font-medium text-sm">{notification.message}</span>
           </div>
@@ -707,22 +707,22 @@ export function LaboratoryWorkspace({ token, userRole }: Props) {
       )}
 
       {/* Header Banner */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 text-white p-6 rounded-2xl shadow-xl">
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-white border border-slate-200 p-5 rounded-xl">
         <div className="flex items-center gap-4">
-          <div className="w-14 h-14 bg-indigo-500/20 border border-indigo-400/30 rounded-2xl flex items-center justify-center text-indigo-400 shadow-inner">
-            <Microscope className="w-8 h-8" />
+          <div className="w-12 h-12 bg-teal-50 border border-teal-200 rounded-xl flex items-center justify-center text-teal-700">
+            <Microscope className="w-6 h-6" />
           </div>
           <div>
-            <div className="flex items-center gap-2">
-              <h1 className="text-2xl font-bold tracking-tight">Diagnostic Laboratory (LIS)</h1>
-              <span className="px-2.5 py-0.5 text-xs font-semibold rounded-full bg-indigo-500/20 text-indigo-300 border border-indigo-400/30">
-                Phase 14 Active
+            <div className="flex items-center gap-2 flex-wrap">
+              <h1 className="text-xl font-bold tracking-tight text-slate-900">Diagnostic Laboratory (LIS)</h1>
+              <span className="px-2.5 py-0.5 text-xs font-semibold rounded-full bg-teal-50 text-teal-700 border border-teal-200">
+                LIS Active
               </span>
-              <span className="px-2.5 py-0.5 text-xs font-semibold rounded-full bg-slate-800 text-slate-300 border border-slate-700">
+              <span className="px-2.5 py-0.5 text-xs font-semibold rounded-full bg-slate-100 text-slate-700 border border-slate-200">
                 Role: {userRole}
               </span>
             </div>
-            <p className="text-slate-400 text-sm mt-1">
+            <p className="text-slate-600 text-sm mt-1">
               Specimen accessioning, automated analyzer workbench, quality validation & release
             </p>
           </div>
@@ -736,14 +736,14 @@ export function LaboratoryWorkspace({ token, userRole }: Props) {
               loadSampleQueue();
             }}
             disabled={loading}
-            className="flex items-center gap-2 px-3.5 py-2 rounded-xl bg-slate-800/80 hover:bg-slate-700 text-slate-300 text-sm font-medium border border-slate-700 transition-all hover:scale-105 active:scale-95"
+            className="flex items-center gap-2 px-3.5 py-2 rounded-lg bg-white hover:bg-slate-50 text-slate-700 text-sm font-medium border border-slate-200 transition-colors"
           >
             <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
             Refresh
           </button>
           <button
             onClick={() => setShowCreateOrderModal(true)}
-            className="flex items-center gap-2 px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-semibold shadow-lg shadow-indigo-600/30 transition-all hover:scale-105 active:scale-95"
+            className="flex items-center gap-2 px-4 py-2 rounded-lg bg-teal-700 hover:bg-teal-800 text-white text-sm font-semibold transition-colors"
           >
             <Plus className="w-4 h-4" />
             New Requisition
@@ -752,12 +752,12 @@ export function LaboratoryWorkspace({ token, userRole }: Props) {
       </div>
 
       {/* Primary Navigation Tabs */}
-      <div className="flex items-center gap-1.5 p-1.5 bg-slate-100 rounded-2xl border border-slate-200 overflow-x-auto text-sm font-medium">
+      <div className="flex items-center gap-1.5 p-1.5 bg-slate-100 rounded-xl border border-slate-200 overflow-x-auto text-sm font-medium">
         <button
           onClick={() => setActiveTab('overview')}
-          className={`flex items-center gap-2 px-4 py-2.5 rounded-xl transition-all ${
+          className={`flex items-center gap-2 px-4 py-2 rounded-lg transition-colors ${
             activeTab === 'overview'
-              ? 'bg-white text-indigo-600 shadow-sm font-semibold'
+              ? 'bg-teal-700 text-white font-semibold'
               : 'text-slate-600 hover:text-slate-900 hover:bg-slate-200/60'
           }`}
         >
@@ -767,9 +767,9 @@ export function LaboratoryWorkspace({ token, userRole }: Props) {
 
         <button
           onClick={() => setActiveTab('catalogue')}
-          className={`flex items-center gap-2 px-4 py-2.5 rounded-xl transition-all ${
+          className={`flex items-center gap-2 px-4 py-2 rounded-lg transition-colors ${
             activeTab === 'catalogue'
-              ? 'bg-white text-indigo-600 shadow-sm font-semibold'
+              ? 'bg-teal-700 text-white font-semibold'
               : 'text-slate-600 hover:text-slate-900 hover:bg-slate-200/60'
           }`}
         >
@@ -779,9 +779,9 @@ export function LaboratoryWorkspace({ token, userRole }: Props) {
 
         <button
           onClick={() => setActiveTab('orders')}
-          className={`flex items-center gap-2 px-4 py-2.5 rounded-xl transition-all ${
+          className={`flex items-center gap-2 px-4 py-2 rounded-lg transition-colors ${
             activeTab === 'orders'
-              ? 'bg-white text-indigo-600 shadow-sm font-semibold'
+              ? 'bg-teal-700 text-white font-semibold'
               : 'text-slate-600 hover:text-slate-900 hover:bg-slate-200/60'
           }`}
         >
@@ -791,9 +791,9 @@ export function LaboratoryWorkspace({ token, userRole }: Props) {
 
         <button
           onClick={() => setActiveTab('phlebotomy')}
-          className={`flex items-center gap-2 px-4 py-2.5 rounded-xl transition-all ${
+          className={`flex items-center gap-2 px-4 py-2 rounded-lg transition-colors ${
             activeTab === 'phlebotomy'
-              ? 'bg-white text-indigo-600 shadow-sm font-semibold'
+              ? 'bg-teal-700 text-white font-semibold'
               : 'text-slate-600 hover:text-slate-900 hover:bg-slate-200/60'
           }`}
         >
@@ -803,9 +803,9 @@ export function LaboratoryWorkspace({ token, userRole }: Props) {
 
         <button
           onClick={() => setActiveTab('workbench')}
-          className={`flex items-center gap-2 px-4 py-2.5 rounded-xl transition-all ${
+          className={`flex items-center gap-2 px-4 py-2 rounded-lg transition-colors ${
             activeTab === 'workbench'
-              ? 'bg-white text-indigo-600 shadow-sm font-semibold'
+              ? 'bg-teal-700 text-white font-semibold'
               : 'text-slate-600 hover:text-slate-900 hover:bg-slate-200/60'
           }`}
         >
@@ -816,13 +816,13 @@ export function LaboratoryWorkspace({ token, userRole }: Props) {
         {printableOrder && (
           <button
             onClick={() => setActiveTab('reports')}
-            className={`flex items-center gap-2 px-4 py-2.5 rounded-xl transition-all ${
+            className={`flex items-center gap-2 px-4 py-2 rounded-lg transition-colors ${
               activeTab === 'reports'
-                ? 'bg-white text-indigo-600 shadow-sm font-semibold'
+                ? 'bg-teal-700 text-white font-semibold'
                 : 'text-slate-600 hover:text-slate-900 hover:bg-slate-200/60'
             }`}
           >
-            <Printer className="w-4 h-4 text-emerald-600" />
+            <Printer className="w-4 h-4" />
             Official Report ({printableOrder.orderNumber})
           </button>
         )}
@@ -835,22 +835,22 @@ export function LaboratoryWorkspace({ token, userRole }: Props) {
         <div className="space-y-6">
           {/* KPI Statistics Grid */}
           <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-7 gap-4">
-            <div className="p-4 bg-white rounded-2xl border border-slate-200 shadow-sm">
-              <div className="text-slate-500 text-xs font-semibold uppercase tracking-wider">Pending Orders</div>
+            <div className="p-4 bg-white rounded-xl border border-slate-200">
+              <div className="text-slate-600 text-xs font-semibold uppercase tracking-wider">Pending Orders</div>
               <div className="text-2xl font-bold text-slate-900 mt-2">{metrics.pendingOrders}</div>
               <div className="text-xs text-amber-600 font-medium mt-1">Awaiting Specimen</div>
             </div>
 
-            <div className="p-4 bg-white rounded-2xl border border-slate-200 shadow-sm">
-              <div className="text-slate-500 text-xs font-semibold uppercase tracking-wider">Phlebotomy Queue</div>
-              <div className="text-2xl font-bold text-indigo-600 mt-2">{metrics.sampleCollectionQueue}</div>
-              <div className="text-xs text-indigo-600 font-medium mt-1">Pending Draw</div>
+            <div className="p-4 bg-white rounded-xl border border-slate-200">
+              <div className="text-slate-600 text-xs font-semibold uppercase tracking-wider">Phlebotomy Queue</div>
+              <div className="text-2xl font-bold text-teal-700 mt-2">{metrics.sampleCollectionQueue}</div>
+              <div className="text-xs text-teal-700 font-medium mt-1">Pending Draw</div>
             </div>
 
-            <div className="p-4 bg-white rounded-2xl border border-slate-200 shadow-sm">
-              <div className="text-slate-500 text-xs font-semibold uppercase tracking-wider">In Analytical Lab</div>
-              <div className="text-2xl font-bold text-sky-600 mt-2">{metrics.processingQueue}</div>
-              <div className="text-xs text-sky-600 font-medium mt-1">Accessioned</div>
+            <div className="p-4 bg-white rounded-xl border border-slate-200">
+              <div className="text-slate-600 text-xs font-semibold uppercase tracking-wider">In Analytical Lab</div>
+              <div className="text-2xl font-bold text-teal-700 mt-2">{metrics.processingQueue}</div>
+              <div className="text-xs text-teal-700 font-medium mt-1">Accessioned</div>
             </div>
 
             <div className="p-4 bg-white rounded-2xl border border-slate-200 shadow-sm">
@@ -887,7 +887,7 @@ export function LaboratoryWorkspace({ token, userRole }: Props) {
               </div>
               <button
                 onClick={() => setActiveTab('orders')}
-                className="text-xs font-semibold text-indigo-600 hover:text-indigo-800 flex items-center gap-1"
+                className="text-xs font-semibold text-teal-700 hover:text-teal-800 flex items-center gap-1"
               >
                 View all orders <ArrowRight className="w-3.5 h-3.5" />
               </button>
@@ -949,9 +949,9 @@ export function LaboratoryWorkspace({ token, userRole }: Props) {
                                 : order.status === 'VERIFIED'
                                 ? 'bg-purple-100 text-purple-800'
                                 : order.status === 'RESULT_ENTERED'
-                                ? 'bg-blue-100 text-blue-800'
-                                : order.status === 'SAMPLE_COLLECTED' || order.status === 'SAMPLE_RECEIVED' || order.status === 'PROCESSING'
                                 ? 'bg-sky-100 text-sky-800'
+                                : order.status === 'SAMPLE_COLLECTED' || order.status === 'SAMPLE_RECEIVED' || order.status === 'PROCESSING'
+                                ? 'bg-teal-50 text-teal-700'
                                 : order.status === 'CANCELLED'
                                 ? 'bg-slate-200 text-slate-600'
                                 : 'bg-amber-100 text-amber-800'
@@ -965,7 +965,7 @@ export function LaboratoryWorkspace({ token, userRole }: Props) {
                           <div className="flex items-center justify-end gap-2">
                             <button
                               onClick={() => openWorkbench(order)}
-                              className="px-2.5 py-1 rounded-lg bg-indigo-50 text-indigo-700 hover:bg-indigo-100 font-medium text-xs flex items-center gap-1"
+                              className="px-2.5 py-1 rounded-lg bg-teal-50 text-teal-700 hover:bg-teal-100 font-medium text-xs flex items-center gap-1"
                             >
                               <Edit3 className="w-3.5 h-3.5" /> Workbench
                             </button>
@@ -1004,13 +1004,13 @@ export function LaboratoryWorkspace({ token, userRole }: Props) {
                 placeholder="Search test name, sample requirement, or specimen type..."
                 value={catalogueSearch}
                 onChange={(e) => setCatalogueSearch(e.target.value)}
-                className="w-full pl-10 pr-4 py-2 rounded-xl border border-slate-200 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                className="w-full pl-10 pr-4 py-2 rounded-xl border border-slate-200 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-teal-600"
               />
             </div>
 
             <button
               onClick={() => setShowAddTestModal(true)}
-              className="flex items-center gap-2 px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-semibold shadow-md transition-all"
+              className="flex items-center gap-2 px-4 py-2 rounded-xl bg-teal-700 hover:bg-teal-800 text-white text-sm font-semibold shadow-md transition-all"
             >
               <Plus className="w-4 h-4" />
               Add Formulary Test
@@ -1026,7 +1026,7 @@ export function LaboratoryWorkspace({ token, userRole }: Props) {
                 <div>
                   <div className="flex items-start justify-between gap-2">
                     <h4 className="font-bold text-slate-900 text-base">{item.category}</h4>
-                    <span className="px-2 py-0.5 rounded-full text-xs font-bold bg-indigo-50 text-indigo-700">
+                    <span className="px-2 py-0.5 rounded-full text-xs font-bold bg-teal-50 text-teal-700">
                       ₹{item.price ? Number(item.price).toLocaleString() : '0'}
                     </span>
                   </div>
@@ -1057,7 +1057,7 @@ export function LaboratoryWorkspace({ token, userRole }: Props) {
                   </span>
                   <button
                     onClick={() => setSelectedCatalogueItem(item)}
-                    className="font-semibold text-indigo-600 hover:text-indigo-800"
+                    className="font-semibold text-teal-700 hover:text-teal-800"
                   >
                     View Details &rarr;
                   </button>
@@ -1082,14 +1082,14 @@ export function LaboratoryWorkspace({ token, userRole }: Props) {
                   placeholder="Search order number or patient name..."
                   value={orderSearch}
                   onChange={(e) => setOrderSearch(e.target.value)}
-                  className="w-full pl-10 pr-4 py-2 rounded-xl border border-slate-200 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                  className="w-full pl-10 pr-4 py-2 rounded-xl border border-slate-200 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-teal-600"
                 />
               </div>
 
               <select
                 value={statusFilter}
                 onChange={(e) => setStatusFilter(e.target.value)}
-                className="px-3 py-2 rounded-xl border border-slate-200 bg-white text-sm font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                className="px-3 py-2 rounded-xl border border-slate-200 bg-white text-sm font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-teal-600"
               >
                 <option value="ALL">All Statuses</option>
                 <option value="SAMPLE_PENDING">Sample Pending</option>
@@ -1104,7 +1104,7 @@ export function LaboratoryWorkspace({ token, userRole }: Props) {
               <select
                 value={priorityFilter}
                 onChange={(e) => setPriorityFilter(e.target.value)}
-                className="px-3 py-2 rounded-xl border border-slate-200 bg-white text-sm font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                className="px-3 py-2 rounded-xl border border-slate-200 bg-white text-sm font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-teal-600"
               >
                 <option value="ALL">All Priorities</option>
                 <option value="ROUTINE">Routine</option>
@@ -1115,7 +1115,7 @@ export function LaboratoryWorkspace({ token, userRole }: Props) {
 
             <button
               onClick={() => setShowCreateOrderModal(true)}
-              className="flex items-center gap-2 px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-semibold shadow-md transition-all"
+              className="flex items-center gap-2 px-4 py-2 rounded-xl bg-teal-700 hover:bg-teal-800 text-white text-sm font-semibold shadow-md transition-all"
             >
               <Plus className="w-4 h-4" />
               New Requisition
@@ -1173,7 +1173,7 @@ export function LaboratoryWorkspace({ token, userRole }: Props) {
                                   <span
                                     className={`px-1.5 py-0.2 rounded font-sans text-[10px] font-bold ${
                                       s.status === 'COLLECTED'
-                                        ? 'bg-sky-100 text-sky-800'
+                                        ? 'bg-teal-50 text-teal-700'
                                         : s.status === 'RECEIVED'
                                         ? 'bg-emerald-100 text-emerald-800'
                                         : s.status === 'REJECTED'
@@ -1198,7 +1198,7 @@ export function LaboratoryWorkspace({ token, userRole }: Props) {
                                 : order.status === 'VERIFIED'
                                 ? 'bg-purple-100 text-purple-800'
                                 : order.status === 'RESULT_ENTERED'
-                                ? 'bg-blue-100 text-blue-800'
+                                ? 'bg-sky-100 text-sky-800'
                                 : order.status === 'CANCELLED'
                                 ? 'bg-slate-200 text-slate-600'
                                 : 'bg-amber-100 text-amber-800'
@@ -1211,7 +1211,7 @@ export function LaboratoryWorkspace({ token, userRole }: Props) {
                           <div className="flex items-center justify-end gap-2">
                             <button
                               onClick={() => openWorkbench(order)}
-                              className="px-2.5 py-1 rounded-lg bg-indigo-50 text-indigo-700 hover:bg-indigo-100 font-medium text-xs flex items-center gap-1"
+                              className="px-2.5 py-1 rounded-lg bg-teal-50 text-teal-700 hover:bg-teal-100 font-medium text-xs flex items-center gap-1"
                             >
                               <Edit3 className="w-3.5 h-3.5" /> Workbench
                             </button>
@@ -1257,7 +1257,7 @@ export function LaboratoryWorkspace({ token, userRole }: Props) {
                 <h3 className="text-base font-semibold text-slate-900">Specimen Collection & Accessioning Queue</h3>
                 <p className="text-xs text-slate-500 mt-0.5">Barcode scanning, phlebotomy confirmation & specimen triage</p>
               </div>
-              <span className="px-3 py-1 rounded-full text-xs font-semibold bg-indigo-50 text-indigo-700 border border-indigo-200">
+              <span className="px-3 py-1 rounded-full text-xs font-semibold bg-teal-50 text-teal-700 border border-teal-200">
                 {samplesQueue.length} Active Specimens
               </span>
             </div>
@@ -1303,7 +1303,7 @@ export function LaboratoryWorkspace({ token, userRole }: Props) {
                           <span
                             className={`px-2.5 py-1 rounded-full text-xs font-bold ${
                               sample.status === 'COLLECTED'
-                                ? 'bg-sky-100 text-sky-800'
+                                ? 'bg-teal-50 text-teal-700'
                                 : sample.status === 'RECEIVED'
                                 ? 'bg-emerald-100 text-emerald-800'
                                 : sample.status === 'REJECTED'
@@ -1322,7 +1322,7 @@ export function LaboratoryWorkspace({ token, userRole }: Props) {
                             {sample.status === 'PENDING' && (
                               <button
                                 onClick={() => handleCollectSample(sample.id)}
-                                className="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white font-medium text-xs shadow-sm transition-all"
+                                className="px-3 py-1.5 rounded-lg bg-teal-700 hover:bg-teal-800 text-white font-medium text-xs shadow-sm transition-all"
                               >
                                 Collect Specimen
                               </button>
@@ -1380,7 +1380,7 @@ export function LaboratoryWorkspace({ token, userRole }: Props) {
               </p>
               <button
                 onClick={() => setActiveTab('orders')}
-                className="mt-4 px-4 py-2 rounded-xl bg-indigo-600 text-white text-xs font-semibold shadow"
+                className="mt-4 px-4 py-2 rounded-lg bg-teal-700 text-white text-xs font-semibold"
               >
                 Choose Requisition
               </button>
@@ -1401,7 +1401,7 @@ export function LaboratoryWorkspace({ token, userRole }: Props) {
                           ? 'bg-emerald-100 text-emerald-800'
                           : workbenchOrder.status === 'VERIFIED'
                           ? 'bg-purple-100 text-purple-800'
-                          : 'bg-indigo-100 text-indigo-800'
+                          : 'bg-teal-50 text-teal-700'
                       }`}
                     >
                       {workbenchOrder.status}
@@ -1500,7 +1500,7 @@ export function LaboratoryWorkspace({ token, userRole }: Props) {
                                         [key]: { ...row, value: e.target.value },
                                       }))
                                     }
-                                    className="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs font-mono font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                                    className="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs font-mono font-medium focus:outline-none focus:ring-2 focus:ring-teal-600"
                                   />
                                 </div>
                                 <div className="col-span-2 text-xs text-slate-500 font-mono">
@@ -1523,7 +1523,7 @@ export function LaboratoryWorkspace({ token, userRole }: Props) {
                                       row.abnormalFlag === 'HIGH' || row.abnormalFlag === 'CRITICAL'
                                         ? 'bg-rose-50 text-rose-700 border-rose-300'
                                         : row.abnormalFlag === 'LOW'
-                                        ? 'bg-blue-50 text-blue-700 border-blue-300'
+                                        ? 'bg-sky-50 text-sky-700 border-sky-300'
                                         : 'bg-emerald-50 text-emerald-700 border-emerald-300'
                                     }`}
                                   >
@@ -1562,7 +1562,7 @@ export function LaboratoryWorkspace({ token, userRole }: Props) {
                               }));
                             }}
                             placeholder="Enter textual result, micro readings, or interpretation..."
-                            className="w-full p-2.5 text-xs rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-indigo-500 font-mono"
+                            className="w-full p-2.5 text-xs rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-teal-600 font-mono"
                           />
                         </div>
                       )}
@@ -1581,7 +1581,7 @@ export function LaboratoryWorkspace({ token, userRole }: Props) {
                     disabled={workbenchOrder.status === 'COMPLETED'}
                     onChange={(e) => setResultSummary(e.target.value)}
                     placeholder="Enter overall summary diagnosis, differential impression, or analyzer remarks..."
-                    className="w-full p-2.5 text-xs rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-indigo-500 bg-white"
+                    className="w-full p-2.5 text-xs rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-teal-600 bg-white"
                   />
                 </div>
 
@@ -1590,7 +1590,7 @@ export function LaboratoryWorkspace({ token, userRole }: Props) {
                     <button
                       type="submit"
                       disabled={loading}
-                      className="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-semibold text-sm shadow transition-all flex items-center gap-2"
+                      className="px-5 py-2.5 rounded-xl bg-teal-700 hover:bg-teal-800 text-white font-semibold text-sm shadow transition-all flex items-center gap-2"
                     >
                       <CheckCircle2 className="w-4 h-4" />
                       Save & Submit Results
@@ -1616,7 +1616,7 @@ export function LaboratoryWorkspace({ token, userRole }: Props) {
             <div className="flex items-center gap-2">
               <button
                 onClick={() => window.print()}
-                className="px-4 py-2 rounded-xl bg-indigo-600 text-white font-semibold text-xs shadow flex items-center gap-1.5"
+                className="px-4 py-2 rounded-lg bg-teal-700 hover:bg-teal-800 text-white font-semibold text-xs flex items-center gap-1.5"
               >
                 <Printer className="w-3.5 h-3.5" /> Print Report
               </button>
@@ -1777,11 +1777,11 @@ export function LaboratoryWorkspace({ token, userRole }: Props) {
 
       {/* Modal 1: Create New Requisition */}
       {showCreateOrderModal && (
-        <div className="fixed inset-0 z-50 bg-slate-950/50 backdrop-blur-sm flex items-center justify-center p-4">
+        <div className="fixed inset-0 z-50 bg-slate-900/45 flex items-center justify-center p-4">
           <div className="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl max-h-[90vh] overflow-y-auto space-y-5 animate-in fade-in zoom-in-95 duration-200">
             <div className="flex justify-between items-center border-b pb-3">
               <h3 className="font-bold text-slate-900 text-lg flex items-center gap-2">
-                <ClipboardList className="w-5 h-5 text-indigo-600" />
+                <ClipboardList className="w-5 h-5 text-teal-700" />
                 Raise New Laboratory Requisition
               </h3>
               <button
@@ -1801,7 +1801,7 @@ export function LaboratoryWorkspace({ token, userRole }: Props) {
                   min="1"
                   value={orderPatientId}
                   onChange={(e) => setOrderPatientId(e.target.value)}
-                  className="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm focus:ring-2 focus:ring-indigo-500 outline-none"
+                  className="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm focus:ring-2 focus:ring-teal-600 outline-none"
                 />
               </div>
 
@@ -1812,7 +1812,7 @@ export function LaboratoryWorkspace({ token, userRole }: Props) {
                   min="1"
                   value={orderDoctorId}
                   onChange={(e) => setOrderDoctorId(e.target.value)}
-                  className="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm focus:ring-2 focus:ring-indigo-500 outline-none"
+                  className="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm focus:ring-2 focus:ring-teal-600 outline-none"
                 />
               </div>
 
@@ -1821,7 +1821,7 @@ export function LaboratoryWorkspace({ token, userRole }: Props) {
                 <select
                   value={orderPriority}
                   onChange={(e) => setOrderPriority(e.target.value as LabPriority)}
-                  className="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm focus:ring-2 focus:ring-indigo-500 outline-none font-medium"
+                  className="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm focus:ring-2 focus:ring-teal-600 outline-none font-medium"
                 >
                   <option value="ROUTINE">Routine Diagnostic</option>
                   <option value="URGENT">Urgent Investigation</option>
@@ -1840,7 +1840,7 @@ export function LaboratoryWorkspace({ token, userRole }: Props) {
                       <label
                         key={test.id}
                         className={`flex items-center justify-between p-2 rounded-lg cursor-pointer text-xs transition-all ${
-                          isChecked ? 'bg-indigo-50 text-indigo-900 font-semibold' : 'hover:bg-slate-100 text-slate-700'
+                          isChecked ? 'bg-teal-50 text-teal-900 font-semibold' : 'hover:bg-slate-100 text-slate-700'
                         }`}
                       >
                         <div className="flex items-center gap-2">
@@ -1855,7 +1855,7 @@ export function LaboratoryWorkspace({ token, userRole }: Props) {
                                 setOrderSelectedTestIds((prev) => prev.filter((id) => id !== tId));
                               }
                             }}
-                            className="rounded text-indigo-600 focus:ring-indigo-500"
+                            className="rounded text-teal-700 focus:ring-teal-600"
                           />
                           <span>{test.category}</span>
                         </div>
@@ -1873,7 +1873,7 @@ export function LaboratoryWorkspace({ token, userRole }: Props) {
                   value={orderClinicalNotes}
                   onChange={(e) => setOrderClinicalNotes(e.target.value)}
                   placeholder="Pre-op evaluation, fever of unknown origin, etc."
-                  className="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm focus:ring-2 focus:ring-indigo-500 outline-none"
+                  className="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm focus:ring-2 focus:ring-teal-600 outline-none"
                 />
               </div>
 
@@ -1883,7 +1883,7 @@ export function LaboratoryWorkspace({ token, userRole }: Props) {
                   id="generateInvoiceCheckbox"
                   checked={orderGenerateInvoice}
                   onChange={(e) => setOrderGenerateInvoice(e.target.checked)}
-                  className="rounded text-indigo-600 focus:ring-indigo-500"
+                  className="rounded text-teal-700 focus:ring-teal-600"
                 />
                 <label htmlFor="generateInvoiceCheckbox" className="text-xs text-slate-700 font-medium">
                   Automatically generate billing invoice in Billing Module
@@ -1901,7 +1901,7 @@ export function LaboratoryWorkspace({ token, userRole }: Props) {
                 <button
                   type="submit"
                   disabled={loading}
-                  className="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold shadow"
+                  className="px-4 py-2 rounded-xl bg-teal-700 hover:bg-teal-800 text-white text-xs font-semibold shadow"
                 >
                   Create Requisition
                 </button>
@@ -1913,11 +1913,11 @@ export function LaboratoryWorkspace({ token, userRole }: Props) {
 
       {/* Modal 2: Add New Catalogue Test */}
       {showAddTestModal && (
-        <div className="fixed inset-0 z-50 bg-slate-950/50 backdrop-blur-sm flex items-center justify-center p-4">
+        <div className="fixed inset-0 z-50 bg-slate-900/45 flex items-center justify-center p-4">
           <div className="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl max-h-[90vh] overflow-y-auto space-y-5 animate-in fade-in zoom-in-95 duration-200">
             <div className="flex justify-between items-center border-b pb-3">
               <h3 className="font-bold text-slate-900 text-lg flex items-center gap-2">
-                <Plus className="w-5 h-5 text-indigo-600" />
+                <Plus className="w-5 h-5 text-teal-700" />
                 Add Formulary Diagnostic Test
               </h3>
               <button
@@ -1937,7 +1937,7 @@ export function LaboratoryWorkspace({ token, userRole }: Props) {
                   placeholder="e.g. Lipid Profile, Complete Blood Count"
                   value={newTestCategory}
                   onChange={(e) => setNewTestCategory(e.target.value)}
-                  className="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm focus:ring-2 focus:ring-indigo-500 outline-none"
+                  className="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm focus:ring-2 focus:ring-teal-600 outline-none"
                 />
               </div>
 
@@ -1949,7 +1949,7 @@ export function LaboratoryWorkspace({ token, userRole }: Props) {
                     min="0"
                     value={newTestPrice}
                     onChange={(e) => setNewTestPrice(e.target.value)}
-                    className="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm focus:ring-2 focus:ring-indigo-500 outline-none"
+                    className="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm focus:ring-2 focus:ring-teal-600 outline-none"
                   />
                 </div>
                 <div>
@@ -1959,7 +1959,7 @@ export function LaboratoryWorkspace({ token, userRole }: Props) {
                     min="1"
                     value={newTestTurnaround}
                     onChange={(e) => setNewTestTurnaround(e.target.value)}
-                    className="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm focus:ring-2 focus:ring-indigo-500 outline-none"
+                    className="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm focus:ring-2 focus:ring-teal-600 outline-none"
                   />
                 </div>
               </div>
@@ -1969,7 +1969,7 @@ export function LaboratoryWorkspace({ token, userRole }: Props) {
                 <select
                   value={newTestSampleType}
                   onChange={(e) => setNewTestSampleType(e.target.value)}
-                  className="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm focus:ring-2 focus:ring-indigo-500 outline-none"
+                  className="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm focus:ring-2 focus:ring-teal-600 outline-none"
                 >
                   <option value="EDTA Whole Blood">EDTA Whole Blood (Purple Top)</option>
                   <option value="Serum / Plain">Serum / Clot Activator (Yellow/Red Top)</option>
@@ -1988,7 +1988,7 @@ export function LaboratoryWorkspace({ token, userRole }: Props) {
                   placeholder="e.g. 70 - 99 mg/dL or See Parameters"
                   value={newTestRef}
                   onChange={(e) => setNewTestRef(e.target.value)}
-                  className="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm focus:ring-2 focus:ring-indigo-500 outline-none"
+                  className="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm focus:ring-2 focus:ring-teal-600 outline-none"
                 />
               </div>
 
@@ -1999,7 +1999,7 @@ export function LaboratoryWorkspace({ token, userRole }: Props) {
                   value={newTestDesc}
                   onChange={(e) => setNewTestDesc(e.target.value)}
                   placeholder="Description of methodology or clinical indication"
-                  className="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm focus:ring-2 focus:ring-indigo-500 outline-none"
+                  className="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm focus:ring-2 focus:ring-teal-600 outline-none"
                 />
               </div>
 
@@ -2014,7 +2014,7 @@ export function LaboratoryWorkspace({ token, userRole }: Props) {
                 <button
                   type="submit"
                   disabled={loading}
-                  className="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold shadow"
+                  className="px-4 py-2 rounded-xl bg-teal-700 hover:bg-teal-800 text-white text-xs font-semibold shadow"
                 >
                   Add Test
                 </button>
@@ -2026,7 +2026,7 @@ export function LaboratoryWorkspace({ token, userRole }: Props) {
 
       {/* Modal 3: Reject Specimen Triage Modal */}
       {rejectingSampleId && (
-        <div className="fixed inset-0 z-50 bg-slate-950/50 backdrop-blur-sm flex items-center justify-center p-4">
+        <div className="fixed inset-0 z-50 bg-slate-900/45 flex items-center justify-center p-4">
           <div className="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4 animate-in fade-in zoom-in-95 duration-200">
             <div className="flex justify-between items-center border-b pb-3">
               <h3 className="font-bold text-rose-900 text-base flex items-center gap-2">
@@ -2093,7 +2093,7 @@ export function LaboratoryWorkspace({ token, userRole }: Props) {
 
       {/* Modal 4: Clinical Amendment Modal */}
       {showAmendModal && printableOrder && (
-        <div className="fixed inset-0 z-50 bg-slate-950/50 backdrop-blur-sm flex items-center justify-center p-4">
+        <div className="fixed inset-0 z-50 bg-slate-900/45 flex items-center justify-center p-4">
           <div className="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl max-h-[90vh] overflow-y-auto space-y-4 animate-in fade-in zoom-in-95 duration-200">
             <div className="flex justify-between items-center border-b pb-3">
               <h3 className="font-bold text-slate-900 text-base flex items-center gap-2">
@@ -2175,7 +2175,7 @@ export function LaboratoryWorkspace({ token, userRole }: Props) {
 
       {/* Modal 5: Cancel Order Modal */}
       {cancellingOrderId && (
-        <div className="fixed inset-0 z-50 bg-slate-950/50 backdrop-blur-sm flex items-center justify-center p-4">
+        <div className="fixed inset-0 z-50 bg-slate-900/45 flex items-center justify-center p-4">
           <div className="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4 animate-in fade-in zoom-in-95 duration-200">
             <div className="flex justify-between items-center border-b pb-3">
               <h3 className="font-bold text-slate-900 text-base flex items-center gap-2">
@@ -2227,12 +2227,12 @@ export function LaboratoryWorkspace({ token, userRole }: Props) {
       )}
       {/* Modal 6: Test Formulary Details */}
       {selectedCatalogueItem && (
-        <div className="fixed inset-0 z-50 bg-slate-950/50 backdrop-blur-sm flex items-center justify-center p-4">
+        <div className="fixed inset-0 z-50 bg-slate-900/45 flex items-center justify-center p-4">
           <div className="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl space-y-4 animate-in fade-in zoom-in-95 duration-200">
             <div className="flex justify-between items-center border-b pb-3">
               <div>
                 <h3 className="font-bold text-slate-900 text-lg flex items-center gap-2">
-                  <TestTube className="w-5 h-5 text-indigo-600" />
+                  <TestTube className="w-5 h-5 text-teal-700" />
                   {selectedCatalogueItem.category}
                 </h3>
                 <span className="text-xs text-slate-500">{selectedCatalogueItem.department || 'Clinical Pathology'}</span>

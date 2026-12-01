@@ -134,7 +134,7 @@ export const DashboardWorkspace: React.FC<DashboardWorkspaceProps> = ({
       >
         <div>
           <h2 style={{ margin: 0, fontSize: 20, fontWeight: 700, color: '#111827', display: 'flex', alignItems: 'center', gap: 8 }}>
-            <Activity size={22} style={{ color: '#2563eb' }} />
+            <Activity size={22} style={{ color: 'var(--primary)' }} />
             {isDoctor ? 'Doctor Clinical Workbench' : 'Hospital Executive & Operational Dashboard'}
           </h2>
           <p style={{ margin: '4px 0 0 0', fontSize: 13, color: '#6b7280' }}>
@@ -250,8 +250,8 @@ export const DashboardWorkspace: React.FC<DashboardWorkspaceProps> = ({
             fontWeight: 600,
             background: 'none',
             border: 'none',
-            borderBottom: activeTab === 'overview' ? '2px solid #2563eb' : '2px solid transparent',
-            color: activeTab === 'overview' ? '#2563eb' : '#6b7280',
+            borderBottom: activeTab === 'overview' ? '2px solid var(--primary)' : '2px solid transparent',
+            color: activeTab === 'overview' ? 'var(--primary)' : 'var(--text-muted)',
             cursor: 'pointer',
             display: 'flex',
             alignItems: 'center',
@@ -271,8 +271,8 @@ export const DashboardWorkspace: React.FC<DashboardWorkspaceProps> = ({
               fontWeight: 600,
               background: 'none',
               border: 'none',
-              borderBottom: activeTab === 'doctor' ? '2px solid #2563eb' : '2px solid transparent',
-              color: activeTab === 'doctor' ? '#2563eb' : '#6b7280',
+              borderBottom: activeTab === 'doctor' ? '2px solid var(--primary)' : '2px solid transparent',
+              color: activeTab === 'doctor' ? 'var(--primary)' : 'var(--text-muted)',
               cursor: 'pointer',
               display: 'flex',
               alignItems: 'center',
@@ -293,8 +293,8 @@ export const DashboardWorkspace: React.FC<DashboardWorkspaceProps> = ({
               fontWeight: 600,
               background: 'none',
               border: 'none',
-              borderBottom: activeTab === 'branches' ? '2px solid #2563eb' : '2px solid transparent',
-              color: activeTab === 'branches' ? '#2563eb' : '#6b7280',
+              borderBottom: activeTab === 'branches' ? '2px solid var(--primary)' : '2px solid transparent',
+              color: activeTab === 'branches' ? 'var(--primary)' : 'var(--text-muted)',
               cursor: 'pointer',
               display: 'flex',
               alignItems: 'center',
@@ -319,7 +319,7 @@ export const DashboardWorkspace: React.FC<DashboardWorkspaceProps> = ({
             >
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
                 <span style={{ fontSize: 12, color: '#6b7280', fontWeight: 600, textTransform: 'uppercase' }}>Patients (Period)</span>
-                <Users size={18} style={{ color: '#2563eb' }} />
+                <Users size={18} style={{ color: 'var(--primary)' }} />
               </div>
               <div style={{ fontSize: 24, fontWeight: 700, color: '#111827', marginTop: 8 }}>
                 {overview.patients.newInPeriod}
@@ -353,12 +353,12 @@ export const DashboardWorkspace: React.FC<DashboardWorkspaceProps> = ({
             >
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
                 <span style={{ fontSize: 12, color: '#6b7280', fontWeight: 600, textTransform: 'uppercase' }}>Inpatient Census</span>
-                <BedDouble size={18} style={{ color: '#7c3aed' }} />
+                <BedDouble size={18} style={{ color: 'var(--info)' }} />
               </div>
-              <div style={{ fontSize: 24, fontWeight: 700, color: '#111827', marginTop: 8 }}>
+              <div style={{ fontSize: 24, fontWeight: 700, color: 'var(--text-main)', marginTop: 8 }}>
                 {overview.inpatient.activeAdmissions} Patients
               </div>
-              <div style={{ fontSize: 12, color: '#7c3aed', marginTop: 4, fontWeight: 500 }}>
+              <div style={{ fontSize: 12, color: 'var(--info)', marginTop: 4, fontWeight: 500 }}>
                 {(() => {
                   const rate = overview.inpatient?.occupancyRatePercent;
                   if (typeof rate === 'number' && Number.isFinite(rate)) return `${rate}%`;
@@ -406,7 +406,7 @@ export const DashboardWorkspace: React.FC<DashboardWorkspaceProps> = ({
             >
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 12 }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontWeight: 600, fontSize: 15, color: '#111827' }}>
-                  <Pill size={18} style={{ color: '#2563eb' }} /> Pharmacy Inventory Health
+                  <Pill size={18} style={{ color: 'var(--primary)' }} /> Pharmacy Inventory Health
                 </div>
                 <ArrowUpRight size={16} style={{ color: '#9ca3af' }} />
               </div>
@@ -440,13 +440,13 @@ export const DashboardWorkspace: React.FC<DashboardWorkspaceProps> = ({
               <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 13, color: '#374151' }}>
                   <span>Pending Laboratory Requisitions:</span>
-                  <span style={{ fontWeight: 700, color: '#2563eb' }}>
+                  <span style={{ fontWeight: 700, color: 'var(--primary)' }}>
                     {overview.diagnostics.pendingLabOrders}
                   </span>
                 </div>
                 <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 13, color: '#374151' }}>
                   <span>Radiology Studies Pending Verification:</span>
-                  <span style={{ fontWeight: 700, color: '#7c3aed' }}>
+                  <span style={{ fontWeight: 700, color: 'var(--info)' }}>
                     {overview.diagnostics.pendingRadiologyStudies}
                   </span>
                 </div>
@@ -492,7 +492,7 @@ export const DashboardWorkspace: React.FC<DashboardWorkspaceProps> = ({
       {activeTab === 'doctor' && doctorWorkload && (
         <div style={{ background: '#ffffff', borderRadius: 8, border: '1px solid #e5e7eb', padding: 20 }}>
           <h3 style={{ margin: '0 0 16px 0', fontSize: 16, fontWeight: 700, color: '#111827', display: 'flex', alignItems: 'center', gap: 8 }}>
-            <Stethoscope size={18} style={{ color: '#2563eb' }} />
+            <Stethoscope size={18} style={{ color: 'var(--primary)' }} />
             Clinical Consultations & Scheduled Visits
           </h3>
 
@@ -590,7 +590,7 @@ export const DashboardWorkspace: React.FC<DashboardWorkspaceProps> = ({
       {activeTab === 'branches' && branchComparison && (
         <div style={{ background: '#ffffff', borderRadius: 8, border: '1px solid #e5e7eb', padding: 20 }}>
           <h3 style={{ margin: '0 0 16px 0', fontSize: 16, fontWeight: 700, color: '#111827', display: 'flex', alignItems: 'center', gap: 8 }}>
-            <GitBranch size={18} style={{ color: '#2563eb' }} />
+            <GitBranch size={18} style={{ color: 'var(--primary)' }} />
             Cross-Branch Performance Matrix
           </h3>
           <div style={{ overflowX: 'auto' }}>

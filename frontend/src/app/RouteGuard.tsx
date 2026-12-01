@@ -25,17 +25,17 @@ export const ProtectedRoute: React.FC<ProtectedRouteProps> = ({ children }) => {
         <div style={{
           width: 52,
           height: 52,
-          borderRadius: 14,
-          background: '#e0f2fe',
+          borderRadius: 12,
+          background: 'var(--primary-soft)',
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center',
-          color: '#0284c7',
+          color: 'var(--primary)',
         }}>
           <Stethoscope size={28} />
         </div>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 8, color: '#334155', fontWeight: 600, fontSize: 15 }}>
-          <Loader2 className="animate-spin" size={18} style={{ color: '#0284c7' }} />
+        <div style={{ display: 'flex', alignItems: 'center', gap: 8, color: 'var(--text-main)', fontWeight: 600, fontSize: 15 }}>
+          <Loader2 className="animate-spin" size={18} style={{ color: 'var(--primary)' }} />
           <span>Restoring verified hospital session...</span>
         </div>
       </div>
@@ -135,29 +135,28 @@ export const RequireSuperAdmin: React.FC<{ children: React.ReactNode }> = ({ chi
         maxWidth: 560,
         margin: '60px auto',
         padding: 32,
-        borderRadius: 16,
-        background: '#ffffff',
-        border: '1px solid #fee2e2',
-        boxShadow: '0 10px 25px -5px rgba(239, 68, 68, 0.08)',
+        borderRadius: 12,
+        background: 'var(--bg-card)',
+        border: '1px solid #fecaca',
         textAlign: 'center',
       }}>
         <div style={{
           width: 56,
           height: 56,
           borderRadius: '50%',
-          background: '#fef2f2',
+          background: 'var(--danger-soft)',
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center',
-          color: '#dc2626',
+          color: 'var(--danger)',
           margin: '0 auto 16px',
         }}>
           <ShieldAlert size={30} />
         </div>
-        <h3 style={{ margin: '0 0 8px 0', fontSize: 20, fontWeight: 700, color: '#0f172a' }}>
+        <h3 style={{ margin: '0 0 8px 0', fontSize: 20, fontWeight: 700, color: 'var(--text-main)' }}>
           Platform Owner Authorization Required
         </h3>
-        <p style={{ margin: '0 0 16px 0', fontSize: 13.5, color: '#64748b', lineHeight: 1.5 }}>
+        <p style={{ margin: '0 0 16px 0', fontSize: 13.5, color: 'var(--text-muted)', lineHeight: 1.5 }}>
           This workspace is strictly reserved for the designated Platform Super Administrator. Organization and Hospital Administrators cannot access platform-level governance.
         </p>
         <div style={{ display: 'flex', justifyContent: 'center', gap: 12 }}>

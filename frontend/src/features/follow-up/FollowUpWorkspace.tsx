@@ -247,14 +247,14 @@ export const FollowUpWorkspace: React.FC<FollowUpWorkspaceProps> = ({
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 20, flexWrap: 'wrap', gap: 16 }}>
         <div>
           <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-            <span style={{ padding: '4px 8px', background: '#e0f2fe', color: '#0369a1', borderRadius: 6, fontWeight: 700, fontSize: 12, display: 'inline-flex', alignItems: 'center', gap: 4 }}>
-              <CalendarCheck size={14} /> Phase 10.5.8 Clinical Engine
+            <span style={{ padding: '4px 8px', background: 'var(--primary-soft)', color: 'var(--primary)', borderRadius: 6, fontWeight: 700, fontSize: 12, display: 'inline-flex', alignItems: 'center', gap: 4 }}>
+              <CalendarCheck size={14} /> Clinical Follow-Up Engine
             </span>
           </div>
-          <h1 style={{ fontSize: 24, fontWeight: 800, color: '#0f172a', margin: '8px 0 4px 0' }}>
+          <h1 style={{ fontSize: 24, fontWeight: 800, color: 'var(--text-main)', margin: '8px 0 4px 0' }}>
             Follow-ups & Clinical Reminders
           </h1>
-          <p style={{ margin: 0, fontSize: 13.5, color: '#64748b' }}>
+          <p style={{ margin: 0, fontSize: 13.5, color: 'var(--text-muted)' }}>
             Schedule patient re-evaluations, track automated reminder deliveries, and acknowledge critical diagnostic alerts.
           </p>
         </div>
@@ -270,7 +270,7 @@ export const FollowUpWorkspace: React.FC<FollowUpWorkspaceProps> = ({
           <button
             onClick={() => setShowCreateModal(true)}
             className="btn btn-primary"
-            style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 13, padding: '8px 16px', background: '#0284c7', borderColor: '#0369a1' }}
+            style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 13, padding: '8px 16px' }}
           >
             <Plus size={16} /> Schedule Follow-up
           </button>
@@ -459,7 +459,7 @@ export const FollowUpWorkspace: React.FC<FollowUpWorkspaceProps> = ({
                       </span>
                     </td>
                     <td style={{ padding: '12px 16px' }}>
-                      <span style={{ fontSize: 12, color: '#0284c7', background: '#f0f9ff', padding: '2px 8px', borderRadius: 6, fontWeight: 600, display: 'inline-flex', alignItems: 'center', gap: 4 }}>
+                      <span style={{ fontSize: 12, color: 'var(--primary)', background: 'var(--primary-soft)', padding: '2px 8px', borderRadius: 6, fontWeight: 600, display: 'inline-flex', alignItems: 'center', gap: 4 }}>
                         <BellRing size={12} /> {fu.reminderPreference}
                       </span>
                     </td>
@@ -472,16 +472,16 @@ export const FollowUpWorkspace: React.FC<FollowUpWorkspaceProps> = ({
                           fontWeight: 600,
                           background:
                             fu.status === 'SCHEDULED'
-                              ? '#e0f2fe'
+                              ? 'var(--primary-soft)'
                               : fu.status === 'COMPLETED'
-                                ? '#dcfce7'
-                                : '#fee2e2',
+                                ? 'var(--success-soft)'
+                                : 'var(--danger-soft)',
                           color:
                             fu.status === 'SCHEDULED'
-                              ? '#0369a1'
+                              ? 'var(--primary)'
                               : fu.status === 'COMPLETED'
-                                ? '#15803d'
-                                : '#b91c1c',
+                                ? 'var(--success)'
+                                : 'var(--danger)',
                         }}
                       >
                         {fu.status}
@@ -631,7 +631,7 @@ export const FollowUpWorkspace: React.FC<FollowUpWorkspaceProps> = ({
                   type="submit"
                   disabled={submitting}
                   className="btn btn-primary"
-                  style={{ fontSize: 13, background: '#0284c7', borderColor: '#0369a1' }}
+                  style={{ fontSize: 13 }}
                 >
                   {submitting ? 'Scheduling...' : 'Schedule Follow-up'}
                 </button>
@@ -643,3 +643,4 @@ export const FollowUpWorkspace: React.FC<FollowUpWorkspaceProps> = ({
     </div>
   );
 };
+

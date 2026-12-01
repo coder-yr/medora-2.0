@@ -164,17 +164,17 @@ export const NotificationAdminWorkspace: React.FC<NotificationAdminWorkspaceProp
           flexWrap: 'wrap',
           gap: 12,
           padding: '16px 20px',
-          background: '#ffffff',
-          borderRadius: 8,
-          border: '1px solid #e5e7eb',
+          background: 'var(--bg-card)',
+          borderRadius: 12,
+          border: '1px solid var(--border-color)',
         }}
       >
         <div>
-          <h2 style={{ margin: 0, fontSize: 18, fontWeight: 700, color: '#111827', display: 'flex', alignItems: 'center', gap: 8 }}>
-            <Bell size={20} style={{ color: '#2563eb' }} />
+          <h2 style={{ margin: 0, fontSize: 18, fontWeight: 700, color: 'var(--text-main)', display: 'flex', alignItems: 'center', gap: 8 }}>
+            <Bell size={20} style={{ color: 'var(--primary)' }} />
             Notifications, Outbox & Background Messaging
           </h2>
-          <p style={{ margin: '4px 0 0 0', fontSize: 13, color: '#6b7280' }}>
+          <p style={{ margin: '4px 0 0 0', fontSize: 13, color: 'var(--text-muted)' }}>
             Inspect transactional outbox jobs, provider delivery logs, system health, and message templates.
           </p>
         </div>
@@ -184,18 +184,13 @@ export const NotificationAdminWorkspace: React.FC<NotificationAdminWorkspaceProp
             type="button"
             onClick={triggerProcessOutbox}
             disabled={processingOutbox}
+            className="btn btn-primary"
             style={{
               display: 'flex',
               alignItems: 'center',
               gap: 6,
-              background: '#2563eb',
-              color: '#ffffff',
-              border: 'none',
               padding: '8px 14px',
-              borderRadius: 6,
               fontSize: 13,
-              fontWeight: 500,
-              cursor: 'pointer',
             }}
           >
             <Play size={15} />
@@ -207,33 +202,33 @@ export const NotificationAdminWorkspace: React.FC<NotificationAdminWorkspaceProp
       {/* Health Overview Cards */}
       {health && (
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: 12 }}>
-          <div style={{ background: '#ffffff', padding: 16, borderRadius: 8, border: '1px solid #e5e7eb' }}>
-            <div style={{ fontSize: 12, color: '#6b7280', fontWeight: 500 }}>System Status</div>
-            <div style={{ fontSize: 20, fontWeight: 700, color: health.status === 'HEALTHY' ? '#10b981' : '#f59e0b', marginTop: 4 }}>
+          <div style={{ background: 'var(--bg-card)', padding: 16, borderRadius: 12, border: '1px solid var(--border-color)' }}>
+            <div style={{ fontSize: 12, color: 'var(--text-muted)', fontWeight: 500 }}>System Status</div>
+            <div style={{ fontSize: 20, fontWeight: 700, color: health.status === 'HEALTHY' ? 'var(--success)' : 'var(--warning)', marginTop: 4 }}>
               {health.status}
             </div>
           </div>
-          <div style={{ background: '#ffffff', padding: 16, borderRadius: 8, border: '1px solid #e5e7eb' }}>
-            <div style={{ fontSize: 12, color: '#6b7280', fontWeight: 500 }}>Pending Outbox</div>
-            <div style={{ fontSize: 20, fontWeight: 700, color: '#2563eb', marginTop: 4 }}>
+          <div style={{ background: 'var(--bg-card)', padding: 16, borderRadius: 12, border: '1px solid var(--border-color)' }}>
+            <div style={{ fontSize: 12, color: 'var(--text-muted)', fontWeight: 500 }}>Pending Outbox</div>
+            <div style={{ fontSize: 20, fontWeight: 700, color: 'var(--primary)', marginTop: 4 }}>
               {health.pendingCount}
             </div>
           </div>
-          <div style={{ background: '#ffffff', padding: 16, borderRadius: 8, border: '1px solid #e5e7eb' }}>
-            <div style={{ fontSize: 12, color: '#6b7280', fontWeight: 500 }}>Retryable Backoff</div>
-            <div style={{ fontSize: 20, fontWeight: 700, color: '#d97706', marginTop: 4 }}>
+          <div style={{ background: 'var(--bg-card)', padding: 16, borderRadius: 12, border: '1px solid var(--border-color)' }}>
+            <div style={{ fontSize: 12, color: 'var(--text-muted)', fontWeight: 500 }}>Retryable Backoff</div>
+            <div style={{ fontSize: 20, fontWeight: 700, color: 'var(--warning)', marginTop: 4 }}>
               {health.retryableCount}
             </div>
           </div>
-          <div style={{ background: '#ffffff', padding: 16, borderRadius: 8, border: '1px solid #e5e7eb' }}>
-            <div style={{ fontSize: 12, color: '#6b7280', fontWeight: 500 }}>Dead-Letter Queue</div>
-            <div style={{ fontSize: 20, fontWeight: 700, color: health.deadLetterCount > 0 ? '#ef4444' : '#10b981', marginTop: 4 }}>
+          <div style={{ background: 'var(--bg-card)', padding: 16, borderRadius: 12, border: '1px solid var(--border-color)' }}>
+            <div style={{ fontSize: 12, color: 'var(--text-muted)', fontWeight: 500 }}>Dead-Letter Queue</div>
+            <div style={{ fontSize: 20, fontWeight: 700, color: health.deadLetterCount > 0 ? 'var(--danger)' : 'var(--success)', marginTop: 4 }}>
               {health.deadLetterCount}
             </div>
           </div>
-          <div style={{ background: '#ffffff', padding: 16, borderRadius: 8, border: '1px solid #e5e7eb' }}>
-            <div style={{ fontSize: 12, color: '#6b7280', fontWeight: 500 }}>Delivered Total</div>
-            <div style={{ fontSize: 20, fontWeight: 700, color: '#374151', marginTop: 4 }}>
+          <div style={{ background: 'var(--bg-card)', padding: 16, borderRadius: 12, border: '1px solid var(--border-color)' }}>
+            <div style={{ fontSize: 12, color: 'var(--text-muted)', fontWeight: 500 }}>Delivered Total</div>
+            <div style={{ fontSize: 20, fontWeight: 700, color: 'var(--text-main)', marginTop: 4 }}>
               {health.deliveredTotal}
             </div>
           </div>
@@ -241,13 +236,13 @@ export const NotificationAdminWorkspace: React.FC<NotificationAdminWorkspaceProp
       )}
 
       {actionNotice && (
-        <div style={{ padding: '10px 16px', background: '#dcfce7', color: '#166534', borderRadius: 6, fontSize: 13, fontWeight: 500 }}>
+        <div style={{ padding: '10px 16px', background: 'var(--success-soft)', color: 'var(--success)', borderRadius: 8, fontSize: 13, fontWeight: 500 }}>
           {actionNotice}
         </div>
       )}
 
       {/* Tabs */}
-      <div style={{ display: 'flex', gap: 8, borderBottom: '1px solid #e5e7eb', paddingBottom: 2 }}>
+      <div style={{ display: 'flex', gap: 8, borderBottom: '1px solid var(--border-color)', paddingBottom: 2 }}>
         <button
           type="button"
           onClick={() => setActiveTab('outbox')}
@@ -257,8 +252,8 @@ export const NotificationAdminWorkspace: React.FC<NotificationAdminWorkspaceProp
             fontWeight: 600,
             background: 'none',
             border: 'none',
-            borderBottom: activeTab === 'outbox' ? '2px solid #2563eb' : '2px solid transparent',
-            color: activeTab === 'outbox' ? '#2563eb' : '#6b7280',
+            borderBottom: activeTab === 'outbox' ? '2px solid var(--primary)' : '2px solid transparent',
+            color: activeTab === 'outbox' ? 'var(--primary)' : 'var(--text-muted)',
             cursor: 'pointer',
             display: 'flex',
             alignItems: 'center',
@@ -276,8 +271,8 @@ export const NotificationAdminWorkspace: React.FC<NotificationAdminWorkspaceProp
             fontWeight: 600,
             background: 'none',
             border: 'none',
-            borderBottom: activeTab === 'templates' ? '2px solid #2563eb' : '2px solid transparent',
-            color: activeTab === 'templates' ? '#2563eb' : '#6b7280',
+            borderBottom: activeTab === 'templates' ? '2px solid var(--primary)' : '2px solid transparent',
+            color: activeTab === 'templates' ? 'var(--primary)' : 'var(--text-muted)',
             cursor: 'pointer',
             display: 'flex',
             alignItems: 'center',
@@ -295,8 +290,8 @@ export const NotificationAdminWorkspace: React.FC<NotificationAdminWorkspaceProp
             fontWeight: 600,
             background: 'none',
             border: 'none',
-            borderBottom: activeTab === 'health' ? '2px solid #2563eb' : '2px solid transparent',
-            color: activeTab === 'health' ? '#2563eb' : '#6b7280',
+            borderBottom: activeTab === 'health' ? '2px solid var(--primary)' : '2px solid transparent',
+            color: activeTab === 'health' ? 'var(--primary)' : 'var(--text-muted)',
             cursor: 'pointer',
             display: 'flex',
             alignItems: 'center',
@@ -532,35 +527,35 @@ export const NotificationAdminWorkspace: React.FC<NotificationAdminWorkspaceProp
 
       {/* Tab 3: Queue Health & Telemetry */}
       {activeTab === 'health' && health && (
-        <div style={{ background: '#ffffff', borderRadius: 8, border: '1px solid #e5e7eb', padding: 20 }}>
-          <h3 style={{ margin: '0 0 16px 0', fontSize: 16, fontWeight: 600, color: '#111827' }}>
+        <div style={{ background: 'var(--bg-card)', borderRadius: 12, border: '1px solid var(--border-color)', padding: 20 }}>
+          <h3 style={{ margin: '0 0 16px 0', fontSize: 16, fontWeight: 600, color: 'var(--text-main)' }}>
             Provider Infrastructure Status
           </h3>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: 14 }}>
-            <div style={{ border: '1px solid #e5e7eb', borderRadius: 8, padding: 16 }}>
-              <div style={{ fontSize: 12, color: '#6b7280' }}>In-App Provider</div>
-              <div style={{ fontSize: 16, fontWeight: 700, color: '#10b981', marginTop: 4 }}>
+            <div style={{ border: '1px solid var(--border-color)', borderRadius: 12, padding: 16 }}>
+              <div style={{ fontSize: 12, color: 'var(--text-muted)' }}>In-App Provider</div>
+              <div style={{ fontSize: 16, fontWeight: 700, color: 'var(--success)', marginTop: 4 }}>
                 {health.activeProviders.IN_APP}
               </div>
-              <p style={{ margin: '8px 0 0 0', fontSize: 12, color: '#4b5563' }}>
+              <p style={{ margin: '8px 0 0 0', fontSize: 12, color: 'var(--text-muted)' }}>
                 Zero network dependency. Persists directly to recipient feed.
               </p>
             </div>
-            <div style={{ border: '1px solid #e5e7eb', borderRadius: 8, padding: 16 }}>
-              <div style={{ fontSize: 12, color: '#6b7280' }}>Email Provider</div>
-              <div style={{ fontSize: 16, fontWeight: 700, color: '#2563eb', marginTop: 4 }}>
+            <div style={{ border: '1px solid var(--border-color)', borderRadius: 12, padding: 16 }}>
+              <div style={{ fontSize: 12, color: 'var(--text-muted)' }}>Email Provider</div>
+              <div style={{ fontSize: 16, fontWeight: 700, color: 'var(--primary)', marginTop: 4 }}>
                 {health.activeProviders.EMAIL}
               </div>
-              <p style={{ margin: '8px 0 0 0', fontSize: 12, color: '#4b5563' }}>
+              <p style={{ margin: '8px 0 0 0', fontSize: 12, color: 'var(--text-muted)' }}>
                 Simulated provider active. Sanitizes HTML and validates recipient address format.
               </p>
             </div>
-            <div style={{ border: '1px solid #e5e7eb', borderRadius: 8, padding: 16 }}>
-              <div style={{ fontSize: 12, color: '#6b7280' }}>SMS Telecom Provider</div>
-              <div style={{ fontSize: 16, fontWeight: 700, color: '#2563eb', marginTop: 4 }}>
+            <div style={{ border: '1px solid var(--border-color)', borderRadius: 12, padding: 16 }}>
+              <div style={{ fontSize: 12, color: 'var(--text-muted)' }}>SMS Telecom Provider</div>
+              <div style={{ fontSize: 16, fontWeight: 700, color: 'var(--info)', marginTop: 4 }}>
                 {health.activeProviders.SMS}
               </div>
-              <p style={{ margin: '8px 0 0 0', fontSize: 12, color: '#4b5563' }}>
+              <p style={{ margin: '8px 0 0 0', fontSize: 12, color: 'var(--text-muted)' }}>
                 Normalises Pakistani/International phone formats. Redacts numbers in logs for PHI privacy.
               </p>
             </div>

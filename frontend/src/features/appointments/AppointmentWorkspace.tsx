@@ -932,7 +932,7 @@ export const AppointmentWorkspace: React.FC<AppointmentWorkspaceProps> = ({
               gap: 8,
             }}
           >
-            <Calendar size={22} style={{ color: '#0284c7' }} />
+            <Calendar size={22} style={{ color: 'var(--primary)' }} />
             Outpatient Clinic Operations & Waiting Queue
           </h2>
           <p style={{ margin: '4px 0 0 0', fontSize: 13, color: 'var(--text-muted)' }}>
@@ -986,10 +986,10 @@ export const AppointmentWorkspace: React.FC<AppointmentWorkspaceProps> = ({
             fontSize: 14,
             fontWeight: 600,
             border: 'none',
-            borderBottom: activeTab === 'queue' ? '2px solid #0284c7' : '2px solid transparent',
+            borderBottom: activeTab === 'queue' ? '2px solid var(--primary)' : '2px solid transparent',
             marginBottom: -2,
             background: 'transparent',
-            color: activeTab === 'queue' ? '#0284c7' : 'var(--text-muted)',
+            color: activeTab === 'queue' ? 'var(--primary)' : 'var(--text-muted)',
             cursor: 'pointer',
             display: 'flex',
             alignItems: 'center',
@@ -1001,7 +1001,7 @@ export const AppointmentWorkspace: React.FC<AppointmentWorkspaceProps> = ({
           {queueSummary.totalWaiting > 0 && (
             <span
               style={{
-                background: '#ef4444',
+                background: 'var(--danger)',
                 color: '#fff',
                 fontSize: 11,
                 padding: '2px 6px',
@@ -1021,10 +1021,10 @@ export const AppointmentWorkspace: React.FC<AppointmentWorkspaceProps> = ({
             fontSize: 14,
             fontWeight: 600,
             border: 'none',
-            borderBottom: activeTab === 'list' ? '2px solid #0284c7' : '2px solid transparent',
+            borderBottom: activeTab === 'list' ? '2px solid var(--primary)' : '2px solid transparent',
             marginBottom: -2,
             background: 'transparent',
-            color: activeTab === 'list' ? '#0284c7' : 'var(--text-muted)',
+            color: activeTab === 'list' ? 'var(--primary)' : 'var(--text-muted)',
             cursor: 'pointer',
             display: 'flex',
             alignItems: 'center',
@@ -1042,10 +1042,10 @@ export const AppointmentWorkspace: React.FC<AppointmentWorkspaceProps> = ({
             fontSize: 14,
             fontWeight: 600,
             border: 'none',
-            borderBottom: activeTab === 'schedules' ? '2px solid #0284c7' : '2px solid transparent',
+            borderBottom: activeTab === 'schedules' ? '2px solid var(--primary)' : '2px solid transparent',
             marginBottom: -2,
             background: 'transparent',
-            color: activeTab === 'schedules' ? '#0284c7' : 'var(--text-muted)',
+            color: activeTab === 'schedules' ? 'var(--primary)' : 'var(--text-muted)',
             cursor: 'pointer',
             display: 'flex',
             alignItems: 'center',
@@ -1119,8 +1119,8 @@ export const AppointmentWorkspace: React.FC<AppointmentWorkspaceProps> = ({
                   width: 44,
                   height: 44,
                   borderRadius: 10,
-                  background: '#e0f2fe',
-                  color: '#0284c7',
+                  background: 'var(--primary-soft)',
+                  color: 'var(--primary)',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
@@ -1132,7 +1132,7 @@ export const AppointmentWorkspace: React.FC<AppointmentWorkspaceProps> = ({
                 <div style={{ fontSize: 12, color: 'var(--text-muted)', fontWeight: 600 }}>
                   In Consultation
                 </div>
-                <div style={{ fontSize: 24, fontWeight: 700, color: '#0284c7' }}>
+                <div style={{ fontSize: 24, fontWeight: 700, color: 'var(--primary)' }}>
                   {queueSummary.totalInConsultation}
                 </div>
               </div>
@@ -1257,7 +1257,7 @@ export const AppointmentWorkspace: React.FC<AppointmentWorkspaceProps> = ({
                   ) : (
                     queueItems.map((item) => (
                       <tr key={item.appointmentId} style={{ borderBottom: '1px solid var(--border-color)' }}>
-                        <td style={{ padding: '12px 14px', fontWeight: 700, color: '#0284c7' }}>
+                        <td style={{ padding: '12px 14px', fontWeight: 700, color: 'var(--primary)' }}>
                           #{item.queuePosition}
                         </td>
                         <td style={{ padding: '12px 14px' }}>
@@ -1520,7 +1520,7 @@ export const AppointmentWorkspace: React.FC<AppointmentWorkspaceProps> = ({
                     appointments.map((apt) => (
                       <tr key={apt.id} style={{ borderBottom: '1px solid var(--border-color)' }}>
                         <td style={{ padding: '12px 16px' }}>
-                          <div style={{ fontWeight: 700, color: '#0284c7', display: 'flex', alignItems: 'center', gap: 6 }}>
+                          <div style={{ fontWeight: 700, color: 'var(--primary)', display: 'flex', alignItems: 'center', gap: 6 }}>
                             <Clock size={14} />
                             {apt.timeSlot || apt.sTime?.split(' ')[1] || 'TBD'}
                           </div>
@@ -1575,7 +1575,7 @@ export const AppointmentWorkspace: React.FC<AppointmentWorkspaceProps> = ({
                                 target="_blank"
                                 rel="noreferrer"
                                 className="btn btn-secondary"
-                                style={{ padding: '4px 8px', fontSize: 12, color: '#0284c7' }}
+                                style={{ padding: '4px 8px', fontSize: 12, color: 'var(--primary)' }}
                                 title="Join Telemedicine Video Call"
                               >
                                 <Video size={14} /> Video
@@ -1596,7 +1596,7 @@ export const AppointmentWorkspace: React.FC<AppointmentWorkspaceProps> = ({
                             {apt.status !== 'completed' && apt.status !== 'cancelled' && apt.status !== 'rescheduled' && (
                               <button
                                 className="btn btn-secondary"
-                                style={{ padding: '4px 8px', fontSize: 12, color: '#0284c7' }}
+                                style={{ padding: '4px 8px', fontSize: 12, color: 'var(--primary)' }}
                                 onClick={() => {
                                   setRescheduleTarget(apt);
                                   setRescheduleDate(apt.date);
@@ -1682,7 +1682,7 @@ export const AppointmentWorkspace: React.FC<AppointmentWorkspaceProps> = ({
           {/* Doctor Selector */}
           <div className="card" style={{ padding: 16 }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
-              <Stethoscope size={20} style={{ color: '#0284c7' }} />
+              <Stethoscope size={20} style={{ color: 'var(--primary)' }} />
               <label style={{ fontSize: 14, fontWeight: 700 }}>Select Doctor:</label>
               <select
                 className="form-select"
@@ -1708,7 +1708,7 @@ export const AppointmentWorkspace: React.FC<AppointmentWorkspaceProps> = ({
           {/* Weekly Schedule Grid */}
           <div className="card" style={{ padding: 20 }}>
             <h3 style={{ fontSize: 16, fontWeight: 700, margin: '0 0 16px 0', display: 'flex', alignItems: 'center', gap: 8 }}>
-              <Calendar size={18} style={{ color: '#0284c7' }} />
+              <Calendar size={18} style={{ color: 'var(--primary)' }} />
               Weekly Consultation Hours & Breaks
             </h3>
 
@@ -2138,7 +2138,7 @@ export const AppointmentWorkspace: React.FC<AppointmentWorkspaceProps> = ({
                               }}
                             >
                               <strong>{p.name}</strong>{' '}
-                              <span style={{ color: '#0284c7' }}>#{p.patientId || p.id}</span>
+                              <span style={{ color: 'var(--primary)' }}>#{p.patientId || p.id}</span>
                             </div>
                           ))}
                         </div>
@@ -2304,7 +2304,7 @@ export const AppointmentWorkspace: React.FC<AppointmentWorkspaceProps> = ({
                 gap: 8,
               }}
             >
-              <Plus size={20} style={{ color: '#0284c7' }} />
+              <Plus size={20} style={{ color: 'var(--primary)' }} />
               Book Outpatient Consultation
             </h3>
 
@@ -2338,21 +2338,21 @@ export const AppointmentWorkspace: React.FC<AppointmentWorkspaceProps> = ({
                       justifyContent: 'space-between',
                       alignItems: 'center',
                       padding: '10px 14px',
-                      background: '#e0f2fe',
+                      background: 'var(--primary-soft)',
                       borderRadius: 8,
-                      border: '1px solid #bae6fd',
+                      border: '1px solid #99f6e4',
                     }}
                   >
                     <div>
-                      <strong style={{ color: '#0369a1' }}>{selectedPatient.name}</strong>
-                      <span style={{ fontSize: 12, color: '#0284c7', marginLeft: 8 }}>
+                      <strong style={{ color: 'var(--primary)' }}>{selectedPatient.name}</strong>
+                      <span style={{ fontSize: 12, color: 'var(--primary)', marginLeft: 8 }}>
                         MRN #{selectedPatient.patientId || selectedPatient.id}
                       </span>
                     </div>
                     <button
                       type="button"
                       onClick={() => setSelectedPatient(null)}
-                      style={{ fontSize: 12, color: '#0284c7', textDecoration: 'underline' }}
+                      style={{ fontSize: 12, color: 'var(--primary)', textDecoration: 'underline' }}
                     >
                       Change
                     </button>
@@ -2398,7 +2398,7 @@ export const AppointmentWorkspace: React.FC<AppointmentWorkspaceProps> = ({
                             }}
                           >
                             <strong>{p.name}</strong>{' '}
-                            <span style={{ color: '#0284c7' }}>#{p.patientId || p.id}</span>
+                            <span style={{ color: 'var(--primary)' }}>#{p.patientId || p.id}</span>
                           </div>
                         ))}
                       </div>
@@ -2505,8 +2505,8 @@ export const AppointmentWorkspace: React.FC<AppointmentWorkspaceProps> = ({
                           fontSize: 12,
                           fontWeight: 600,
                           border: '1px solid',
-                          borderColor: selectedSlot === slot.start ? '#0284c7' : 'var(--border-color)',
-                          background: selectedSlot === slot.start ? '#0284c7' : 'var(--bg-subtle)',
+                          borderColor: selectedSlot === slot.start ? 'var(--primary)' : 'var(--border-color)',
+                          background: selectedSlot === slot.start ? 'var(--primary)' : 'var(--bg-subtle)',
                           color: selectedSlot === slot.start ? '#fff' : 'var(--text-main)',
                           cursor: 'pointer',
                         }}
@@ -2596,7 +2596,7 @@ export const AppointmentWorkspace: React.FC<AppointmentWorkspaceProps> = ({
                     gap: 4,
                   }}
                 >
-                  <Video size={14} style={{ color: '#0284c7' }} /> Enable Jitsi Telemedicine Video Room
+                  <Video size={14} style={{ color: 'var(--primary)' }} /> Enable Jitsi Telemedicine Video Room
                 </label>
               </div>
 
@@ -2647,7 +2647,7 @@ export const AppointmentWorkspace: React.FC<AppointmentWorkspaceProps> = ({
             </button>
 
             <h3 style={{ margin: '0 0 14px 0', fontSize: 17, fontWeight: 700, display: 'flex', alignItems: 'center', gap: 8 }}>
-              <ArrowRight size={18} style={{ color: '#0284c7' }} />
+              <ArrowRight size={18} style={{ color: 'var(--primary)' }} />
               Reschedule Outpatient Appointment
             </h3>
 
@@ -2694,8 +2694,8 @@ export const AppointmentWorkspace: React.FC<AppointmentWorkspaceProps> = ({
                           fontSize: 12,
                           fontWeight: 600,
                           border: '1px solid',
-                          borderColor: rescheduleSlot === s.start ? '#0284c7' : 'var(--border-color)',
-                          background: rescheduleSlot === s.start ? '#0284c7' : 'var(--bg-subtle)',
+                          borderColor: rescheduleSlot === s.start ? 'var(--primary)' : 'var(--border-color)',
+                          background: rescheduleSlot === s.start ? 'var(--primary)' : 'var(--bg-subtle)',
                           color: rescheduleSlot === s.start ? '#fff' : 'var(--text-main)',
                         }}
                       >
@@ -2839,7 +2839,7 @@ export const AppointmentWorkspace: React.FC<AppointmentWorkspaceProps> = ({
             </button>
 
             <h3 style={{ margin: '0 0 16px 0', fontSize: 18, fontWeight: 700, display: 'flex', alignItems: 'center', gap: 8 }}>
-              <Eye size={18} style={{ color: '#0284c7' }} />
+              <Eye size={18} style={{ color: 'var(--primary)' }} />
               Appointment Record & Audit Trail
             </h3>
 
@@ -2869,7 +2869,7 @@ export const AppointmentWorkspace: React.FC<AppointmentWorkspaceProps> = ({
                 </div>
               )}
               {detailTarget.rescheduledFromId && (
-                <div style={{ gridColumn: 'span 2', color: '#0284c7' }}>
+                <div style={{ gridColumn: 'span 2', color: 'var(--primary)' }}>
                   <strong>Rescheduled From:</strong> Appointment #{detailTarget.rescheduledFromId}
                   {detailTarget.rescheduleReason && ` (${detailTarget.rescheduleReason})`}
                 </div>

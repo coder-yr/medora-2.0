@@ -63,8 +63,8 @@ export const SettingsWorkspace: React.FC<SettingsWorkspaceProps> = ({
   const [brandingForm, setBrandingForm] = useState({
     logoUrl: '',
     faviconUrl: '',
-    primaryColor: '#0284c7',
-    secondaryColor: '#0f172a',
+    primaryColor: '#0F766E',
+    secondaryColor: '#0F172A',
   });
 
   // Form states for Create Branch
@@ -112,8 +112,8 @@ export const SettingsWorkspace: React.FC<SettingsWorkspaceProps> = ({
         setBrandingForm({
           logoUrl: data.logoUrl || '',
           faviconUrl: data.faviconUrl || '',
-          primaryColor: data.primaryColor || '#0284c7',
-          secondaryColor: data.secondaryColor || '#0f172a',
+          primaryColor: data.primaryColor || '#0F766E',
+          secondaryColor: data.secondaryColor || '#0F172A',
         });
       }
     } catch (e) {
@@ -491,7 +491,7 @@ export const SettingsWorkspace: React.FC<SettingsWorkspaceProps> = ({
         }}
       >
         <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-          <Building2 size={28} style={{ color: brandingForm.primaryColor || '#0284c7' }} />
+          <Building2 size={28} style={{ color: brandingForm.primaryColor || 'var(--primary)' }} />
           <div>
             <h2 style={{ margin: 0, fontSize: 20, fontWeight: 700 }}>
               Hospital Settings & Multi-Branch Management

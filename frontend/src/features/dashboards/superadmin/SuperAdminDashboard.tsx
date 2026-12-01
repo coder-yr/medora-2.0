@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
   Shield,
@@ -13,11 +13,10 @@ import {
 } from 'lucide-react';
 import { useAuth } from '../../../context/AuthContext';
 import { DashboardHeader } from '../components/DashboardHeader';
-import { DashboardMetricCard } from '../components/DashboardMetricCard';
 import { DashboardSection } from '../components/DashboardSection';
 import { DashboardAlert } from '../components/DashboardAlert';
 import { DashboardErrorState } from '../components/DashboardErrorState';
-import { DashboardSkeletonCards } from '../components/DashboardSkeleton';
+import { ProgressBar, QuickActionRow } from '../components/DashboardVisuals';
 
 interface BranchComparisonItem {
   branchId: string;
@@ -60,7 +59,9 @@ export const SuperAdminDashboard: React.FC = () => {
   const { token, apiBaseUrl, currentUser, userRole } = useAuth();
   const navigate = useNavigate();
 
-  const [period, setPeriod] = useState<'today' | 'yesterday' | 'last7Days' | 'last30Days' | 'currentMonth'>('today');
+  const [period, setPeriod] = useState<'today' | 'yesterday' | 'last7Days' | 'last30Days' | 'currentMonth'>(
+    'today',
+  );
   const [overview, setOverview] = useState<ExecutiveOverviewData | null>(null);
   const [branchComparison, setBranchComparison] = useState<BranchComparisonItem[]>([]);
   const [alerts, setAlerts] = useState<OperationalAlertItem[]>([]);
@@ -75,25 +76,16 @@ export const SuperAdminDashboard: React.FC = () => {
     try {
       const headers = { Authorization: `Bearer ${token}` };
 
-      // 1. Global Overview (unrestricted, no branchId filter)
-      const overviewPromise = fetch(`${apiBaseUrl}/api/v1/dashboard/overview?period=${period}`, { headers })
-        .then((res) => res.json())
-        .catch(() => ({ success: false, data: null }));
-
-      // 2. Multi-Branch Comparative Performance
-      const branchPromise = fetch(`${apiBaseUrl}/api/v1/dashboard/branch-comparison?period=${period}`, { headers })
-        .then((res) => res.json())
-        .catch(() => ({ success: false, data: { branches: [] } }));
-
-      // 3. System-Wide Operational Alerts
-      const alertsPromise = fetch(`${apiBaseUrl}/api/v1/dashboard/operational-alerts`, { headers })
-        .then((res) => res.json())
-        .catch(() => ({ success: false, data: [] }));
-
       const [overviewRes, branchRes, alertsRes] = await Promise.all([
-        overviewPromise,
-        branchPromise,
-        alertsPromise,
+        fetch(`${apiBaseUrl}/api/v1/dashboard/overview?period=${period}`, { headers })
+          .then((res) => res.json())
+          .catch(() => ({ success: false, data: null })),
+        fetch(`${apiBaseUrl}/api/v1/dashboard/branch-comparison?period=${period}`, { headers })
+          .then((res) => res.json())
+          .catch(() => ({ success: false, data: { branches: [] } })),
+        fetch(`${apiBaseUrl}/api/v1/dashboard/operational-alerts`, { headers })
+          .then((res) => res.json())
+          .catch(() => ({ success: false, data: [] })),
       ]);
 
       if (overviewRes.success && overviewRes.data) {
@@ -128,23 +120,34 @@ export const SuperAdminDashboard: React.FC = () => {
 
   const totalNetworkRevenue = branchComparison.reduce(
     (acc, b) => acc + Number(b.netRevenue ?? b.grossRevenue ?? 0),
-    0
+    0,
   );
   const totalNetworkAppointments = branchComparison.reduce(
     (acc, b) => acc + Number(b.appointmentsCount ?? b.appointmentCount ?? 0),
-    0
+    0,
   );
   const totalNetworkAdmissions = branchComparison.reduce(
     (acc, b) => acc + Number(b.admissionsCount ?? b.admissionCount ?? 0),
-    0
+    0,
   );
 
+  const maxBranchRevenue = useMemo(
+    () =>
+      Math.max(
+        1,
+        ...branchComparison.map((b) => Number(b.grossRevenue ?? b.netRevenue ?? 0)),
+      ),
+    [branchComparison],
+  );
+
+  const queueStatus = overview?.notifications?.queueStatus || 'HEALTHY';
+  const deadLetters = overview?.notifications?.deadLetterJobs || 0;
+
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 22 }}>
-      {/* Header */}
+    <div className="flex flex-col gap-5 pb-8">
       <DashboardHeader
-        title="Super Administrator Governance Cockpit"
-        subtitle="Global hospital network oversight, multi-branch comparisons, system configuration, and audit logs"
+        title="Network Governance & Multi-Campus Control"
+        subtitle="Cross-branch clinical performance, consolidated financials, background queue health, and governance"
         userName={currentUser?.name}
         userRole={userRole}
         branchName="Global Governance"
@@ -153,11 +156,11 @@ export const SuperAdminDashboard: React.FC = () => {
         onRefresh={handleManualRefresh}
         isRefreshing={refreshing}
         actions={
-          <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-            <span style={{ fontSize: 12, fontWeight: 600, color: 'var(--text-muted)' }}>Audit Period:</span>
+          <div className="flex items-center gap-2">
+            <span className="text-xs font-semibold text-slate-500">Audit Period:</span>
             <select
               className="form-select"
-              style={{ width: 'auto', padding: '5px 10px', fontSize: 12.5, fontWeight: 600 }}
+              style={{ width: 'auto', minHeight: 36, padding: '4px 10px', fontSize: 12.5, fontWeight: 600 }}
               value={period}
               onChange={(e) => setPeriod(e.target.value as any)}
             >
@@ -171,12 +174,10 @@ export const SuperAdminDashboard: React.FC = () => {
         }
       />
 
-      {/* Error State */}
       {error && <DashboardErrorState message={error} onRetry={fetchGlobalData} />}
 
-      {/* Global Alerts Banner */}
       {alerts.length > 0 && (
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+        <div className="flex flex-col gap-2">
           {alerts.slice(0, 3).map((alert) => (
             <DashboardAlert
               key={alert.id}
@@ -190,178 +191,224 @@ export const SuperAdminDashboard: React.FC = () => {
         </div>
       )}
 
-      {/* Global Executive Metric Cards */}
-      {loading && !overview ? (
-        <DashboardSkeletonCards count={6} />
-      ) : (
-        <div
-          style={{
-            display: 'grid',
-            gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))',
-            gap: 16,
-          }}
+      {/* Unified 4-Pillar Global Executive Strip */}
+      <div className="bg-white border border-slate-200 rounded-xl p-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-slate-200">
+        <button
+          type="button"
+          onClick={() => navigate('/patients')}
+          className="px-4 py-2 text-left hover:bg-slate-50 rounded-lg transition-colors"
         >
-          <DashboardMetricCard
-            title="Total Registered Patients"
-            value={overview?.patients?.totalRegistered?.toLocaleString() || '0'}
-            subtext={`+${overview?.patients?.newInPeriod || 0} registered in ${period}`}
-            icon={Users}
-            variant="primary"
-            onClick={() => navigate('/patients')}
-          />
-          <DashboardMetricCard
-            title="Active Hospital Branches"
-            value={branchComparison.length > 0 ? String(branchComparison.length) : '2'}
-            subtext="Multi-campus operational federation"
+          <div className="flex items-center justify-between text-xs font-semibold text-slate-500">
+            <span>Network Patient Index</span>
+            <Users size={15} className="text-teal-700" />
+          </div>
+          <div className="text-2xl font-extrabold text-slate-900 mt-1 tabular-nums">
+            {loading && !overview ? '—' : overview?.patients?.totalRegistered?.toLocaleString() || '0'}
+          </div>
+          <div className="text-[11.5px] text-teal-700 font-semibold mt-0.5 tabular-nums">
+            +{overview?.patients?.newInPeriod || 0} registered ({period})
+          </div>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => navigate('/accounting')}
+          className="px-4 py-2 text-left hover:bg-slate-50 rounded-lg transition-colors"
+        >
+          <div className="flex items-center justify-between text-xs font-semibold text-slate-500">
+            <span>Consolidated Revenue</span>
+            <IndianRupee size={15} className="text-emerald-700" />
+          </div>
+          <div className="text-2xl font-extrabold text-slate-900 mt-1 tabular-nums">
+            ₹{(overview?.financial?.recognizedRevenue || totalNetworkRevenue || 0).toLocaleString()}
+          </div>
+          <div className="text-[11.5px] text-slate-500 mt-0.5 tabular-nums">
+            Across {branchComparison.length > 0 ? branchComparison.length : 2} campuses
+          </div>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => navigate('/appointments')}
+          className="px-4 py-2 text-left hover:bg-slate-50 rounded-lg transition-colors"
+        >
+          <div className="flex items-center justify-between text-xs font-semibold text-slate-500">
+            <span>Outpatient Throughput</span>
+            <Activity size={15} className="text-sky-700" />
+          </div>
+          <div className="text-2xl font-extrabold text-slate-900 mt-1 tabular-nums">
+            {overview?.appointments?.total || totalNetworkAppointments || 0}
+          </div>
+          <div className="text-[11.5px] text-sky-700 font-semibold mt-0.5 tabular-nums">
+            {overview?.appointments?.completionRatePercent ?? 100}% clinical completion
+          </div>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => navigate('/inpatient')}
+          className="px-4 py-2 text-left hover:bg-slate-50 rounded-lg transition-colors"
+        >
+          <div className="flex items-center justify-between text-xs font-semibold text-slate-500">
+            <span>Global IPD Occupancy</span>
+            <Layers size={15} className="text-amber-600" />
+          </div>
+          <div className="text-2xl font-extrabold text-slate-900 mt-1 tabular-nums">
+            {overview?.inpatient?.activeAdmissions || totalNetworkAdmissions || 0}{' '}
+            <span className="text-sm font-semibold text-slate-500">inpatients</span>
+          </div>
+          <div className="text-[11.5px] text-amber-700 font-semibold mt-0.5 tabular-nums">
+            {overview?.inpatient?.occupancyRatePercent ?? 0}% bed utilization
+          </div>
+        </button>
+      </div>
+
+      {/* Main Split: 8 Col Multi-Branch Comparative League / 4 Col Infrastructure & Governance */}
+      <div className="grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
+        <div className="xl:col-span-8">
+          <DashboardSection
+            title="Multi-Campus Comparative League Table"
+            subtitle="Clinical volume and relative revenue benchmark across active campuses"
             icon={Building2}
-            variant="teal"
-            onClick={() => navigate('/settings')}
-          />
-          <DashboardMetricCard
-            title="Network Gross Revenue"
-            value={`₹${(overview?.financial?.recognizedRevenue || totalNetworkRevenue || 0).toLocaleString()}`}
-            subtext="Consolidated recognized billings"
-            icon={IndianRupee}
-            variant="emerald"
-            onClick={() => navigate('/accounting')}
-          />
-          <DashboardMetricCard
-            title="Consolidated Appointments"
-            value={overview?.appointments?.total || totalNetworkAppointments || 0}
-            subtext={`${overview?.appointments?.completionRatePercent ?? 100}% clinical completion`}
-            icon={Activity}
-            variant="purple"
-            onClick={() => navigate('/appointments')}
-          />
-          <DashboardMetricCard
-            title="Total IPD Inpatients"
-            value={overview?.inpatient?.activeAdmissions || totalNetworkAdmissions || 0}
-            subtext={`${overview?.inpatient?.occupancyRatePercent ?? 0}% global bed occupancy`}
-            icon={Layers}
-            variant="amber"
-            onClick={() => navigate('/inpatient')}
-          />
-          <DashboardMetricCard
-            title="System Background Jobs"
-            value={overview?.notifications?.queueStatus || 'HEALTHY'}
-            subtext={`${overview?.notifications?.deadLetterJobs || 0} dead-letter queue items`}
-            icon={Bell}
-            variant="purple"
-            onClick={() => navigate('/notifications')}
-          />
-        </div>
-      )}
-
-      {/* Multi-Branch Comparative Performance Table */}
-      <DashboardSection
-        title="Hospital Network Comparative Performance"
-        subtitle="Real-time clinical throughput and financial comparison across registered campuses"
-        icon={Building2}
-        action={
-          <button onClick={() => navigate('/settings')} className="btn btn-secondary" style={{ fontSize: 12, padding: '4px 10px' }}>
-            <Settings size={13} style={{ marginRight: 6 }} /> Manage Branches
-          </button>
-        }
-      >
-        {branchComparison.length === 0 ? (
-          <div style={{ padding: 24, textAlign: 'center', color: 'var(--text-muted)', fontSize: 13 }}>
-            No branch comparison data recorded for period: {period}.
-          </div>
-        ) : (
-          <div className="table-responsive">
-            <table className="table" style={{ width: '100%', borderCollapse: 'collapse', fontSize: 13 }}>
-              <thead>
-                <tr style={{ background: '#f8fafc', borderBottom: '1px solid #e2e8f0', textAlign: 'left' }}>
-                  <th style={{ padding: '10px 14px' }}>Branch Name</th>
-                  <th style={{ padding: '10px 14px' }}>Code</th>
-                  <th style={{ padding: '10px 14px', textAlign: 'right' }}>Appointments</th>
-                  <th style={{ padding: '10px 14px', textAlign: 'right' }}>IPD Admissions</th>
-                  <th style={{ padding: '10px 14px', textAlign: 'right' }}>Gross Billings</th>
-                  <th style={{ padding: '10px 14px', textAlign: 'right' }}>Net Revenue</th>
-                </tr>
-              </thead>
-              <tbody>
-                {branchComparison.map((b) => {
-                  const appointments = Number(b.appointmentsCount ?? b.appointmentCount ?? 0);
-                  const admissions = Number(b.admissionsCount ?? b.admissionCount ?? 0);
-                  const grossRev = Number(b.grossRevenue ?? b.netRevenue ?? 0);
-                  const netRev = Number(b.netRevenue ?? 0);
-                  return (
-                    <tr key={b.branchId} style={{ borderBottom: '1px solid #f1f5f9' }}>
-                      <td style={{ padding: '10px 14px', fontWeight: 600 }}>{b.branchName}</td>
-                      <td style={{ padding: '10px 14px' }}>
-                        <span className="badge badge-neutral" style={{ fontSize: 11 }}>{b.branchCode}</span>
-                      </td>
-                      <td style={{ padding: '10px 14px', textAlign: 'right' }}>{appointments.toLocaleString()}</td>
-                      <td style={{ padding: '10px 14px', textAlign: 'right' }}>{admissions.toLocaleString()}</td>
-                      <td style={{ padding: '10px 14px', textAlign: 'right', fontWeight: 600 }}>
-                        ₹{grossRev.toLocaleString()}
-                      </td>
-                      <td style={{ padding: '10px 14px', textAlign: 'right', color: '#16a34a', fontWeight: 600 }}>
-                        ₹{netRev.toLocaleString()}
-                      </td>
+            badge={`${branchComparison.length} branches`}
+            noPadding
+            action={
+              <button
+                type="button"
+                onClick={() => navigate('/settings')}
+                className="btn btn-secondary btn-sm"
+              >
+                <Settings size={13} />
+                <span>Manage Branches</span>
+              </button>
+            }
+          >
+            {branchComparison.length === 0 ? (
+              <div className="p-6 text-center text-xs text-slate-500">
+                No branch comparison data recorded for period: {period}.
+              </div>
+            ) : (
+              <div className="overflow-x-auto">
+                <table className="data-table">
+                  <thead>
+                    <tr>
+                      <th>Campus Branch</th>
+                      <th>Code</th>
+                      <th style={{ textAlign: 'right' }}>Visits</th>
+                      <th style={{ textAlign: 'right' }}>IPD</th>
+                      <th>Relative Gross Billing</th>
+                      <th style={{ textAlign: 'right' }}>Net Revenue</th>
                     </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
-        )}
-      </DashboardSection>
+                  </thead>
+                  <tbody>
+                    {branchComparison.map((b) => {
+                      const appts = Number(b.appointmentsCount ?? b.appointmentCount ?? 0);
+                      const adms = Number(b.admissionsCount ?? b.admissionCount ?? 0);
+                      const grossRev = Number(b.grossRevenue ?? b.netRevenue ?? 0);
+                      const netRev = Number(b.netRevenue ?? 0);
 
-      {/* System Governance Quick Actions */}
-      <DashboardSection
-        title="Global Administration & System Governance"
-        subtitle="Direct administrative shortcuts to system settings, hospital branding, staff directory, and accounting"
-        icon={Settings}
-      >
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: 12 }}>
-          <button
-            onClick={() => navigate('/settings')}
-            className="btn btn-secondary"
-            style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-start', gap: 10, padding: 12 }}
-          >
-            <Building2 size={18} style={{ color: '#0284c7' }} />
-            <div style={{ textAlign: 'left' }}>
-              <div style={{ fontWeight: 600, fontSize: 13 }}>Hospital Settings & Branches</div>
-              <div style={{ fontSize: 11, color: 'var(--text-muted)' }}>Configure multi-campus details</div>
-            </div>
-          </button>
-          <button
-            onClick={() => navigate('/staff')}
-            className="btn btn-secondary"
-            style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-start', gap: 10, padding: 12 }}
-          >
-            <Users size={18} style={{ color: '#8b5cf6' }} />
-            <div style={{ textAlign: 'left' }}>
-              <div style={{ fontWeight: 600, fontSize: 13 }}>Staff & Workforce Directory</div>
-              <div style={{ fontSize: 11, color: 'var(--text-muted)' }}>Manage employee assignments</div>
-            </div>
-          </button>
-          <button
-            onClick={() => navigate('/accounting')}
-            className="btn btn-secondary"
-            style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-start', gap: 10, padding: 12 }}
-          >
-            <FileText size={18} style={{ color: '#10b981' }} />
-            <div style={{ textAlign: 'left' }}>
-              <div style={{ fontWeight: 600, fontSize: 13 }}>General Accounting & COA</div>
-              <div style={{ fontSize: 11, color: 'var(--text-muted)' }}>Audit ledger & trial balance</div>
-            </div>
-          </button>
-          <button
-            onClick={() => navigate('/notifications')}
-            className="btn btn-secondary"
-            style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-start', gap: 10, padding: 12 }}
-          >
-            <Bell size={18} style={{ color: '#f59e0b' }} />
-            <div style={{ textAlign: 'left' }}>
-              <div style={{ fontWeight: 600, fontSize: 13 }}>Notification System Engine</div>
-              <div style={{ fontSize: 11, color: 'var(--text-muted)' }}>Monitor delivery & outbox</div>
-            </div>
-          </button>
+                      return (
+                        <tr key={b.branchId}>
+                          <td>
+                            <div className="font-semibold text-slate-900">{b.branchName}</div>
+                            {b.address && (
+                              <div className="text-[11px] text-slate-500 truncate max-w-[180px]">
+                                {b.address}
+                              </div>
+                            )}
+                          </td>
+                          <td>
+                            <span className="badge badge-neutral">{b.branchCode}</span>
+                          </td>
+                          <td className="text-right font-semibold tabular-nums">
+                            {appts.toLocaleString()}
+                          </td>
+                          <td className="text-right font-semibold tabular-nums">
+                            {adms.toLocaleString()}
+                          </td>
+                          <td className="min-w-[170px]">
+                            <ProgressBar
+                              value={grossRev}
+                              max={maxBranchRevenue}
+                              sublabel={`₹${grossRev.toLocaleString()}`}
+                              color="#0F766E"
+                              height={7}
+                            />
+                          </td>
+                          <td className="text-right font-bold text-emerald-700 tabular-nums">
+                            ₹{netRev.toLocaleString()}
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </DashboardSection>
         </div>
-      </DashboardSection>
+
+        {/* Right 4 Cols: Platform Queue Health & Governance Shortcuts */}
+        <div className="xl:col-span-4 flex flex-col gap-4">
+          <div className="bg-white border border-slate-200 rounded-xl p-4">
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-xs font-bold uppercase tracking-wider text-slate-500">
+                System Job &amp; Delivery Health
+              </span>
+              <span className={`badge ${deadLetters > 0 ? 'badge-warning' : 'badge-success'}`}>
+                {queueStatus}
+              </span>
+            </div>
+            <div className="mt-3 p-3 rounded-lg bg-slate-50 border border-slate-200 flex items-center justify-between text-xs tabular-nums">
+              <span className="text-slate-600">Dead-Letter Notification Jobs</span>
+              <strong className={deadLetters > 0 ? 'text-red-600' : 'text-slate-900'}>
+                {deadLetters}
+              </strong>
+            </div>
+            <button
+              type="button"
+              onClick={() => navigate('/notifications')}
+              className="btn btn-secondary w-full mt-3"
+              style={{ fontSize: 12.5 }}
+            >
+              Inspect Delivery Outbox
+            </button>
+          </div>
+
+          <DashboardSection title="Global Governance Controls" icon={Shield}>
+            <div className="flex flex-col gap-2">
+              <QuickActionRow
+                icon={Building2}
+                label="Hospital Settings & Branches"
+                description="Multi-campus configuration & branding"
+                onClick={() => navigate('/settings')}
+                tone="teal"
+              />
+              <QuickActionRow
+                icon={Users}
+                label="Staff & Workforce Directory"
+                description="Manage system-wide employee assignments"
+                onClick={() => navigate('/staff')}
+                tone="info"
+              />
+              <QuickActionRow
+                icon={FileText}
+                label="General Accounting & COA"
+                description="Consolidated ledger & trial balance"
+                onClick={() => navigate('/accounting')}
+                tone="success"
+              />
+              <QuickActionRow
+                icon={Bell}
+                label="Notification System Engine"
+                description="Monitor SMS/email templates & retries"
+                onClick={() => navigate('/notifications')}
+                tone="warning"
+              />
+            </div>
+          </DashboardSection>
+        </div>
+      </div>
     </div>
   );
 };

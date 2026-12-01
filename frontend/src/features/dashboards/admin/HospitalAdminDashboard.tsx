@@ -7,19 +7,18 @@ import {
   BedDouble,
   CreditCard,
   Building2,
-  IndianRupee,
   Boxes,
   Microscope,
   UserCheck,
   Settings,
+  Radio,
 } from 'lucide-react';
 import { useAuth } from '../../../context/AuthContext';
 import { DashboardHeader } from '../components/DashboardHeader';
-import { DashboardMetricCard } from '../components/DashboardMetricCard';
 import { DashboardSection } from '../components/DashboardSection';
 import { DashboardAlert } from '../components/DashboardAlert';
 import { DashboardErrorState } from '../components/DashboardErrorState';
-import { DashboardSkeletonCards } from '../components/DashboardSkeleton';
+import { ProgressBar, RingGauge, QuickActionRow } from '../components/DashboardVisuals';
 
 interface ExecutiveOverviewData {
   period: string;
@@ -65,7 +64,9 @@ export const HospitalAdminDashboard: React.FC = () => {
   const { token, apiBaseUrl, currentUser, userRole, userBranches, activeBranchId } = useAuth();
   const navigate = useNavigate();
 
-  const [period, setPeriod] = useState<'today' | 'yesterday' | 'last7Days' | 'last30Days' | 'currentMonth'>('today');
+  const [period, setPeriod] = useState<'today' | 'yesterday' | 'last7Days' | 'last30Days' | 'currentMonth'>(
+    'today',
+  );
   const [overview, setOverview] = useState<ExecutiveOverviewData | null>(null);
   const [alerts, setAlerts] = useState<OperationalAlertItem[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
@@ -84,24 +85,25 @@ export const HospitalAdminDashboard: React.FC = () => {
     try {
       const headers = { Authorization: `Bearer ${token}` };
 
-      // 1. Fetch Executive Overview scoped to the active branch
       const overviewUrl = new URL(`${apiBaseUrl}/api/v1/dashboard/overview`);
       overviewUrl.searchParams.set('period', period);
       if (activeBranchId) overviewUrl.searchParams.set('branchId', activeBranchId);
 
-      const overviewPromise = fetch(overviewUrl.toString(), { headers }).then((res) => res.json());
-
-      // 2. Fetch Operational Alerts
-      const alertsPromise = fetch(`${apiBaseUrl}/api/v1/dashboard/operational-alerts`, { headers })
-        .then((res) => res.json())
-        .catch(() => ({ success: false, data: [] }));
-
-      const [overviewRes, alertsRes] = await Promise.all([overviewPromise, alertsPromise]);
+      const [overviewRes, alertsRes] = await Promise.all([
+        fetch(overviewUrl.toString(), { headers }).then((res) => res.json()),
+        fetch(`${apiBaseUrl}/api/v1/dashboard/operational-alerts`, { headers })
+          .then((res) => res.json())
+          .catch(() => ({ success: false, data: [] })),
+      ]);
 
       if (overviewRes.success && overviewRes.data) {
         setOverview(overviewRes.data);
       } else {
-        setError(overviewRes.error?.message || overviewRes.message || 'Failed to retrieve hospital operational overview.');
+        setError(
+          overviewRes.error?.message ||
+            overviewRes.message ||
+            'Failed to retrieve hospital operational overview.',
+        );
       }
 
       if (alertsRes.success && Array.isArray(alertsRes.data?.alerts)) {
@@ -126,12 +128,17 @@ export const HospitalAdminDashboard: React.FC = () => {
     fetchDashboardData();
   };
 
+  const totalBeds = overview?.inpatient?.totalBeds ?? 0;
+  const occupiedBeds = overview?.inpatient?.occupiedBeds ?? 0;
+  const availableBeds = Math.max(0, totalBeds - occupiedBeds);
+  const occupancyPct = overview?.inpatient?.occupancyRatePercent ?? 0;
+  const completionPct = overview?.appointments?.completionRatePercent ?? 0;
+
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 22 }}>
-      {/* Header */}
+    <div className="flex flex-col gap-5 pb-8">
       <DashboardHeader
-        title="Hospital Operations Administration"
-        subtitle="Branch-scoped operational capacity, department coordination, and administrative performance"
+        title="Facility Operations Control Center"
+        subtitle="Branch-scoped outpatient flow, inpatient bed utilization, financial collections, and ancillary risk"
         userName={currentUser?.name}
         userRole={userRole}
         branchName={activeBranch.name}
@@ -140,11 +147,11 @@ export const HospitalAdminDashboard: React.FC = () => {
         onRefresh={handleManualRefresh}
         isRefreshing={refreshing}
         actions={
-          <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-            <span style={{ fontSize: 12, fontWeight: 600, color: 'var(--text-muted)' }}>Period:</span>
+          <div className="flex items-center gap-2">
+            <span className="text-xs font-semibold text-slate-500">Period:</span>
             <select
               className="form-select"
-              style={{ width: 'auto', padding: '5px 10px', fontSize: 12.5, fontWeight: 600 }}
+              style={{ width: 'auto', minHeight: 36, padding: '4px 10px', fontSize: 12.5, fontWeight: 600 }}
               value={period}
               onChange={(e) => setPeriod(e.target.value as any)}
             >
@@ -158,32 +165,22 @@ export const HospitalAdminDashboard: React.FC = () => {
         }
       />
 
-      {/* Scope Banner */}
-      <div
-        style={{
-          display: 'flex',
-          alignItems: 'center',
-          gap: 10,
-          padding: '10px 16px',
-          background: 'var(--surface-subtle, #f8fafc)',
-          border: '1px solid var(--border-color, #e2e8f0)',
-          borderRadius: 8,
-          fontSize: 13,
-          color: 'var(--text-muted, #64748b)',
-        }}
-      >
-        <Building2 size={16} style={{ color: '#0284c7' }} />
+      {/* Campus Scope Bar */}
+      <div className="px-4 py-2.5 bg-white border border-slate-200 rounded-xl flex items-center gap-2.5 text-xs text-slate-600">
+        <Building2 size={15} className="text-teal-700 shrink-0" />
         <span>
-          Operational Scope: <strong>{activeBranch.name} ({activeBranch.code})</strong>. You have administrative authority over all clinical, diagnostic, and financial units within this facility.
+          Operational Scope:{' '}
+          <strong className="text-slate-900">
+            {activeBranch.name} ({activeBranch.code})
+          </strong>{' '}
+          — full clinical, diagnostic, inpatient, and revenue control for this campus.
         </span>
       </div>
 
-      {/* Error State */}
       {error && <DashboardErrorState message={error} onRetry={fetchDashboardData} />}
 
-      {/* Operational Alerts Banner Bar */}
       {alerts.length > 0 && (
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+        <div className="flex flex-col gap-2">
           {alerts.slice(0, 3).map((alert) => (
             <DashboardAlert
               key={alert.id}
@@ -197,206 +194,244 @@ export const HospitalAdminDashboard: React.FC = () => {
         </div>
       )}
 
-      {/* Core Operational Metric Cards */}
+      {/* 3-Domain Operational Bento Scorecards */}
       {loading && !overview ? (
-        <DashboardSkeletonCards count={8} />
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
+          {[1, 2, 3].map((k) => (
+            <div key={k} className="h-56 rounded-xl bg-white border border-slate-200 animate-pulse" />
+          ))}
+        </div>
       ) : (
-        <div
-          style={{
-            display: 'grid',
-            gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))',
-            gap: 16,
-          }}
-        >
-          {/* 1. Registered Patients */}
-          <DashboardMetricCard
-            title="Total Registered Patients"
-            value={overview?.patients?.totalRegistered != null ? overview.patients.totalRegistered.toLocaleString() : '0'}
-            subtext={`+${overview?.patients?.newInPeriod || 0} registered in ${period}`}
-            icon={Users}
-            variant="primary"
-            onClick={() => navigate('/patients')}
-          />
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
+          {/* Domain 1: Patient Registry & OPD Throughput */}
+          <div className="bg-white border border-slate-200 rounded-xl p-5 flex flex-col justify-between gap-4">
+            <div className="flex items-start justify-between gap-3">
+              <div>
+                <span className="text-xs font-bold uppercase tracking-wider text-slate-500">
+                  Outpatient &amp; Registry Flow
+                </span>
+                <div className="mt-2 flex items-baseline gap-2">
+                  <span className="text-2xl font-extrabold text-slate-900 tabular-nums">
+                    {(overview?.patients?.totalRegistered ?? 0).toLocaleString()}
+                  </span>
+                  <span className="badge badge-primary tabular-nums">
+                    +{overview?.patients?.newInPeriod || 0} {period}
+                  </span>
+                </div>
+                <div className="text-xs text-slate-500 mt-0.5">Total registered patients</div>
+              </div>
+              <RingGauge percentage={completionPct} size={72} strokeWidth={7} color="#0F766E" />
+            </div>
 
-          {/* 2. Today's Appointments */}
-          <DashboardMetricCard
-            title="Scheduled Appointments"
-            value={overview?.appointments?.total ?? 0}
-            subtext={`${overview?.appointments?.completionRatePercent ?? 0}% clinical completion`}
-            icon={Calendar}
-            variant="teal"
-            onClick={() => navigate('/appointments')}
-          />
+            <div className="grid grid-cols-2 gap-2.5 pt-3 border-t border-slate-200 tabular-nums">
+              <button
+                type="button"
+                onClick={() => navigate('/appointments')}
+                className="p-2.5 rounded-lg bg-slate-50 border border-slate-200 hover:border-teal-700 text-left transition-colors"
+              >
+                <div className="text-[11px] font-semibold text-slate-500">Scheduled Visits</div>
+                <div className="text-lg font-extrabold text-slate-900">
+                  {overview?.appointments?.total ?? 0}
+                </div>
+              </button>
+              <button
+                type="button"
+                onClick={() => navigate('/consultations')}
+                className="p-2.5 rounded-lg bg-slate-50 border border-slate-200 hover:border-teal-700 text-left transition-colors"
+              >
+                <div className="text-[11px] font-semibold text-slate-500">Consultations Done</div>
+                <div className="text-lg font-extrabold text-emerald-700">
+                  {overview?.appointments?.consultationsCompleted ?? 0}
+                </div>
+              </button>
+            </div>
+          </div>
 
-          {/* 3. Completed Consultations */}
-          <DashboardMetricCard
-            title="Completed Consultations"
-            value={overview?.appointments?.consultationsCompleted ?? 0}
-            subtext={`${overview?.appointments?.completed || 0} visits completed`}
-            icon={Stethoscope}
-            variant="emerald"
-            onClick={() => navigate('/consultations')}
-          />
+          {/* Domain 2: Inpatient Ward & Bed Capacity */}
+          <div className="bg-white border border-slate-200 rounded-xl p-5 flex flex-col justify-between gap-4">
+            <div>
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-xs font-bold uppercase tracking-wider text-slate-500">
+                  Inpatient Ward Capacity
+                </span>
+                <BedDouble size={16} className="text-teal-700" />
+              </div>
 
-          {/* 4. Inpatient Admissions */}
-          <DashboardMetricCard
-            title="Active IPD Inpatients"
-            value={overview?.inpatient?.activeAdmissions ?? 0}
-            subtext={`${overview?.inpatient?.occupiedBeds || 0}/${overview?.inpatient?.totalBeds || 0} beds (${overview?.inpatient?.occupancyRatePercent ?? 0}%)`}
-            icon={BedDouble}
-            variant="amber"
-            onClick={() => navigate('/inpatient')}
-          />
+              <div className="mt-2 flex items-baseline gap-2.5 tabular-nums">
+                <span className="text-2xl font-extrabold text-slate-900">
+                  {overview?.inpatient?.activeAdmissions ?? 0}
+                </span>
+                <span className="text-xs text-slate-500">active IPD admissions</span>
+              </div>
 
-          {/* 5. Recognized Revenue */}
-          <DashboardMetricCard
-            title="Recognized Revenue"
-            value={overview?.financial ? `₹${overview.financial.recognizedRevenue.toLocaleString()}` : '₹0'}
-            subtext={`₹${(overview?.financial?.cashCollections || 0).toLocaleString()} collected cash`}
-            icon={CreditCard}
-            variant="purple"
-            onClick={() => navigate('/billing')}
-          />
+              <div className="mt-4">
+                <ProgressBar
+                  value={occupancyPct}
+                  max={100}
+                  label="Bed Occupancy Rate"
+                  sublabel={`${occupiedBeds} / ${totalBeds} beds (${occupancyPct}%)`}
+                  color={occupancyPct > 85 ? '#DC2626' : '#0F766E'}
+                  height={9}
+                />
+              </div>
+            </div>
 
-          {/* 6. Outstanding Receivables */}
-          <DashboardMetricCard
-            title="Accounts Receivable"
-            value={overview?.financial ? `₹${overview.financial.accountsReceivable.toLocaleString()}` : '₹0'}
-            subtext="Unsettled patient invoices"
-            icon={IndianRupee}
-            variant="rose"
-            onClick={() => navigate('/billing')}
-          />
+            <div className="grid grid-cols-2 gap-2.5 pt-3 border-t border-slate-200 tabular-nums">
+              <button
+                type="button"
+                onClick={() => navigate('/inpatient')}
+                className="p-2.5 rounded-lg bg-emerald-50 border border-emerald-200 hover:border-emerald-600 text-left transition-colors"
+              >
+                <div className="text-[11px] font-semibold text-emerald-800">Available Beds</div>
+                <div className="text-lg font-extrabold text-emerald-800">{availableBeds}</div>
+              </button>
+              <button
+                type="button"
+                onClick={() => navigate('/inpatient')}
+                className="p-2.5 rounded-lg bg-slate-50 border border-slate-200 hover:border-teal-700 text-left transition-colors"
+              >
+                <div className="text-[11px] font-semibold text-slate-500">Occupied Beds</div>
+                <div className="text-lg font-extrabold text-slate-900">{occupiedBeds}</div>
+              </button>
+            </div>
+          </div>
 
-          {/* 7. Low Stock Medicines */}
-          <DashboardMetricCard
-            title="Low Stock Medicines"
-            value={overview?.pharmacy?.lowStockMedicines ?? 0}
-            subtext={`${overview?.pharmacy?.nearExpiryBatches || 0} batches near expiry`}
-            icon={Boxes}
-            variant="rose"
-            onClick={() => navigate('/pharmacy')}
-          />
+          {/* Domain 3: Finance, Pharmacy & Diagnostic Queues */}
+          <div className="bg-white border border-slate-200 rounded-xl p-5 flex flex-col justify-between gap-4">
+            <div>
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-xs font-bold uppercase tracking-wider text-slate-500">
+                  Revenue &amp; Ancillary Queues
+                </span>
+                <CreditCard size={16} className="text-sky-700" />
+              </div>
 
-          {/* 8. Pending Diagnostics */}
-          <DashboardMetricCard
-            title="Pending Diagnostic Tests"
-            value={(overview?.diagnostics?.pendingLabOrders || 0) + (overview?.diagnostics?.pendingRadiologyStudies || 0)}
-            subtext={`${overview?.diagnostics?.pendingLabOrders || 0} lab, ${overview?.diagnostics?.pendingRadiologyStudies || 0} radiology`}
-            icon={Microscope}
-            variant="teal"
-            onClick={() => navigate('/laboratory')}
-          />
+              <div className="grid grid-cols-2 gap-3 mt-2.5 tabular-nums">
+                <button
+                  type="button"
+                  onClick={() => navigate('/billing')}
+                  className="text-left group"
+                >
+                  <div className="text-[11px] text-slate-500">Recognized Revenue</div>
+                  <div className="text-xl font-extrabold text-slate-900 group-hover:text-teal-700">
+                    ₹{(overview?.financial?.recognizedRevenue ?? 0).toLocaleString()}
+                  </div>
+                  <div className="text-[11px] text-emerald-700 font-semibold">
+                    ₹{(overview?.financial?.cashCollections ?? 0).toLocaleString()} cash
+                  </div>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => navigate('/billing')}
+                  className="text-left group"
+                >
+                  <div className="text-[11px] text-slate-500">Accounts Receivable</div>
+                  <div className="text-xl font-extrabold text-red-600">
+                    ₹{(overview?.financial?.accountsReceivable ?? 0).toLocaleString()}
+                  </div>
+                  <div className="text-[11px] text-slate-500">Unsettled folios</div>
+                </button>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-3 gap-2 pt-3 border-t border-slate-200 tabular-nums">
+              <button
+                type="button"
+                onClick={() => navigate('/pharmacy')}
+                className="p-2 rounded-lg bg-amber-50 border border-amber-200 text-left hover:border-amber-500 transition-colors"
+              >
+                <div className="flex items-center gap-1 text-[10.5px] font-semibold text-amber-800">
+                  <Boxes size={12} /> Stock
+                </div>
+                <div className="text-base font-extrabold text-amber-800 mt-0.5">
+                  {overview?.pharmacy?.lowStockMedicines ?? 0}
+                </div>
+                <div className="text-[10px] text-amber-700">
+                  {overview?.pharmacy?.nearExpiryBatches ?? 0} exp
+                </div>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => navigate('/laboratory')}
+                className="p-2 rounded-lg bg-teal-50 border border-teal-200 text-left hover:border-teal-600 transition-colors"
+              >
+                <div className="flex items-center gap-1 text-[10.5px] font-semibold text-teal-800">
+                  <Microscope size={12} /> Lab
+                </div>
+                <div className="text-base font-extrabold text-teal-800 mt-0.5">
+                  {overview?.diagnostics?.pendingLabOrders ?? 0}
+                </div>
+                <div className="text-[10px] text-teal-700">pending</div>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => navigate('/radiology')}
+                className="p-2 rounded-lg bg-sky-50 border border-sky-200 text-left hover:border-sky-600 transition-colors"
+              >
+                <div className="flex items-center gap-1 text-[10.5px] font-semibold text-sky-800">
+                  <Radio size={12} /> RIS
+                </div>
+                <div className="text-base font-extrabold text-sky-800 mt-0.5">
+                  {overview?.diagnostics?.pendingRadiologyStudies ?? 0}
+                </div>
+                <div className="text-[10px] text-sky-700">studies</div>
+              </button>
+            </div>
+          </div>
         </div>
       )}
 
-      {/* Department Summary Grid */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: 16 }}>
-        {/* Clinical Operations Summary */}
-        <DashboardSection title="Clinical Operations" subtitle="Outpatient & Inpatient care capacity" icon={Stethoscope}>
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '10px 14px', background: 'var(--surface-subtle, #f8fafc)', borderRadius: 8 }}>
-              <span style={{ fontSize: 13, color: 'var(--text-muted)' }}>Bed Occupancy Rate</span>
-              <span style={{ fontSize: 14, fontWeight: 700, color: (overview?.inpatient?.occupancyRatePercent || 0) > 85 ? '#dc2626' : '#059669' }}>
-                {overview?.inpatient?.occupancyRatePercent ?? 0}%
-              </span>
-            </div>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '10px 14px', background: 'var(--surface-subtle, #f8fafc)', borderRadius: 8 }}>
-              <span style={{ fontSize: 13, color: 'var(--text-muted)' }}>Available Inpatient Beds</span>
-              <span style={{ fontSize: 14, fontWeight: 700 }}>
-                {Math.max(0, (overview?.inpatient?.totalBeds || 0) - (overview?.inpatient?.occupiedBeds || 0))} Beds
-              </span>
-            </div>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '10px 14px', background: 'var(--surface-subtle, #f8fafc)', borderRadius: 8 }}>
-              <span style={{ fontSize: 13, color: 'var(--text-muted)' }}>Appointment Completion Rate</span>
-              <span style={{ fontSize: 14, fontWeight: 700, color: '#0284c7' }}>
-                {overview?.appointments?.completionRatePercent ?? 0}%
-              </span>
-            </div>
-          </div>
-        </DashboardSection>
-
-        {/* Pharmacy & Diagnostics Summary */}
-        <DashboardSection title="Pharmacy & Diagnostics" subtitle="Ancillary unit throughput & inventory alerts" icon={Boxes}>
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '10px 14px', background: 'var(--surface-subtle, #f8fafc)', borderRadius: 8 }}>
-              <span style={{ fontSize: 13, color: 'var(--text-muted)' }}>Critical Stock Items</span>
-              <span style={{ fontSize: 14, fontWeight: 700, color: (overview?.pharmacy?.lowStockMedicines || 0) > 0 ? '#dc2626' : '#059669' }}>
-                {overview?.pharmacy?.lowStockMedicines ?? 0} SKUs
-              </span>
-            </div>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '10px 14px', background: 'var(--surface-subtle, #f8fafc)', borderRadius: 8 }}>
-              <span style={{ fontSize: 13, color: 'var(--text-muted)' }}>Pending Lab Specimens</span>
-              <span style={{ fontSize: 14, fontWeight: 700, color: '#0284c7' }}>
-                {overview?.diagnostics?.pendingLabOrders ?? 0} orders
-              </span>
-            </div>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '10px 14px', background: 'var(--surface-subtle, #f8fafc)', borderRadius: 8 }}>
-              <span style={{ fontSize: 13, color: 'var(--text-muted)' }}>Pending Radiology Studies</span>
-              <span style={{ fontSize: 14, fontWeight: 700, color: '#7c3aed' }}>
-                {overview?.diagnostics?.pendingRadiologyStudies ?? 0} studies
-              </span>
-            </div>
-          </div>
-        </DashboardSection>
-      </div>
-
-      {/* Administrative Quick Actions Bar */}
-      <DashboardSection title="Branch Administrative Workflows" subtitle="One-click access to hospital management modules" icon={Building2}>
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: 12 }}>
-          <button
+      {/* Branch Administrative Workflows */}
+      <DashboardSection
+        title="Branch Administrative Workflows"
+        subtitle="Rapid navigation across clinical, workforce, ward, and facility configuration modules"
+        icon={Settings}
+      >
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+          <QuickActionRow
+            icon={Users}
+            label="Register Patient"
+            description="Create & inspect patient MRN records"
             onClick={() => navigate('/patients')}
-            className="btn btn-secondary"
-            style={{ padding: '12px 14px', display: 'flex', alignItems: 'center', gap: 10, justifyContent: 'flex-start', fontSize: 13 }}
-          >
-            <Users size={16} style={{ color: '#0284c7' }} />
-            <span>Register Patient</span>
-          </button>
-
-          <button
+            tone="teal"
+          />
+          <QuickActionRow
+            icon={Calendar}
+            label="Book Appointment"
+            description="Manage OPD slots & schedules"
             onClick={() => navigate('/appointments')}
-            className="btn btn-secondary"
-            style={{ padding: '12px 14px', display: 'flex', alignItems: 'center', gap: 10, justifyContent: 'flex-start', fontSize: 13 }}
-          >
-            <Calendar size={16} style={{ color: '#7c3aed' }} />
-            <span>Book Appointment</span>
-          </button>
-
-          <button
+            tone="info"
+          />
+          <QuickActionRow
+            icon={Stethoscope}
+            label="Consultant Roster"
+            description="Assign doctors & clinical rooms"
             onClick={() => navigate('/doctors')}
-            className="btn btn-secondary"
-            style={{ padding: '12px 14px', display: 'flex', alignItems: 'center', gap: 10, justifyContent: 'flex-start', fontSize: 13 }}
-          >
-            <Stethoscope size={16} style={{ color: '#059669' }} />
-            <span>Consultant Roster</span>
-          </button>
-
-          <button
+            tone="success"
+          />
+          <QuickActionRow
+            icon={UserCheck}
+            label="Staff Directory"
+            description="Employee profiles & access roles"
             onClick={() => navigate('/staff')}
-            className="btn btn-secondary"
-            style={{ padding: '12px 14px', display: 'flex', alignItems: 'center', gap: 10, justifyContent: 'flex-start', fontSize: 13 }}
-          >
-            <UserCheck size={16} style={{ color: '#d97706' }} />
-            <span>Staff Directory</span>
-          </button>
-
-          <button
+            tone="warning"
+          />
+          <QuickActionRow
+            icon={BedDouble}
+            label="Ward & Bed Setup"
+            description="Configure wards, beds & admissions"
             onClick={() => navigate('/inpatient')}
-            className="btn btn-secondary"
-            style={{ padding: '12px 14px', display: 'flex', alignItems: 'center', gap: 10, justifyContent: 'flex-start', fontSize: 13 }}
-          >
-            <BedDouble size={16} style={{ color: '#e11d48' }} />
-            <span>Ward & Bed Setup</span>
-          </button>
-
-          <button
+            tone="teal"
+          />
+          <QuickActionRow
+            icon={Settings}
+            label="Branch Settings"
+            description="Facility policies & system defaults"
             onClick={() => navigate('/settings')}
-            className="btn btn-secondary"
-            style={{ padding: '12px 14px', display: 'flex', alignItems: 'center', gap: 10, justifyContent: 'flex-start', fontSize: 13 }}
-          >
-            <Settings size={16} style={{ color: '#475569' }} />
-            <span>Branch Settings</span>
-          </button>
+            tone="slate"
+          />
         </div>
       </DashboardSection>
     </div>

@@ -588,10 +588,10 @@ export function InpatientWorkspace({
         }}
       >
         {/* Card: Occupancy Rate */}
-        <div className="card" style={{ padding: 16, borderLeft: '4px solid #0284c7' }}>
+        <div className="card" style={{ padding: 16, borderLeft: '4px solid var(--primary)' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
             <span style={{ fontSize: 13, color: 'var(--text-muted)' }}>Bed Occupancy</span>
-            <Activity size={18} color="#0284c7" />
+            <Activity size={18} color="var(--primary)" />
           </div>
           <div style={{ fontSize: 28, fontWeight: 700, margin: '8px 0 4px', color: '#0f172a' }}>
             {(() => {
@@ -634,12 +634,12 @@ export function InpatientWorkspace({
         </div>
 
         {/* Card: Active Inpatients */}
-        <div className="card" style={{ padding: 16, borderLeft: '4px solid #6366f1' }}>
+        <div className="card" style={{ padding: 16, borderLeft: '4px solid var(--info)' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
             <span style={{ fontSize: 13, color: 'var(--text-muted)' }}>Active Inpatients</span>
-            <Users size={18} color="#6366f1" />
+            <Users size={18} color="var(--info)" />
           </div>
-          <div style={{ fontSize: 28, fontWeight: 700, margin: '8px 0 4px', color: '#6366f1' }}>
+          <div style={{ fontSize: 28, fontWeight: 700, margin: '8px 0 4px', color: 'var(--info)' }}>
             {metrics?.activeAdmissionsCount ?? metrics?.activeAdmissions ?? 0}
           </div>
           <div style={{ fontSize: 12, color: 'var(--text-muted)' }}>Currently admitted patients</div>
@@ -693,7 +693,7 @@ export function InpatientWorkspace({
           <button
             className="btn btn-primary"
             onClick={() => setShowAdmitModal(true)}
-            style={{ display: 'flex', alignItems: 'center', gap: 6, background: '#0284c7' }}
+            style={{ display: 'flex', alignItems: 'center', gap: 6 }}
           >
             <Plus size={16} /> Admit Patient
           </button>
@@ -779,7 +779,7 @@ export function InpatientWorkspace({
                       bed.status === 'AVAILABLE'
                         ? '#10b981'
                         : bed.status === 'OCCUPIED'
-                        ? '#6366f1'
+                        ? 'var(--primary)'
                         : bed.status === 'CLEANING'
                         ? '#f59e0b'
                         : '#64748b'
@@ -1101,7 +1101,7 @@ export function InpatientWorkspace({
                     <td style={{ padding: '12px 16px', fontSize: 13, color: 'var(--text-muted)' }}>
                       {w.code || '—'}
                     </td>
-                    <td style={{ padding: '12px 16px', fontWeight: 600, color: '#0284c7' }}>
+                    <td style={{ padding: '12px 16px', fontWeight: 600, color: 'var(--primary)' }}>
                       ₹{Number(w.baseRate).toLocaleString()} / {w.billingUnit}
                     </td>
                     <td style={{ padding: '12px 16px' }}>
@@ -1127,7 +1127,7 @@ export function InpatientWorkspace({
           <div className="modal-card" style={{ maxWidth: 580, width: '100%', borderRadius: 12, boxShadow: '0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1)' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 18, borderBottom: '1px solid #f1f5f9', paddingBottom: 14 }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-                <div style={{ width: 42, height: 42, borderRadius: 10, background: '#e0f2fe', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#0284c7' }}>
+                <div style={{ width: 42, height: 42, borderRadius: 10, background: 'var(--primary-soft)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--primary)' }}>
                   <BedIcon size={22} />
                 </div>
                 <div>
@@ -1150,7 +1150,7 @@ export function InpatientWorkspace({
               {/* Step 1: Search & Select Inpatient */}
               <div className="form-group" style={{ marginBottom: 14 }}>
                 <label className="form-label" style={{ fontWeight: 600, display: 'flex', alignItems: 'center', gap: 6 }}>
-                  <User size={15} style={{ color: '#0284c7' }} />
+                  <User size={15} style={{ color: 'var(--primary)' }} />
                   <span>Admitting Patient *</span>
                 </label>
 
@@ -1160,15 +1160,15 @@ export function InpatientWorkspace({
                     justifyContent: 'space-between',
                     alignItems: 'center',
                     padding: '12px 14px',
-                    background: '#f0f9ff',
+                    background: 'var(--primary-soft)',
                     borderRadius: 8,
-                    border: '1px solid #bae6fd',
+                    border: '1px solid #99f6e4',
                   }}>
                     <div>
-                      <div style={{ fontWeight: 700, color: '#0369a1', fontSize: 14 }}>
+                      <div style={{ fontWeight: 700, color: 'var(--primary)', fontSize: 14 }}>
                         {selectedPatient.name}
                       </div>
-                      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10, marginTop: 4, fontSize: 12, color: '#0284c7' }}>
+                      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10, marginTop: 4, fontSize: 12, color: 'var(--primary)' }}>
                         <span>MRN: <strong>#{selectedPatient.patientId || selectedPatient.id}</strong></span>
                         {selectedPatient.phone && <span>• Phone: {selectedPatient.phone}</span>}
                         {selectedPatient.sex && <span>• Gender: {selectedPatient.sex}</span>}
@@ -1182,7 +1182,7 @@ export function InpatientWorkspace({
                         setAdmitPatientId('');
                       }}
                       className="btn btn-secondary"
-                      style={{ fontSize: 12, padding: '4px 10px', height: 'auto', color: '#0369a1' }}
+                      style={{ fontSize: 12, padding: '4px 10px', height: 'auto', color: 'var(--primary)' }}
                     >
                       Change Patient
                     </button>
@@ -1261,7 +1261,7 @@ export function InpatientWorkspace({
               {/* Step 2: Attending Doctor Selection */}
               <div className="form-group" style={{ marginBottom: 14 }}>
                 <label className="form-label" style={{ fontWeight: 600, display: 'flex', alignItems: 'center', gap: 6 }}>
-                  <Stethoscope size={15} style={{ color: '#0284c7' }} />
+                  <Stethoscope size={15} style={{ color: 'var(--primary)' }} />
                   <span>Attending Consultant / Doctor *</span>
                 </label>
                 <select
@@ -1287,7 +1287,7 @@ export function InpatientWorkspace({
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12, marginBottom: 14 }}>
                 <div className="form-group">
                   <label className="form-label" style={{ fontWeight: 600, display: 'flex', alignItems: 'center', gap: 6 }}>
-                    <BedIcon size={15} style={{ color: '#0284c7' }} />
+                    <BedIcon size={15} style={{ color: 'var(--primary)' }} />
                     <span>Target Vacant Bed *</span>
                   </label>
                   <select
@@ -1311,7 +1311,7 @@ export function InpatientWorkspace({
 
                 <div className="form-group">
                   <label className="form-label" style={{ fontWeight: 600, display: 'flex', alignItems: 'center', gap: 6 }}>
-                    <Activity size={15} style={{ color: '#0284c7' }} />
+                    <Activity size={15} style={{ color: 'var(--primary)' }} />
                     <span>Admission Type *</span>
                   </label>
                   <select
@@ -1361,7 +1361,7 @@ export function InpatientWorkspace({
                 <button
                   type="submit"
                   className="btn btn-primary"
-                  style={{ background: '#0284c7', display: 'flex', alignItems: 'center', gap: 6 }}
+                  style={{ display: 'flex', alignItems: 'center', gap: 6 }}
                   disabled={isSubmittingAdmission}
                 >
                   {isSubmittingAdmission ? 'Admitting Patient...' : 'Confirm Admission'}
@@ -1436,7 +1436,7 @@ export function InpatientWorkspace({
                 >
                   Cancel
                 </button>
-                <button type="submit" className="btn btn-primary" style={{ background: '#6366f1' }}>
+                <button type="submit" className="btn btn-primary">
                   Execute Transfer
                 </button>
               </div>

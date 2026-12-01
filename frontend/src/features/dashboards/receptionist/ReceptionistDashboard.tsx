@@ -8,16 +8,18 @@ import {
   Plus,
   UserCheck,
   CreditCard,
-  Building2,
   Stethoscope,
+  Search,
+  ChevronRight,
+  UserPlus,
 } from 'lucide-react';
 import { useAuth } from '../../../context/AuthContext';
 import { DashboardHeader } from '../components/DashboardHeader';
-import { DashboardMetricCard } from '../components/DashboardMetricCard';
 import { DashboardSection } from '../components/DashboardSection';
+import { DashboardAlert } from '../components/DashboardAlert';
 import { DashboardEmptyState } from '../components/DashboardEmptyState';
 import { DashboardErrorState } from '../components/DashboardErrorState';
-import { DashboardSkeletonCards } from '../components/DashboardSkeleton';
+import { QuickActionRow } from '../components/DashboardVisuals';
 import type { Appointment, FreeSlot } from '../../../types/appointment';
 import type { Doctor } from '../../../types/doctor';
 
@@ -33,19 +35,21 @@ export const ReceptionistDashboard: React.FC = () => {
   const [totalPatients, setTotalPatients] = useState<number>(0);
 
   const [queueFilter, setQueueFilter] = useState<'all' | 'expected' | 'waiting' | 'completed'>('all');
+  const [searchQuery, setSearchQuery] = useState<string>('');
   const [loading, setLoading] = useState<boolean>(true);
   const [refreshing, setRefreshing] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
   const [checkInSuccess, setCheckInSuccess] = useState<string | null>(null);
+  const [checkInError, setCheckInError] = useState<string | null>(null);
 
   const activeBranch = userBranches.find((b) => String(b.id) === String(activeBranchId)) || {
     name: 'Main Campus',
     code: 'MAIN',
   };
 
-  const todayStr = useMemo(() => new Date().toISOString().split('T')[0], []);
+  const todayStr = useMemo(() => new Date().toLocaleDateString('en-CA'), []);
 
-  // Fetch appointments, doctors, and patient counts
+  // Fetch appointments, doctors, and total registered patient count
   const fetchReceptionData = useCallback(async () => {
     if (!token) return;
     setError(null);
@@ -53,30 +57,21 @@ export const ReceptionistDashboard: React.FC = () => {
     try {
       const headers = { Authorization: `Bearer ${token}` };
 
-      // 1. Fetch Today's Outpatient Appointments
       const aptsUrl = new URL(`${apiBaseUrl}/api/v1/appointments`);
       aptsUrl.searchParams.set('date', todayStr);
       aptsUrl.searchParams.set('limit', '100');
       if (activeBranchId) aptsUrl.searchParams.set('branchId', activeBranchId);
 
-      const aptsPromise = fetch(aptsUrl.toString(), { headers }).then((r) => r.json());
-
-      // 2. Fetch Active Doctors Roster
       const docsUrl = new URL(`${apiBaseUrl}/api/v1/doctors`);
       docsUrl.searchParams.set('limit', '50');
       if (activeBranchId) docsUrl.searchParams.set('branchId', activeBranchId);
 
-      const docsPromise = fetch(docsUrl.toString(), { headers }).then((r) => r.json());
-
-      // 3. Fetch Overview Counts for Total Patients
-      const overviewPromise = fetch(`${apiBaseUrl}/api/v1/dashboard/overview?period=today`, { headers })
-        .then((r) => r.json())
-        .catch(() => ({ success: false }));
-
       const [aptsRes, docsRes, overviewRes] = await Promise.all([
-        aptsPromise,
-        docsPromise,
-        overviewPromise,
+        fetch(aptsUrl.toString(), { headers }).then((r) => r.json()),
+        fetch(docsUrl.toString(), { headers }).then((r) => r.json()),
+        fetch(`${apiBaseUrl}/api/v1/dashboard/overview?period=today`, { headers })
+          .then((r) => r.json())
+          .catch(() => ({ success: false })),
       ]);
 
       if (aptsRes.success) {
@@ -93,9 +88,7 @@ export const ReceptionistDashboard: React.FC = () => {
           ? docsRes.data
           : docsRes.data?.items || docsRes.data?.data || [];
         setDoctorsList(docList);
-        if (docList.length > 0 && !selectedDoctorId) {
-          setSelectedDoctorId(String(docList[0].id));
-        }
+        setSelectedDoctorId((prev) => (prev || (docList.length > 0 ? String(docList[0].id) : '')));
       }
 
       if (overviewRes.success && overviewRes.data?.patients?.totalRegistered) {
@@ -107,13 +100,13 @@ export const ReceptionistDashboard: React.FC = () => {
       setLoading(false);
       setRefreshing(false);
     }
-  }, [token, apiBaseUrl, todayStr, activeBranchId, selectedDoctorId]);
+  }, [token, apiBaseUrl, todayStr, activeBranchId]);
 
   useEffect(() => {
     fetchReceptionData();
   }, [fetchReceptionData]);
 
-  // Load free slots when doctor selection changes
+  // Fetch free slots independently when selectedDoctorId changes
   useEffect(() => {
     if (!token || !selectedDoctorId) {
       setDoctorSlots([]);
@@ -151,8 +144,9 @@ export const ReceptionistDashboard: React.FC = () => {
     fetchReceptionData();
   };
 
-  // Instant Check-In Action
+  // Non-blocking Instant Check-In
   const handleCheckInPatient = async (appointmentId: string, patientName: string) => {
+    setCheckInError(null);
     try {
       const res = await fetch(`${apiBaseUrl}/api/v1/appointments/${appointmentId}`, {
         method: 'PATCH',
@@ -164,63 +158,113 @@ export const ReceptionistDashboard: React.FC = () => {
       });
       const data = await res.json();
       if (res.ok && data.success) {
-        setCheckInSuccess(`Patient ${patientName} checked in successfully. Doctor notified.`);
-        setTimeout(() => setCheckInSuccess(null), 4000);
-        // Refresh local appointments state
+        setCheckInSuccess(`Patient ${patientName} checked in to waiting room.`);
+        setTimeout(() => setCheckInSuccess(null), 4500);
         setAppointments((prev) =>
-          prev.map((a) => (a.id === appointmentId ? { ...a, status: 'arrived' } : a))
+          prev.map((a) => (a.id === appointmentId ? { ...a, status: 'arrived' } : a)),
         );
       } else {
-        alert(data.error?.message || 'Failed to update check-in status.');
+        setCheckInError(data.error?.message || 'Failed to update check-in status.');
       }
     } catch {
-      alert('Network error updating check-in status.');
+      setCheckInError('Network error updating check-in status.');
     }
   };
 
-  // Derived counts
-  const expectedCount = useMemo(() => {
-    return appointments.filter((a) => (a.status || '').toLowerCase() === 'scheduled').length;
-  }, [appointments]);
+  const expectedCount = useMemo(
+    () => appointments.filter((a) => (a.status || '').toLowerCase() === 'scheduled').length,
+    [appointments],
+  );
+  const waitingCount = useMemo(
+    () =>
+      appointments.filter((a) => {
+        const s = (a.status || '').toLowerCase();
+        return s === 'arrived' || s === 'waiting';
+      }).length,
+    [appointments],
+  );
+  const inConsultCount = useMemo(
+    () =>
+      appointments.filter((a) => {
+        const s = (a.status || '').toLowerCase();
+        return s === 'in consultation' || s === 'in_consultation' || s === 'consulting';
+      }).length,
+    [appointments],
+  );
+  const completedCount = useMemo(
+    () =>
+      appointments.filter((a) => {
+        const s = (a.status || '').toLowerCase();
+        return s === 'completed' || s === 'visited';
+      }).length,
+    [appointments],
+  );
 
-  const waitingCount = useMemo(() => {
-    return appointments.filter((a) => {
-      const s = (a.status || '').toLowerCase();
-      return s === 'arrived' || s === 'waiting';
-    }).length;
-  }, [appointments]);
-
-  const inConsultCount = useMemo(() => {
-    return appointments.filter((a) => {
-      const s = (a.status || '').toLowerCase();
-      return s === 'in consultation' || s === 'in_consultation' || s === 'consulting';
-    }).length;
-  }, [appointments]);
-
-  const completedCount = useMemo(() => {
-    return appointments.filter((a) => {
-      const s = (a.status || '').toLowerCase();
-      return s === 'completed' || s === 'visited';
-    }).length;
-  }, [appointments]);
-
-  // Filtered queue
   const filteredAppointments = useMemo(() => {
     return appointments.filter((apt) => {
       const s = (apt.status || 'scheduled').toLowerCase();
-      if (queueFilter === 'expected') return s === 'scheduled';
-      if (queueFilter === 'waiting') return s === 'arrived' || s === 'waiting';
-      if (queueFilter === 'completed') return s === 'completed' || s === 'visited';
+      if (queueFilter === 'expected' && s !== 'scheduled') return false;
+      if (queueFilter === 'waiting' && !(s === 'arrived' || s === 'waiting')) return false;
+      if (queueFilter === 'completed' && !(s === 'completed' || s === 'visited')) return false;
+
+      if (searchQuery.trim()) {
+        const q = searchQuery.toLowerCase();
+        const pName = (apt.patient?.name || '').toLowerCase();
+        const mrn = String(apt.patient?.patientId || apt.patientId || '').toLowerCase();
+        const phone = (apt.patient?.phone || '').toLowerCase();
+        const docName = (apt.doctor?.name || '').toLowerCase();
+        return pName.includes(q) || mrn.includes(q) || phone.includes(q) || docName.includes(q);
+      }
+
       return true;
     });
-  }, [appointments, queueFilter]);
+  }, [appointments, queueFilter, searchQuery]);
+
+  const pipelineStages = [
+    {
+      id: 'all' as const,
+      label: "Today's Total",
+      count: appointments.length,
+      note: 'Booked visits',
+      icon: Calendar,
+      tone: 'border-slate-200 bg-white text-slate-900',
+      activeTone: 'border-teal-700 bg-teal-50/60',
+    },
+    {
+      id: 'expected' as const,
+      label: 'Expected Arrivals',
+      count: expectedCount,
+      note: 'Awaiting check-in',
+      icon: Clock,
+      tone: 'border-slate-200 bg-white text-amber-700',
+      activeTone: 'border-amber-600 bg-amber-50/60',
+    },
+    {
+      id: 'waiting' as const,
+      label: 'Lobby / Waiting',
+      count: waitingCount,
+      note: `${inConsultCount} in consult`,
+      icon: UserCheck,
+      tone: 'border-slate-200 bg-white text-teal-700',
+      activeTone: 'border-teal-700 bg-teal-50',
+    },
+    {
+      id: 'completed' as const,
+      label: 'Visits Concluded',
+      count: completedCount,
+      note: `${totalPatients.toLocaleString()} total in MRN`,
+      icon: CheckCircle2,
+      tone: 'border-slate-200 bg-white text-emerald-700',
+      activeTone: 'border-emerald-700 bg-emerald-50/60',
+    },
+  ];
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 22 }}>
-      {/* Front-Desk Header */}
+    <div className="flex flex-col gap-5 pb-8">
+      {/* Action-First Reception Header */}
       <DashboardHeader
-        title="Front Desk & Outpatient Reception"
-        subtitle="Manage patient arrivals, intake check-ins, registration, and consultant room schedule"
+        title="Front Desk Operations Console"
+        subtitle="Patient arrival verification, walk-in registration, and real-time slot booking"
         userName={currentUser?.name}
         userRole="Front Desk Officer"
         branchName={activeBranch.name}
@@ -229,381 +273,305 @@ export const ReceptionistDashboard: React.FC = () => {
         onRefresh={handleManualRefresh}
         isRefreshing={refreshing}
         actions={
-          <div style={{ display: 'flex', gap: 8 }}>
+          <div className="flex flex-wrap gap-2">
             <button
+              type="button"
               onClick={() => navigate('/patients')}
               className="btn btn-secondary"
-              style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 12.5 }}
+              style={{ fontSize: 13 }}
             >
-              <Users size={14} />
+              <UserPlus size={15} className="text-teal-700" />
               <span>Register Patient</span>
             </button>
             <button
+              type="button"
               onClick={() => navigate('/appointments', { state: { initialAction: 'book' } })}
               className="btn btn-primary"
-              style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 12.5 }}
+              style={{ fontSize: 13 }}
             >
-              <Plus size={14} />
+              <Plus size={15} />
               <span>Book Appointment</span>
             </button>
           </div>
         }
       />
 
-      {/* Check-In Success Toast Banner */}
       {checkInSuccess && (
-        <div
-          style={{
-            padding: '12px 18px',
-            borderRadius: 10,
-            background: '#ecfdf5',
-            color: '#065f46',
-            border: '1px solid #a7f3d0',
-            display: 'flex',
-            alignItems: 'center',
-            gap: 10,
-            fontSize: 13.5,
-            fontWeight: 600,
-          }}
-        >
-          <CheckCircle2 size={18} style={{ color: '#059669' }} />
-          <span>{checkInSuccess}</span>
-        </div>
+        <DashboardAlert
+          type="success"
+          title="Arrival Confirmed"
+          message={checkInSuccess}
+          onDismiss={() => setCheckInSuccess(null)}
+        />
       )}
 
-      {/* Error State */}
+      {checkInError && (
+        <DashboardAlert
+          type="danger"
+          title="Check-In Action Failed"
+          message={checkInError}
+          onDismiss={() => setCheckInError(null)}
+        />
+      )}
+
       {error && <DashboardErrorState message={error} onRetry={fetchReceptionData} />}
 
-      {/* Front Desk KPI Cards (6 Key Front-Desk Metrics) */}
-      {loading && appointments.length === 0 ? (
-        <DashboardSkeletonCards count={6} />
-      ) : (
-        <div
-          style={{
-            display: 'grid',
-            gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))',
-            gap: 16,
-          }}
-        >
-          {/* 1. Today's Total Appointments */}
-          <DashboardMetricCard
-            title="Today's Appointments"
-            value={appointments.length}
-            subtext="Total booked outpatient visits"
-            icon={Calendar}
-            variant="primary"
-          />
-
-          {/* 2. Expected Arrivals */}
-          <DashboardMetricCard
-            title="Expected Arrivals"
-            value={expectedCount}
-            subtext="Yet to arrive at clinic"
-            icon={Clock}
-            variant="amber"
-          />
-
-          {/* 3. Checked-In & Waiting */}
-          <DashboardMetricCard
-            title="In Waiting Area"
-            value={waitingCount}
-            subtext="Checked in & ready"
-            icon={UserCheck}
-            variant="teal"
-            badge={waitingCount > 0 ? 'Active Queue' : undefined}
-          />
-
-          {/* 4. In Consultation */}
-          <DashboardMetricCard
-            title="In Consultation"
-            value={inConsultCount}
-            subtext="Currently with clinician"
-            icon={Stethoscope}
-            variant="primary"
-          />
-
-          {/* 5. Completed Visits */}
-          <DashboardMetricCard
-            title="Completed Visits"
-            value={completedCount}
-            subtext="Finished consultations"
-            icon={CheckCircle2}
-            variant="emerald"
-          />
-
-          {/* 6. Total Patient Registry */}
-          <DashboardMetricCard
-            title="Patient Master Registry"
-            value={totalPatients.toLocaleString()}
-            subtext="Total registered patients"
-            icon={Users}
-            variant="slate"
-            onClick={() => navigate('/patients')}
-          />
-        </div>
-      )}
-
-      {/* Main Grid: Patient Arrival Queue & Consultant Slot Availability */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(340px, 1fr))', gap: 18 }}>
-        {/* Outpatient Arrival Queue */}
-        <DashboardSection
-          title="Patient Arrival & Check-In Queue"
-          subtitle="Real-time intake queue with instant patient arrival confirmation"
-          icon={Clock}
-          badge={`${filteredAppointments.length} visits`}
-          action={
-            <div style={{ display: 'flex', background: '#f1f5f9', borderRadius: 8, padding: 2 }}>
-              <button
-                className={`btn ${queueFilter === 'all' ? 'btn-primary' : 'btn-secondary'}`}
-                style={{ padding: '4px 8px', fontSize: 11.5, border: 'none', borderRadius: 6 }}
-                onClick={() => setQueueFilter('all')}
-              >
-                All ({appointments.length})
-              </button>
-              <button
-                className={`btn ${queueFilter === 'expected' ? 'btn-primary' : 'btn-secondary'}`}
-                style={{ padding: '4px 8px', fontSize: 11.5, border: 'none', borderRadius: 6 }}
-                onClick={() => setQueueFilter('expected')}
-              >
-                Expected ({expectedCount})
-              </button>
-              <button
-                className={`btn ${queueFilter === 'waiting' ? 'btn-primary' : 'btn-secondary'}`}
-                style={{ padding: '4px 8px', fontSize: 11.5, border: 'none', borderRadius: 6 }}
-                onClick={() => setQueueFilter('waiting')}
-              >
-                Waiting ({waitingCount})
-              </button>
-              <button
-                className={`btn ${queueFilter === 'completed' ? 'btn-primary' : 'btn-secondary'}`}
-                style={{ padding: '4px 8px', fontSize: 11.5, border: 'none', borderRadius: 6 }}
-                onClick={() => setQueueFilter('completed')}
-              >
-                Done ({completedCount})
-              </button>
-            </div>
-          }
-          noPadding
-        >
-          {filteredAppointments.length === 0 ? (
-            <DashboardEmptyState
-              icon={Calendar}
-              title="No Patient Arrivals Found"
-              description="No patients match the selected queue filter for today's appointment schedule."
-              actionText="Book New Appointment"
-              onAction={() => navigate('/appointments', { state: { initialAction: 'book' } })}
-            />
-          ) : (
-            <div style={{ overflowX: 'auto' }}>
-              <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 12.5, textAlign: 'left' }}>
-                <thead>
-                  <tr style={{ background: '#f8fafc', borderBottom: '1px solid var(--border-color)', color: 'var(--text-muted)' }}>
-                    <th style={{ padding: '10px 14px' }}>Time</th>
-                    <th style={{ padding: '10px 14px' }}>Patient</th>
-                    <th style={{ padding: '10px 14px' }}>Doctor</th>
-                    <th style={{ padding: '10px 14px' }}>Status</th>
-                    <th style={{ padding: '10px 14px', textAlign: 'right' }}>Front Desk Action</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {filteredAppointments.map((apt) => {
-                    const s = (apt.status || 'scheduled').toLowerCase();
-                    const isScheduled = s === 'scheduled';
-                    const isWaiting = s === 'arrived' || s === 'waiting';
-                    const isCompleted = s === 'completed' || s === 'visited';
-
-                    return (
-                      <tr key={apt.id} style={{ borderBottom: '1px solid var(--border-color)' }}>
-                        <td style={{ padding: '12px 14px' }}>
-                          <span style={{ fontWeight: 700, color: '#0284c7' }}>
-                            {apt.timeSlot || apt.sTime?.split(' ')[1] || '09:00'}
-                          </span>
-                        </td>
-
-                        <td style={{ padding: '12px 14px' }}>
-                          <div style={{ fontWeight: 700, color: 'var(--text-main)' }}>
-                            {apt.patient?.name || `Patient #${apt.patientId}`}
-                          </div>
-                          <div style={{ fontSize: 11, color: 'var(--text-muted)' }}>
-                            MRN #{apt.patient?.patientId || apt.patientId} {apt.patient?.phone ? `• ${apt.patient.phone}` : ''}
-                          </div>
-                        </td>
-
-                        <td style={{ padding: '12px 14px' }}>
-                          <div style={{ fontWeight: 600 }}>{apt.doctor?.name || `Doctor #${apt.doctorId}`}</div>
-                          <div style={{ fontSize: 11, color: 'var(--text-muted)' }}>
-                            {apt.doctor?.department || 'General Medicine'}
-                          </div>
-                        </td>
-
-                        <td style={{ padding: '12px 14px' }}>
-                          <span
-                            style={{
-                              fontSize: 10.5,
-                              fontWeight: 700,
-                              padding: '2px 8px',
-                              borderRadius: 9999,
-                              textTransform: 'uppercase',
-                              background: isWaiting
-                                ? '#ccfbf1'
-                                : isCompleted
-                                  ? '#dcfce7'
-                                  : isScheduled
-                                    ? '#fef3c7'
-                                    : '#f1f5f9',
-                              color: isWaiting
-                                ? '#0f766e'
-                                : isCompleted
-                                  ? '#15803d'
-                                  : isScheduled
-                                    ? '#b45309'
-                                    : '#475569',
-                            }}
-                          >
-                            {apt.status || 'scheduled'}
-                          </span>
-                        </td>
-
-                        <td style={{ padding: '12px 14px', textAlign: 'right' }}>
-                          {isScheduled ? (
-                            <button
-                              className="btn btn-primary"
-                              style={{ padding: '4px 10px', fontSize: 11.5, borderRadius: 6 }}
-                              onClick={() => handleCheckInPatient(apt.id, apt.patient?.name || 'Patient')}
-                              title="Mark patient as arrived in waiting area"
-                            >
-                              Check In
-                            </button>
-                          ) : (
-                            <button
-                              className="btn btn-secondary"
-                              style={{ padding: '4px 8px', fontSize: 11.5, borderRadius: 6 }}
-                              onClick={() => navigate('/appointments')}
-                            >
-                              Details
-                            </button>
-                          )}
-                        </td>
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
-            </div>
-          )}
-        </DashboardSection>
-
-        {/* Doctor Consultation Slot Availability */}
-        <DashboardSection
-          title="Consultant Slot Availability"
-          subtitle="Real-time consultation slot lookup for walk-in appointment booking"
-          icon={Stethoscope}
-        >
-          <div style={{ marginBottom: 14 }}>
-            <label className="form-label" style={{ fontWeight: 600, fontSize: 12 }}>
-              Select Consultant:
-            </label>
-            <select
-              className="form-select"
-              value={selectedDoctorId}
-              onChange={(e) => setSelectedDoctorId(e.target.value)}
+      {/* Interactive Outpatient Flow Pipeline Strip */}
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+        {pipelineStages.map((stage, idx) => {
+          const StageIcon = stage.icon;
+          const isSelected = queueFilter === stage.id;
+          return (
+            <button
+              key={stage.id}
+              type="button"
+              onClick={() => setQueueFilter(stage.id)}
+              className={`relative text-left rounded-xl border p-4 transition-colors ${
+                isSelected ? stage.activeTone : stage.tone
+              } hover:border-teal-700`}
             >
-              {doctorsList.map((d) => (
-                <option key={d.id} value={d.id}>
-                  {d.name} ({d.department ? d.department.replace(/_\d{10,}/g, '') : 'General'})
-                </option>
-              ))}
-            </select>
-          </div>
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-xs font-semibold text-slate-600">{stage.label}</span>
+                <StageIcon size={16} className="text-slate-500" />
+              </div>
+              <div className="text-2xl font-extrabold text-slate-900 mt-1.5 tabular-nums">
+                {loading && appointments.length === 0 ? '—' : stage.count}
+              </div>
+              <div className="text-[11.5px] text-slate-500 mt-1 flex items-center justify-between">
+                <span>{stage.note}</span>
+                {idx < pipelineStages.length - 1 && (
+                  <ChevronRight size={14} className="hidden lg:inline text-slate-300" />
+                )}
+              </div>
+            </button>
+          );
+        })}
+      </div>
 
-          <div>
-            <div style={{ fontSize: 12, fontWeight: 700, color: 'var(--text-muted)', marginBottom: 8, textTransform: 'uppercase' }}>
-              Available Consultation Slots (Today, {todayStr}):
+      {/* Main Split: 7 Col Arrival Check-In Desk / 5 Col Live Slot Picker */}
+      <div className="grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
+        {/* Left 7 Cols: Live Arrival & Check-In Table */}
+        <div className="xl:col-span-7">
+          <DashboardSection
+            title="Live Arrival & Lobby Queue"
+            subtitle="Verify patient arrival in one click to notify consultant room"
+            icon={Clock}
+            badge={`${filteredAppointments.length} visits`}
+            action={
+              <div className="relative">
+                <Search size={13} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-400" />
+                <input
+                  type="text"
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  placeholder="Search patient, phone, doctor..."
+                  className="pl-7 pr-3 py-1.5 text-xs border border-slate-200 rounded-lg bg-white text-slate-800 focus:outline-none focus:border-teal-700 w-56"
+                />
+              </div>
+            }
+            noPadding
+          >
+            {loading ? (
+              <div className="p-5 space-y-3">
+                {[1, 2, 3, 4].map((row) => (
+                  <div key={row} className="h-11 rounded-lg bg-slate-100 animate-pulse" />
+                ))}
+              </div>
+            ) : filteredAppointments.length === 0 ? (
+              <DashboardEmptyState
+                icon={Calendar}
+                title="No Patient Arrivals Found"
+                description="No patients match the selected stage or search filter for today."
+                actionText="Book New Appointment"
+                onAction={() => navigate('/appointments', { state: { initialAction: 'book' } })}
+              />
+            ) : (
+              <div className="overflow-x-auto">
+                <table className="data-table">
+                  <thead>
+                    <tr>
+                      <th>Time</th>
+                      <th>Patient</th>
+                      <th>Consultant</th>
+                      <th>Status</th>
+                      <th style={{ textAlign: 'right' }}>Desk Action</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {filteredAppointments.map((apt) => {
+                      const s = (apt.status || 'scheduled').toLowerCase();
+                      const isScheduled = s === 'scheduled';
+                      const isWaiting = s === 'arrived' || s === 'waiting';
+                      const isCompleted = s === 'completed' || s === 'visited';
+
+                      return (
+                        <tr key={apt.id}>
+                          <td className="font-bold text-teal-700 tabular-nums whitespace-nowrap">
+                            {apt.timeSlot || apt.sTime?.split(' ')[1] || '09:00'}
+                          </td>
+                          <td>
+                            <div className="font-semibold text-slate-900">
+                              {apt.patient?.name || `Patient #${apt.patientId}`}
+                            </div>
+                            <div className="text-[11px] text-slate-500 tabular-nums">
+                              MRN #{apt.patient?.patientId || apt.patientId}
+                              {apt.patient?.phone ? ` • ${apt.patient.phone}` : ''}
+                            </div>
+                          </td>
+                          <td>
+                            <div className="font-medium text-slate-800">
+                              {apt.doctor?.name || `Doctor #${apt.doctorId}`}
+                            </div>
+                            <div className="text-[11px] text-slate-500">
+                              {apt.doctor?.department || 'General Medicine'}
+                            </div>
+                          </td>
+                          <td>
+                            <span
+                              className={`badge ${
+                                isWaiting
+                                  ? 'badge-primary'
+                                  : isCompleted
+                                    ? 'badge-success'
+                                    : isScheduled
+                                      ? 'badge-warning'
+                                      : 'badge-neutral'
+                              }`}
+                            >
+                              {apt.status || 'scheduled'}
+                            </span>
+                          </td>
+                          <td style={{ textAlign: 'right' }}>
+                            {isScheduled ? (
+                              <button
+                                type="button"
+                                className="btn btn-primary btn-sm"
+                                onClick={() =>
+                                  handleCheckInPatient(apt.id, apt.patient?.name || 'Patient')
+                                }
+                              >
+                                <UserCheck size={13} />
+                                <span>Check In</span>
+                              </button>
+                            ) : (
+                              <button
+                                type="button"
+                                className="btn btn-secondary btn-sm"
+                                onClick={() => navigate('/appointments')}
+                              >
+                                Details
+                              </button>
+                            )}
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </DashboardSection>
+        </div>
+
+        {/* Right 5 Cols: Consultant Slot Lookup + Front Desk Quick Actions */}
+        <div className="xl:col-span-5 flex flex-col gap-4">
+          <DashboardSection
+            title="Live Slot Booking Matrix"
+            subtitle={`Open consultation times for today (${todayStr})`}
+            icon={Stethoscope}
+          >
+            <div className="mb-3.5">
+              <label className="form-label" style={{ fontSize: 12 }}>
+                Consultant Clinician
+              </label>
+              <select
+                className="form-select"
+                value={selectedDoctorId}
+                onChange={(e) => setSelectedDoctorId(e.target.value)}
+              >
+                {doctorsList.map((d) => (
+                  <option key={d.id} value={d.id}>
+                    {d.name} ({d.department ? d.department.replace(/_\d{10,}/g, '') : 'General'})
+                  </option>
+                ))}
+              </select>
             </div>
 
             {slotsLoading ? (
-              <div style={{ padding: 20, textAlign: 'center', color: 'var(--text-muted)', fontSize: 13 }}>
-                Querying clinic schedule...
-              </div>
+              <div className="py-6 text-center text-xs text-slate-500">Querying available slots...</div>
             ) : doctorSlots.length === 0 ? (
-              <div style={{ padding: 16, background: 'var(--bg-subtle)', borderRadius: 8, textAlign: 'center', fontSize: 12.5, color: 'var(--text-muted)' }}>
-                No free slots available for this doctor today.
+              <div className="p-4 rounded-lg bg-slate-50 border border-slate-200 text-center text-xs text-slate-500">
+                No free slots available for this consultant today.
               </div>
             ) : (
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(75px, 1fr))', gap: 6, maxHeight: 180, overflowY: 'auto' }}>
-                {doctorSlots.map((slot, idx) => (
-                  <button
-                    key={idx}
-                    className="btn btn-secondary"
-                    style={{
-                      padding: '6px 4px',
-                      fontSize: 12,
-                      fontWeight: 700,
-                      background: '#f0fdf4',
-                      borderColor: '#bbf7d0',
-                      color: '#15803d',
-                      textAlign: 'center',
-                    }}
-                    onClick={() => {
-                      const doc = doctorsList.find((d) => String(d.id) === selectedDoctorId);
-                      navigate('/appointments', {
-                        state: {
-                          doctor: doc,
-                          initialAction: 'book',
-                        },
-                      });
-                    }}
-                    title={`Click to book appointment at ${slot.start}`}
-                  >
-                    {slot.start}
-                  </button>
-                ))}
+              <div>
+                <div className="flex items-center justify-between text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-2">
+                  <span>Tap a slot to pre-fill booking</span>
+                  <span className="text-emerald-700 tabular-nums">{doctorSlots.length} open</span>
+                </div>
+                <div className="grid grid-cols-3 sm:grid-cols-4 gap-2 max-h-56 overflow-y-auto pr-1">
+                  {doctorSlots.map((slot, idx) => (
+                    <button
+                      key={idx}
+                      type="button"
+                      onClick={() => {
+                        const doc = doctorsList.find((d) => String(d.id) === selectedDoctorId);
+                        navigate('/appointments', {
+                          state: {
+                            doctor: doc,
+                            initialAction: 'book',
+                          },
+                        });
+                      }}
+                      className="px-2 py-2 rounded-lg border border-emerald-200 bg-emerald-50/70 hover:bg-emerald-100 text-emerald-800 text-xs font-bold tabular-nums text-center transition-colors"
+                      title={`Book appointment at ${slot.start}`}
+                    >
+                      {slot.start}
+                    </button>
+                  ))}
+                </div>
               </div>
             )}
-          </div>
-        </DashboardSection>
-      </div>
+          </DashboardSection>
 
-      {/* Front-Desk Quick Operations Bar */}
-      <DashboardSection title="Front Desk Operational Shortcuts" subtitle="Fast links to daily reception management workflows" icon={Building2}>
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: 14 }}>
-          <button
-            onClick={() => navigate('/patients')}
-            className="btn btn-secondary"
-            style={{ padding: '14px', display: 'flex', alignItems: 'center', gap: 10, justifyContent: 'flex-start', fontSize: 13 }}
+          <DashboardSection
+            title="Reception Counter Links"
+            subtitle={`Registered Master Index: ${totalPatients.toLocaleString()} patients`}
+            icon={Users}
           >
-            <Users size={18} style={{ color: '#0284c7' }} />
-            <span>Search Patient Records</span>
-          </button>
-
-          <button
-            onClick={() => navigate('/appointments')}
-            className="btn btn-secondary"
-            style={{ padding: '14px', display: 'flex', alignItems: 'center', gap: 10, justifyContent: 'flex-start', fontSize: 13 }}
-          >
-            <Calendar size={18} style={{ color: '#7c3aed' }} />
-            <span>Full Appointment Calendar</span>
-          </button>
-
-          <button
-            onClick={() => navigate('/billing')}
-            className="btn btn-secondary"
-            style={{ padding: '14px', display: 'flex', alignItems: 'center', gap: 10, justifyContent: 'flex-start', fontSize: 13 }}
-          >
-            <CreditCard size={18} style={{ color: '#dc2626' }} />
-            <span>Raise Patient Invoice</span>
-          </button>
-
-          <button
-            onClick={() => navigate('/doctors')}
-            className="btn btn-secondary"
-            style={{ padding: '14px', display: 'flex', alignItems: 'center', gap: 10, justifyContent: 'flex-start', fontSize: 13 }}
-          >
-            <Stethoscope size={18} style={{ color: '#059669' }} />
-            <span>Consultant Roster</span>
-          </button>
+            <div className="flex flex-col gap-2">
+              <QuickActionRow
+                icon={Users}
+                label="Search Patient Records"
+                description="Master index lookup & demographics"
+                onClick={() => navigate('/patients')}
+                tone="teal"
+              />
+              <QuickActionRow
+                icon={Calendar}
+                label="Full Appointment Calendar"
+                description="Reschedule & multi-day view"
+                onClick={() => navigate('/appointments')}
+                tone="info"
+              />
+              <QuickActionRow
+                icon={CreditCard}
+                label="Raise Patient Invoice"
+                description="Generate OPD registration / consult bill"
+                onClick={() => navigate('/billing')}
+                tone="warning"
+              />
+              <QuickActionRow
+                icon={Stethoscope}
+                label="Consultant Roster"
+                description="Check doctor schedules & rooms"
+                onClick={() => navigate('/doctors')}
+                tone="success"
+              />
+            </div>
+          </DashboardSection>
         </div>
-      </DashboardSection>
+      </div>
     </div>
   );
 };

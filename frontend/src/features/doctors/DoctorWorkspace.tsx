@@ -382,7 +382,7 @@ export const DoctorWorkspace: React.FC<DoctorWorkspaceProps> = ({
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 12 }}>
         <div>
           <h2 style={{ fontSize: 20, fontWeight: 700, margin: 0, display: 'flex', alignItems: 'center', gap: 8 }}>
-            <Stethoscope size={22} style={{ color: '#0284c7' }} />
+            <Stethoscope size={22} style={{ color: 'var(--primary)' }} />
             Medical Staff & Doctor Roster
           </h2>
           <p style={{ margin: '4px 0 0 0', fontSize: 13, color: 'var(--text-muted)' }}>
@@ -459,7 +459,7 @@ export const DoctorWorkspace: React.FC<DoctorWorkspaceProps> = ({
       {/* Metric Cards */}
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(210px, 1fr))', gap: 14 }}>
         <div className="card" style={{ padding: '16px 18px', display: 'flex', alignItems: 'center', gap: 14 }}>
-          <div style={{ width: 44, height: 44, borderRadius: 10, background: '#e0f2fe', color: '#0284c7', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+          <div style={{ width: 44, height: 44, borderRadius: 10, background: 'var(--primary-soft)', color: 'var(--primary)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
             <Stethoscope size={22} />
           </div>
           <div>
@@ -489,7 +489,7 @@ export const DoctorWorkspace: React.FC<DoctorWorkspaceProps> = ({
         </div>
 
         <div className="card" style={{ padding: '16px 18px', display: 'flex', alignItems: 'center', gap: 14 }}>
-          <div style={{ width: 44, height: 44, borderRadius: 10, background: '#ede9fe', color: '#7c3aed', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+          <div style={{ width: 44, height: 44, borderRadius: 10, background: 'var(--info-soft)', color: 'var(--info)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
             <ShieldCheck size={22} />
           </div>
           <div>
@@ -631,7 +631,7 @@ export const DoctorWorkspace: React.FC<DoctorWorkspaceProps> = ({
                     No doctors match the active filters.{' '}
                     <button
                       onClick={() => setShowAddModal(true)}
-                      style={{ color: '#0284c7', background: 'transparent', border: 'none', cursor: 'pointer', fontWeight: 600 }}
+                      style={{ color: 'var(--primary)', background: 'transparent', border: 'none', cursor: 'pointer', fontWeight: 600 }}
                     >
                       Add new doctor now
                     </button>
@@ -667,8 +667,8 @@ export const DoctorWorkspace: React.FC<DoctorWorkspaceProps> = ({
                               width: 36,
                               height: 36,
                               borderRadius: 9999,
-                              background: '#e0f2fe',
-                              color: '#0369a1',
+                              background: 'var(--primary-soft)',
+                              color: 'var(--primary)',
                               fontWeight: 700,
                               fontSize: 12,
                               display: 'flex',
@@ -709,8 +709,8 @@ export const DoctorWorkspace: React.FC<DoctorWorkspaceProps> = ({
                         <span
                           className="badge"
                           style={{
-                            background: '#e0f2fe',
-                            color: '#0369a1',
+                            background: 'var(--primary-soft)',
+                            color: 'var(--primary)',
                             fontWeight: 600,
                             cursor: 'pointer',
                           }}
@@ -787,7 +787,7 @@ export const DoctorWorkspace: React.FC<DoctorWorkspaceProps> = ({
                           {onBookAppointmentWithDoctor && (
                             <button
                               className="btn btn-secondary"
-                              style={{ padding: '5px 8px', fontSize: 12, color: '#0284c7' }}
+                              style={{ padding: '5px 8px', fontSize: 12, color: 'var(--primary)' }}
                               onClick={() => onBookAppointmentWithDoctor(doc)}
                               title="Book Patient Visit with Doctor"
                             >
@@ -840,7 +840,7 @@ export const DoctorWorkspace: React.FC<DoctorWorkspaceProps> = ({
             justifyContent: 'center',
             zIndex: 100,
             padding: 16,
-            backdropFilter: 'blur(2px)',
+            backdropFilter: undefined,
           }}
         >
           <div className="card" style={{ maxWidth: 560, width: '100%', maxHeight: '90vh', overflowY: 'auto', padding: 28, position: 'relative' }}>
@@ -852,7 +852,7 @@ export const DoctorWorkspace: React.FC<DoctorWorkspaceProps> = ({
             </button>
 
             <h3 style={{ margin: '0 0 16px 0', fontSize: 18, fontWeight: 700, display: 'flex', alignItems: 'center', gap: 8 }}>
-              <Plus size={20} style={{ color: '#0284c7' }} />
+              <Plus size={20} style={{ color: 'var(--primary)' }} />
               Register Consultant Doctor
             </h3>
 
@@ -882,7 +882,7 @@ export const DoctorWorkspace: React.FC<DoctorWorkspaceProps> = ({
                   {onNavigateToDepartments && (
                     <span
                       onClick={onNavigateToDepartments}
-                      style={{ fontSize: 11, color: '#0284c7', cursor: 'pointer', fontWeight: 600 }}
+                      style={{ fontSize: 11, color: 'var(--primary)', cursor: 'pointer', fontWeight: 600 }}
                     >
                       + Add New Department
                     </span>
@@ -951,7 +951,7 @@ export const DoctorWorkspace: React.FC<DoctorWorkspaceProps> = ({
               {/* Optional Portal Login */}
               <div style={{ borderTop: '1px solid var(--border-color)', paddingTop: 14, marginTop: 14 }}>
                 <div style={{ fontSize: 13, fontWeight: 600, marginBottom: 8, color: 'var(--text-main)', display: 'flex', alignItems: 'center', gap: 6 }}>
-                  <ShieldCheck size={16} style={{ color: '#0284c7' }} />
+                  <ShieldCheck size={16} style={{ color: 'var(--primary)' }} />
                   Optional Hospital Portal Account
                 </div>
                 <p style={{ fontSize: 12, color: 'var(--text-muted)', margin: '0 0 10px 0' }}>
@@ -1011,7 +1011,7 @@ export const DoctorWorkspace: React.FC<DoctorWorkspaceProps> = ({
             justifyContent: 'center',
             zIndex: 100,
             padding: 16,
-            backdropFilter: 'blur(2px)',
+            backdropFilter: undefined,
           }}
         >
           <div className="card" style={{ maxWidth: 560, width: '100%', maxHeight: '90vh', overflowY: 'auto', padding: 28, position: 'relative' }}>
@@ -1133,7 +1133,7 @@ export const DoctorWorkspace: React.FC<DoctorWorkspaceProps> = ({
             justifyContent: 'center',
             zIndex: 100,
             padding: 16,
-            backdropFilter: 'blur(2px)',
+            backdropFilter: undefined,
           }}
         >
           <div className="card" style={{ maxWidth: 500, width: '100%', maxHeight: '90vh', overflowY: 'auto', padding: 28, position: 'relative' }}>
@@ -1151,8 +1151,8 @@ export const DoctorWorkspace: React.FC<DoctorWorkspaceProps> = ({
                   width: 56,
                   height: 56,
                   borderRadius: 9999,
-                  background: '#e0f2fe',
-                  color: '#0284c7',
+                  background: 'var(--primary-soft)',
+                  color: 'var(--primary)',
                   fontWeight: 800,
                   fontSize: 18,
                   display: 'flex',
@@ -1172,7 +1172,7 @@ export const DoctorWorkspace: React.FC<DoctorWorkspaceProps> = ({
               </div>
               <div>
                 <h3 style={{ margin: 0, fontSize: 18, fontWeight: 700 }}>{viewingDoctor.name}</h3>
-                <span className="badge" style={{ background: '#e0f2fe', color: '#0369a1', marginTop: 4, display: 'inline-block' }}>
+                <span className="badge" style={{ background: 'var(--primary-soft)', color: 'var(--primary)', marginTop: 4, display: 'inline-block' }}>
                   {viewingDoctor.department || 'General Practice'}
                 </span>
               </div>
@@ -1273,7 +1273,7 @@ export const DoctorWorkspace: React.FC<DoctorWorkspaceProps> = ({
             justifyContent: 'center',
             zIndex: 110,
             padding: 16,
-            backdropFilter: 'blur(2px)',
+            backdropFilter: undefined,
           }}
         >
           <div className="card" style={{ maxWidth: 440, width: '100%', padding: 24, position: 'relative' }}>

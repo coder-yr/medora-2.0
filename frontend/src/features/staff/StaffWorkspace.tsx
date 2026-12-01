@@ -544,11 +544,11 @@ export function StaffWorkspace({ token, userRole = 'Admin' }: Props) {
   const getCategoryBadge = (category: string) => {
     const colors: Record<string, string> = {
       NURSING: 'bg-teal-50 text-teal-700 border-teal-200',
-      RECEPTION: 'bg-blue-50 text-blue-700 border-blue-200',
+      RECEPTION: 'bg-sky-50 text-sky-700 border-sky-200',
       PHARMACY: 'bg-emerald-50 text-emerald-700 border-emerald-200',
       LABORATORY: 'bg-purple-50 text-purple-700 border-purple-200',
       FINANCE: 'bg-amber-50 text-amber-700 border-amber-200',
-      ADMINISTRATION: 'bg-indigo-50 text-indigo-700 border-indigo-200',
+      ADMINISTRATION: 'bg-slate-100 text-slate-700 border-slate-300',
       RADIOLOGY: 'bg-cyan-50 text-cyan-700 border-cyan-200',
     };
     const c = colors[category] || 'bg-gray-50 text-gray-700 border-gray-200';
@@ -565,7 +565,7 @@ export function StaffWorkspace({ token, userRole = 'Admin' }: Props) {
               ? 'bg-emerald-50 border-emerald-300 text-emerald-800'
               : notification.type === 'error'
                 ? 'bg-rose-50 border-rose-300 text-rose-800'
-                : 'bg-blue-50 border-blue-300 text-blue-800'
+                : 'bg-sky-50 border-sky-200 text-sky-800'
           }`}
         >
           <div className="flex items-center gap-3">
@@ -574,7 +574,7 @@ export function StaffWorkspace({ token, userRole = 'Admin' }: Props) {
             ) : notification.type === 'error' ? (
               <AlertCircle size={18} className="text-rose-600" />
             ) : (
-              <AlertCircle size={18} className="text-blue-600" />
+              <AlertCircle size={18} className="text-sky-700" />
             )}
             <span className="text-sm font-medium">{notification.message}</span>
           </div>
@@ -591,12 +591,12 @@ export function StaffWorkspace({ token, userRole = 'Admin' }: Props) {
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
         <div>
           <div className="flex items-center gap-3">
-            <div className="p-2.5 rounded-lg bg-indigo-50 text-indigo-600">
+            <div className="p-2.5 rounded-lg bg-teal-50 text-teal-700">
               <Users size={24} />
             </div>
             <div>
-              <h1 className="text-xl font-bold text-slate-800">Non-Medical Staff Registers & HR Directory</h1>
-              <p className="text-xs text-slate-500">
+              <h1 className="text-xl font-bold text-slate-900">Non-Medical Staff Registers & HR Directory</h1>
+              <p className="text-xs text-slate-600">
                 Centralized staff records, designation catalogues, department transfers and lifecycle governance
               </p>
             </div>
@@ -616,7 +616,7 @@ export function StaffWorkspace({ token, userRole = 'Admin' }: Props) {
           {userRole === 'Admin' && (
             <button
               onClick={() => setShowOnboardModal(true)}
-              className="flex items-center gap-2 px-4 py-2 text-sm font-semibold text-white bg-indigo-600 hover:bg-indigo-700 rounded-lg shadow-sm transition"
+              className="flex items-center gap-2 px-4 py-2 text-sm font-semibold text-white bg-teal-700 hover:bg-teal-800 rounded-lg transition"
             >
               <UserPlus size={16} />
               <span>Onboard Staff</span>
@@ -631,8 +631,8 @@ export function StaffWorkspace({ token, userRole = 'Admin' }: Props) {
           onClick={() => setActiveTab('directory')}
           className={`flex items-center gap-2 py-3 px-4 text-sm font-medium border-b-2 transition ${
             activeTab === 'directory'
-              ? 'border-indigo-600 text-indigo-600 font-semibold'
-              : 'border-transparent text-slate-500 hover:text-slate-800'
+              ? 'border-teal-700 text-teal-700 font-semibold'
+              : 'border-transparent text-slate-600 hover:text-slate-900'
           }`}
         >
           <Users size={16} />
@@ -649,8 +649,8 @@ export function StaffWorkspace({ token, userRole = 'Admin' }: Props) {
           }}
           className={`flex items-center gap-2 py-3 px-4 text-sm font-medium border-b-2 transition ${
             activeTab === 'dashboard'
-              ? 'border-indigo-600 text-indigo-600 font-semibold'
-              : 'border-transparent text-slate-500 hover:text-slate-800'
+              ? 'border-teal-700 text-teal-700 font-semibold'
+              : 'border-transparent text-slate-600 hover:text-slate-900'
           }`}
         >
           <TrendingUp size={16} />
@@ -661,8 +661,8 @@ export function StaffWorkspace({ token, userRole = 'Admin' }: Props) {
           onClick={() => setActiveTab('designations')}
           className={`flex items-center gap-2 py-3 px-4 text-sm font-medium border-b-2 transition ${
             activeTab === 'designations'
-              ? 'border-indigo-600 text-indigo-600 font-semibold'
-              : 'border-transparent text-slate-500 hover:text-slate-800'
+              ? 'border-teal-700 text-teal-700 font-semibold'
+              : 'border-transparent text-slate-600 hover:text-slate-900'
           }`}
         >
           <Award size={16} />
@@ -692,7 +692,7 @@ export function StaffWorkspace({ token, userRole = 'Admin' }: Props) {
                     setSearch(e.target.value);
                     setPage(1);
                   }}
-                  className="w-full pl-9 pr-4 py-2 border border-slate-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                  className="w-full pl-9 pr-4 py-2 border border-slate-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-teal-600"
                 />
               </div>
 
@@ -704,7 +704,7 @@ export function StaffWorkspace({ token, userRole = 'Admin' }: Props) {
                     setSelectedDept(e.target.value);
                     setPage(1);
                   }}
-                  className="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                  className="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm bg-white focus:outline-none focus:ring-2 focus:ring-teal-600"
                 >
                   <option value="">All Departments</option>
                   {departments.map((d) => (
@@ -723,7 +723,7 @@ export function StaffWorkspace({ token, userRole = 'Admin' }: Props) {
                     setSelectedStatus(e.target.value);
                     setPage(1);
                   }}
-                  className="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                  className="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm bg-white focus:outline-none focus:ring-2 focus:ring-teal-600"
                 >
                   <option value="">All Employment Statuses</option>
                   <option value="ACTIVE">Active</option>
@@ -749,7 +749,7 @@ export function StaffWorkspace({ token, userRole = 'Admin' }: Props) {
                 }}
                 className={`px-2.5 py-1 rounded-full border transition ${
                   !selectedCategory && !selectedAccountFilter && !selectedStatus && !selectedDept && !search
-                    ? 'bg-indigo-50 border-indigo-300 text-indigo-700 font-semibold'
+                    ? 'bg-teal-50 border-teal-200 text-teal-700 font-semibold'
                     : 'bg-white border-slate-200 hover:bg-slate-50'
                 }`}
               >
@@ -765,7 +765,7 @@ export function StaffWorkspace({ token, userRole = 'Admin' }: Props) {
                   }}
                   className={`px-2.5 py-1 rounded-full border transition ${
                     selectedCategory === cat
-                      ? 'bg-indigo-600 border-indigo-600 text-white font-semibold'
+                      ? 'bg-teal-700 border-teal-700 text-white font-semibold'
                       : 'bg-white border-slate-200 hover:bg-slate-50'
                   }`}
                 >
@@ -811,7 +811,7 @@ export function StaffWorkspace({ token, userRole = 'Admin' }: Props) {
                   {loading ? (
                     <tr>
                       <td colSpan={8} className="py-12 text-center text-slate-400">
-                        <RefreshCw size={24} className="animate-spin mx-auto mb-2 text-indigo-500" />
+                        <RefreshCw size={24} className="animate-spin mx-auto mb-2 text-teal-700" />
                         <span>Loading staff records...</span>
                       </td>
                     </tr>
@@ -843,14 +843,14 @@ export function StaffWorkspace({ token, userRole = 'Admin' }: Props) {
                         {/* Name & Avatar */}
                         <td className="px-4 py-3 whitespace-nowrap">
                           <div className="flex items-center gap-3">
-                            <div className="w-8 h-8 rounded-full bg-indigo-100 text-indigo-700 flex items-center justify-center font-bold text-xs uppercase shadow-inner">
+                            <div className="w-8 h-8 rounded-full bg-teal-50 text-teal-700 border border-teal-200 flex items-center justify-center font-bold text-xs uppercase">
                               {s.firstName?.[0]}
                               {s.lastName?.[0]}
                             </div>
                             <div>
                               <div
                                 onClick={() => openStaffDrawer(s)}
-                                className="font-semibold text-slate-900 hover:text-indigo-600 cursor-pointer transition"
+                                className="font-semibold text-slate-900 hover:text-teal-700 cursor-pointer transition"
                               >
                                 {s.displayName}
                               </div>
@@ -902,7 +902,7 @@ export function StaffWorkspace({ token, userRole = 'Admin' }: Props) {
                         {/* User Account */}
                         <td className="px-4 py-3 whitespace-nowrap">
                           {s.userId && s.user ? (
-                            <div className="flex items-center gap-1 text-xs font-medium text-indigo-700 bg-indigo-50 border border-indigo-200 px-2 py-0.5 rounded-full w-max">
+                            <div className="flex items-center gap-1 text-xs font-medium text-sky-700 bg-sky-50 border border-sky-200 px-2 py-0.5 rounded-full w-max">
                               <ShieldCheck size={12} />
                               <span>@{s.user.login}</span>
                             </div>
@@ -937,7 +937,7 @@ export function StaffWorkspace({ token, userRole = 'Admin' }: Props) {
                                     });
                                     setShowTransferModal(true);
                                   }}
-                                  className="px-2 py-1 text-xs font-medium text-blue-700 bg-blue-50 hover:bg-blue-100 rounded transition"
+                                  className="px-2 py-1 text-xs font-medium text-teal-700 bg-teal-50 hover:bg-teal-100 rounded transition"
                                   title="Transfer Department"
                                 >
                                   Transfer
@@ -1066,7 +1066,7 @@ export function StaffWorkspace({ token, userRole = 'Admin' }: Props) {
 
             <div className="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
               <div className="text-xs font-medium text-slate-500">Unlinked Logins</div>
-              <div className="text-2xl font-bold text-indigo-600 mt-1">
+              <div className="text-2xl font-bold text-teal-700 mt-1">
                 {dashboardMetrics.overview.unlinkedAccounts}
               </div>
               <div className="text-xs text-slate-400 mt-1">Profile-only</div>
@@ -1076,9 +1076,9 @@ export function StaffWorkspace({ token, userRole = 'Admin' }: Props) {
           {/* Department & Designation Distributions */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             {/* Department Breakdown */}
-            <div className="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
+            <div className="bg-white p-5 rounded-xl border border-slate-200">
               <h2 className="text-sm font-bold text-slate-800 flex items-center gap-2 mb-4">
-                <Building2 size={16} className="text-indigo-600" />
+                <Building2 size={16} className="text-teal-700" />
                 <span>Headcount by Department</span>
               </h2>
 
@@ -1094,7 +1094,7 @@ export function StaffWorkspace({ token, userRole = 'Admin' }: Props) {
                       </div>
                       <div className="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
                         <div
-                          className="h-full bg-indigo-500 rounded-full transition-all duration-500"
+                          className="h-full bg-teal-700 rounded-full transition-all duration-500"
                           style={{
                             width: `${Math.min(
                               100,
@@ -1112,7 +1112,7 @@ export function StaffWorkspace({ token, userRole = 'Admin' }: Props) {
             {/* Designation Breakdown */}
             <div className="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
               <h2 className="text-sm font-bold text-slate-800 flex items-center gap-2 mb-4">
-                <Briefcase size={16} className="text-indigo-600" />
+                <Briefcase size={16} className="text-teal-700" />
                 <span>Designation Distribution</span>
               </h2>
 
@@ -1150,7 +1150,7 @@ export function StaffWorkspace({ token, userRole = 'Admin' }: Props) {
           {/* Recent Employment History Stream */}
           <div className="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
             <h2 className="text-sm font-bold text-slate-800 flex items-center gap-2 mb-4">
-              <History size={16} className="text-indigo-600" />
+              <History size={16} className="text-teal-700" />
               <span>Recent Staff Activity & Auditable Events</span>
             </h2>
 
@@ -1170,7 +1170,7 @@ export function StaffWorkspace({ token, userRole = 'Admin' }: Props) {
                         </span>
                         {event.previousValue && event.newValue && (
                           <span className="text-slate-500">
-                            ({event.previousValue} → <strong className="text-indigo-600">{event.newValue}</strong>)
+                            ({event.previousValue} → <strong className="text-teal-700">{event.newValue}</strong>)
                           </span>
                         )}
                       </div>
@@ -1205,7 +1205,7 @@ export function StaffWorkspace({ token, userRole = 'Admin' }: Props) {
             {userRole === 'Admin' && (
               <button
                 onClick={() => setShowNewDesignationModal(true)}
-                className="flex items-center gap-2 px-3 py-1.5 text-xs font-semibold text-white bg-indigo-600 hover:bg-indigo-700 rounded-lg transition"
+                className="flex items-center gap-2 px-3 py-1.5 text-xs font-semibold text-white bg-teal-700 hover:bg-teal-800 rounded-lg transition"
               >
                 <Award size={14} />
                 <span>Add Designation</span>
@@ -1240,12 +1240,12 @@ export function StaffWorkspace({ token, userRole = 'Admin' }: Props) {
       {/* PROFILE DETAILS DRAWER                                                    */}
       {/* ========================================================================= */}
       {showProfileDrawer && selectedStaff && (
-        <div className="fixed inset-0 z-50 overflow-hidden bg-slate-900/40 backdrop-blur-sm flex justify-end">
+        <div className="fixed inset-0 z-50 overflow-hidden bg-slate-900/45 flex justify-end">
           <div className="w-full max-w-2xl bg-white h-full shadow-2xl flex flex-col animate-in slide-in-from-right duration-200">
             {/* Header */}
             <div className="p-5 border-b border-slate-200 flex items-center justify-between bg-slate-50">
               <div className="flex items-center gap-3">
-                <div className="w-12 h-12 rounded-full bg-indigo-600 text-white flex items-center justify-center font-bold text-lg uppercase shadow">
+                <div className="w-12 h-12 rounded-full bg-teal-700 text-white flex items-center justify-center font-bold text-lg uppercase">
                   {selectedStaff.firstName?.[0]}
                   {selectedStaff.lastName?.[0]}
                 </div>
@@ -1320,7 +1320,7 @@ export function StaffWorkspace({ token, userRole = 'Admin' }: Props) {
                   ) : (
                     <button
                       onClick={() => setShowLinkUserModal(true)}
-                      className="text-xs font-medium text-indigo-600 hover:underline flex items-center gap-1"
+                      className="text-xs font-medium text-teal-700 hover:underline flex items-center gap-1"
                     >
                       <Lock size={12} /> Link User Account
                     </button>
@@ -1328,13 +1328,13 @@ export function StaffWorkspace({ token, userRole = 'Admin' }: Props) {
                 </div>
 
                 {selectedStaff.userId && selectedStaff.user ? (
-                  <div className="p-3 rounded-lg bg-indigo-50 border border-indigo-200 flex items-center justify-between text-xs">
+                  <div className="p-3 rounded-lg bg-teal-50 border border-teal-200 flex items-center justify-between text-xs">
                     <div>
-                      <div className="font-bold text-indigo-900">@{selectedStaff.user.login}</div>
-                      <div className="text-indigo-700">{selectedStaff.user.email}</div>
-                      <div className="text-indigo-600 mt-1">Role Group: {selectedStaff.user.group}</div>
+                      <div className="font-bold text-slate-900">@{selectedStaff.user.login}</div>
+                      <div className="text-teal-700">{selectedStaff.user.email}</div>
+                      <div className="text-teal-700 mt-1">Role Group: {selectedStaff.user.group}</div>
                     </div>
-                    <span className="px-2 py-1 rounded bg-indigo-100 text-indigo-800 font-semibold text-xs">
+                    <span className="px-2 py-1 rounded bg-white border border-teal-200 text-teal-700 font-semibold text-xs">
                       Linked
                     </span>
                   </div>
@@ -1396,7 +1396,7 @@ export function StaffWorkspace({ token, userRole = 'Admin' }: Props) {
                         <div className="font-bold text-slate-800 flex items-center gap-2">
                           <span>{a.department?.name || 'Department'}</span>
                           {a.isPrimary && (
-                            <span className="px-1.5 py-0.5 rounded text-[10px] bg-indigo-100 text-indigo-700 font-semibold">
+                            <span className="px-1.5 py-0.5 rounded text-[10px] bg-teal-50 text-teal-700 border border-teal-200 font-semibold">
                               Primary
                             </span>
                           )}
@@ -1470,7 +1470,7 @@ export function StaffWorkspace({ token, userRole = 'Admin' }: Props) {
                     });
                     setShowTransferModal(true);
                   }}
-                  className="px-3 py-1.5 text-xs font-semibold text-blue-700 bg-blue-50 border border-blue-200 rounded hover:bg-blue-100"
+                  className="px-3 py-1.5 text-xs font-semibold text-teal-700 bg-teal-50 border border-teal-200 rounded hover:bg-teal-100"
                 >
                   Transfer Dept
                 </button>
@@ -1498,11 +1498,11 @@ export function StaffWorkspace({ token, userRole = 'Admin' }: Props) {
       {/* MODAL 1: ONBOARD STAFF                                                    */}
       {/* ========================================================================= */}
       {showOnboardModal && (
-        <div className="fixed inset-0 z-50 overflow-y-auto bg-slate-900/40 backdrop-blur-sm flex items-center justify-center p-4">
+        <div className="fixed inset-0 z-50 overflow-y-auto bg-slate-900/45 flex items-center justify-center p-4">
           <div className="bg-white w-full max-w-2xl rounded-2xl shadow-xl border border-slate-200 overflow-hidden animate-in fade-in zoom-in-95">
             <div className="p-5 border-b border-slate-200 flex items-center justify-between bg-slate-50">
               <div className="flex items-center gap-2 font-bold text-slate-900">
-                <UserPlus size={18} className="text-indigo-600" />
+                <UserPlus size={18} className="text-teal-700" />
                 <span>Onboard New Non-Medical Staff</span>
               </div>
               <button onClick={() => setShowOnboardModal(false)} className="text-slate-400 hover:text-slate-600">
@@ -1519,7 +1519,7 @@ export function StaffWorkspace({ token, userRole = 'Admin' }: Props) {
                     required
                     value={onboardForm.firstName}
                     onChange={(e) => setOnboardForm({ ...onboardForm, firstName: e.target.value })}
-                    className="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-indigo-500"
+                    className="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-teal-600"
                   />
                 </div>
                 <div>
@@ -1529,7 +1529,7 @@ export function StaffWorkspace({ token, userRole = 'Admin' }: Props) {
                     required
                     value={onboardForm.lastName}
                     onChange={(e) => setOnboardForm({ ...onboardForm, lastName: e.target.value })}
-                    className="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-indigo-500"
+                    className="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-teal-600"
                   />
                 </div>
               </div>
@@ -1651,7 +1651,7 @@ export function StaffWorkspace({ token, userRole = 'Admin' }: Props) {
                 </button>
                 <button
                   type="submit"
-                  className="px-5 py-2 text-sm font-semibold text-white bg-indigo-600 hover:bg-indigo-700 rounded-lg shadow-sm"
+                  className="px-5 py-2 text-sm font-semibold text-white bg-teal-700 hover:bg-teal-800 rounded-lg"
                 >
                   Complete Onboarding
                 </button>
@@ -1665,11 +1665,11 @@ export function StaffWorkspace({ token, userRole = 'Admin' }: Props) {
       {/* MODAL 2: DEPARTMENT TRANSFER                                              */}
       {/* ========================================================================= */}
       {showTransferModal && selectedStaff && (
-        <div className="fixed inset-0 z-50 overflow-y-auto bg-slate-900/40 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-white w-full max-w-md rounded-2xl shadow-xl border border-slate-200 overflow-hidden">
+        <div className="fixed inset-0 z-50 overflow-y-auto bg-slate-900/45 flex items-center justify-center p-4">
+          <div className="bg-white w-full max-w-md rounded-xl shadow-md border border-slate-200 overflow-hidden">
             <div className="p-5 border-b border-slate-200 flex items-center justify-between bg-slate-50">
               <div className="font-bold text-slate-900 flex items-center gap-2">
-                <ArrowRightLeft size={18} className="text-blue-600" />
+                <ArrowRightLeft size={18} className="text-teal-700" />
                 <span>Department Transfer</span>
               </div>
               <button onClick={() => setShowTransferModal(false)} className="text-slate-400 hover:text-slate-600">
@@ -1678,7 +1678,7 @@ export function StaffWorkspace({ token, userRole = 'Admin' }: Props) {
             </div>
 
             <form onSubmit={handleTransferSubmit} className="p-6 space-y-4">
-              <div className="p-3 rounded-lg bg-blue-50 text-blue-900 text-xs">
+              <div className="p-3 rounded-lg bg-teal-50 text-teal-900 border border-teal-200 text-xs">
                 Transferring <strong>{selectedStaff.displayName}</strong> from current department{' '}
                 <strong>{selectedStaff.department?.name || 'Unassigned'}</strong>. Assignment history will be
                 preserved.
@@ -1734,7 +1734,7 @@ export function StaffWorkspace({ token, userRole = 'Admin' }: Props) {
                 </button>
                 <button
                   type="submit"
-                  className="px-5 py-2 text-sm font-semibold text-white bg-blue-600 hover:bg-blue-700 rounded-lg"
+                  className="px-5 py-2 text-sm font-semibold text-white bg-teal-700 hover:bg-teal-800 rounded-lg"
                 >
                   Confirm Transfer
                 </button>
@@ -1748,7 +1748,7 @@ export function StaffWorkspace({ token, userRole = 'Admin' }: Props) {
       {/* MODAL 3: DESIGNATION CHANGE                                               */}
       {/* ========================================================================= */}
       {showDesignationModal && selectedStaff && (
-        <div className="fixed inset-0 z-50 overflow-y-auto bg-slate-900/40 backdrop-blur-sm flex items-center justify-center p-4">
+        <div className="fixed inset-0 z-50 overflow-y-auto bg-slate-900/45 flex items-center justify-center p-4">
           <div className="bg-white w-full max-w-md rounded-2xl shadow-xl border border-slate-200 overflow-hidden">
             <div className="p-5 border-b border-slate-200 flex items-center justify-between bg-slate-50">
               <div className="font-bold text-slate-900 flex items-center gap-2">
@@ -1830,7 +1830,7 @@ export function StaffWorkspace({ token, userRole = 'Admin' }: Props) {
       {/* MODAL 4: OFFBOARD STAFF                                                   */}
       {/* ========================================================================= */}
       {showOffboardModal && selectedStaff && (
-        <div className="fixed inset-0 z-50 overflow-y-auto bg-slate-900/40 backdrop-blur-sm flex items-center justify-center p-4">
+        <div className="fixed inset-0 z-50 overflow-y-auto bg-slate-900/45 flex items-center justify-center p-4">
           <div className="bg-white w-full max-w-md rounded-2xl shadow-xl border border-slate-200 overflow-hidden">
             <div className="p-5 border-b border-rose-100 flex items-center justify-between bg-rose-50">
               <div className="font-bold text-rose-900 flex items-center gap-2">
@@ -1912,11 +1912,11 @@ export function StaffWorkspace({ token, userRole = 'Admin' }: Props) {
       {/* MODAL 5: LINK USER ACCOUNT                                                */}
       {/* ========================================================================= */}
       {showLinkUserModal && selectedStaff && (
-        <div className="fixed inset-0 z-50 overflow-y-auto bg-slate-900/40 backdrop-blur-sm flex items-center justify-center p-4">
+        <div className="fixed inset-0 z-50 overflow-y-auto bg-slate-900/45 flex items-center justify-center p-4">
           <div className="bg-white w-full max-w-md rounded-2xl shadow-xl border border-slate-200 overflow-hidden">
             <div className="p-5 border-b border-slate-200 flex items-center justify-between bg-slate-50">
               <div className="font-bold text-slate-900 flex items-center gap-2">
-                <Shield size={18} className="text-indigo-600" />
+                <Shield size={18} className="text-teal-700" />
                 <span>Link User Account</span>
               </div>
               <button onClick={() => setShowLinkUserModal(false)} className="text-slate-400 hover:text-slate-600">
@@ -1954,7 +1954,7 @@ export function StaffWorkspace({ token, userRole = 'Admin' }: Props) {
                 </button>
                 <button
                   type="submit"
-                  className="px-5 py-2 text-sm font-semibold text-white bg-indigo-600 hover:bg-indigo-700 rounded-lg shadow-sm"
+                  className="px-5 py-2 text-sm font-semibold text-white bg-teal-700 hover:bg-teal-800 rounded-lg"
                 >
                   Link Account
                 </button>
@@ -1968,11 +1968,11 @@ export function StaffWorkspace({ token, userRole = 'Admin' }: Props) {
       {/* MODAL 6: STATUS CHANGE                                                    */}
       {/* ========================================================================= */}
       {showStatusModal && selectedStaff && (
-        <div className="fixed inset-0 z-50 overflow-y-auto bg-slate-900/40 backdrop-blur-sm flex items-center justify-center p-4">
+        <div className="fixed inset-0 z-50 overflow-y-auto bg-slate-900/45 flex items-center justify-center p-4">
           <div className="bg-white w-full max-w-md rounded-2xl shadow-xl border border-slate-200 overflow-hidden">
             <div className="p-5 border-b border-slate-200 flex items-center justify-between bg-slate-50">
               <div className="font-bold text-slate-900 flex items-center gap-2">
-                <Clock size={18} className="text-indigo-600" />
+                <Clock size={18} className="text-teal-700" />
                 <span>Update Employment Status</span>
               </div>
               <button onClick={() => setShowStatusModal(false)} className="text-slate-400 hover:text-slate-600">
@@ -2016,7 +2016,7 @@ export function StaffWorkspace({ token, userRole = 'Admin' }: Props) {
                 </button>
                 <button
                   type="submit"
-                  className="px-5 py-2 text-sm font-semibold text-white bg-indigo-600 hover:bg-indigo-700 rounded-lg"
+                  className="px-5 py-2 text-sm font-semibold text-white bg-teal-700 hover:bg-teal-800 rounded-lg"
                 >
                   Update Status
                 </button>
@@ -2030,11 +2030,11 @@ export function StaffWorkspace({ token, userRole = 'Admin' }: Props) {
       {/* MODAL 7: ADD NEW DESIGNATION                                              */}
       {/* ========================================================================= */}
       {showNewDesignationModal && (
-        <div className="fixed inset-0 z-50 overflow-y-auto bg-slate-900/40 backdrop-blur-sm flex items-center justify-center p-4">
+        <div className="fixed inset-0 z-50 overflow-y-auto bg-slate-900/45 flex items-center justify-center p-4">
           <div className="bg-white w-full max-w-md rounded-2xl shadow-xl border border-slate-200 overflow-hidden">
             <div className="p-5 border-b border-slate-200 flex items-center justify-between bg-slate-50">
               <div className="font-bold text-slate-900 flex items-center gap-2">
-                <Award size={18} className="text-indigo-600" />
+                <Award size={18} className="text-teal-700" />
                 <span>Add Designation to Catalogue</span>
               </div>
               <button onClick={() => setShowNewDesignationModal(false)} className="text-slate-400 hover:text-slate-600">
@@ -2105,7 +2105,7 @@ export function StaffWorkspace({ token, userRole = 'Admin' }: Props) {
                 </button>
                 <button
                   type="submit"
-                  className="px-5 py-2 text-sm font-semibold text-white bg-indigo-600 hover:bg-indigo-700 rounded-lg shadow-sm"
+                  className="px-5 py-2 text-sm font-semibold text-white bg-teal-700 hover:bg-teal-800 rounded-lg"
                 >
                   Save Designation
                 </button>

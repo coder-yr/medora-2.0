@@ -444,7 +444,7 @@ export const PrescriptionWorkspace: React.FC<PrescriptionWorkspaceProps> = ({
       return <span style={{ padding: '3px 8px', borderRadius: 4, background: '#dcfce7', color: '#166534', fontSize: 11, fontWeight: 700 }}>SIGNED</span>;
     }
     if (s === 'PARTIALLY_DISPENSED') {
-      return <span style={{ padding: '3px 8px', borderRadius: 4, background: '#e0f2fe', color: '#0369a1', fontSize: 11, fontWeight: 700 }}>PARTIALLY DISPENSED</span>;
+      return <span style={{ padding: '3px 8px', borderRadius: 4, background: 'var(--primary-soft)', color: 'var(--primary)', fontSize: 11, fontWeight: 700 }}>PARTIALLY DISPENSED</span>;
     }
     if (s === 'DISPENSED') {
       return <span style={{ padding: '3px 8px', borderRadius: 4, background: '#f3e8ff', color: '#6b21a8', fontSize: 11, fontWeight: 700 }}>DISPENSED</span>;
@@ -461,7 +461,7 @@ export const PrescriptionWorkspace: React.FC<PrescriptionWorkspaceProps> = ({
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 12 }}>
         <div>
           <h2 style={{ fontSize: 20, fontWeight: 700, margin: 0, display: 'flex', alignItems: 'center', gap: 8 }}>
-            <Pill size={22} style={{ color: '#0284c7' }} />
+            <Pill size={22} style={{ color: 'var(--primary)' }} />
             Prescription Management & Clinical Rx Workspace
           </h2>
           <p style={{ margin: '4px 0 0 0', fontSize: 13, color: 'var(--text-muted)' }}>
@@ -493,7 +493,7 @@ export const PrescriptionWorkspace: React.FC<PrescriptionWorkspaceProps> = ({
         {/* Prescription Creation Form */}
         <section className="card" style={{ padding: 20 }}>
           <h3 className="card-title" style={{ display: 'flex', alignItems: 'center', gap: 8, margin: '0 0 16px 0', fontSize: 16 }}>
-            <Plus size={18} style={{ color: '#0284c7' }} /> Issue New Clinical Prescription
+            <Plus size={18} style={{ color: 'var(--primary)' }} /> Issue New Clinical Prescription
           </h3>
 
           <form onSubmit={(e) => { e.preventDefault(); handleSubmit(true); }}>
@@ -501,24 +501,24 @@ export const PrescriptionWorkspace: React.FC<PrescriptionWorkspaceProps> = ({
             <div className="form-group" style={{ marginBottom: 14 }}>
               <label className="form-label" style={{ fontWeight: 600, fontSize: 12 }}>Patient *</label>
               {selectedPatient ? (
-                <div style={{ padding: '10px 14px', background: '#f0f9ff', border: '1px solid #bae6fd', borderRadius: 8 }}>
+                <div style={{ padding: '10px 14px', background: 'var(--primary-soft)', border: '1px solid #99f6e4', borderRadius: 8 }}>
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                     <div>
-                      <strong style={{ color: '#0369a1', fontSize: 14 }}>{selectedPatient.name}</strong>
-                      <span style={{ fontSize: 12, color: '#0284c7', marginLeft: 8 }}>MRN #{selectedPatient.patientId || selectedPatient.id}</span>
-                      <span style={{ fontSize: 12, color: '#64748b', marginLeft: 8 }}>• {selectedPatient.sex || 'Unknown sex'}, {selectedPatient.age || 'Unknown age'}</span>
+                      <strong style={{ color: 'var(--primary)', fontSize: 14 }}>{selectedPatient.name}</strong>
+                      <span style={{ fontSize: 12, color: 'var(--primary)', marginLeft: 8 }}>MRN #{selectedPatient.patientId || selectedPatient.id}</span>
+                      <span style={{ fontSize: 12, color: 'var(--text-muted)', marginLeft: 8 }}>• {selectedPatient.sex || 'Unknown sex'}, {selectedPatient.age || 'Unknown age'}</span>
                     </div>
                     <button
                       type="button"
                       onClick={() => setSelectedPatient(null)}
-                      style={{ fontSize: 11, color: '#0284c7', textDecoration: 'underline', background: 'none', border: 'none', cursor: 'pointer' }}
+                      style={{ fontSize: 11, color: 'var(--primary)', textDecoration: 'underline', background: 'none', border: 'none', cursor: 'pointer' }}
                     >
                       Change Patient
                     </button>
                   </div>
 
                   {/* Allergy Awareness Box */}
-                  <div style={{ marginTop: 8, paddingTop: 8, borderTop: '1px solid #e0f2fe' }}>
+                  <div style={{ marginTop: 8, paddingTop: 8, borderTop: '1px solid #99f6e4' }}>
                     {selectedPatient.allergies && selectedPatient.allergies.toUpperCase() !== 'UNKNOWN' ? (
                       selectedPatient.allergies.toUpperCase().includes('NKDA') || selectedPatient.allergies.toLowerCase().includes('no known') ? (
                         <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4, background: '#dcfce7', color: '#166534', padding: '2px 8px', borderRadius: 4, fontSize: 11, fontWeight: 600 }}>
@@ -571,7 +571,7 @@ export const PrescriptionWorkspace: React.FC<PrescriptionWorkspaceProps> = ({
                           }}
                           style={{ padding: '8px 12px', borderBottom: '1px solid #f1f5f9', cursor: 'pointer', fontSize: 12 }}
                         >
-                          <strong>{p.name}</strong> <span style={{ color: '#0284c7' }}>#{p.patientId || p.id}</span>
+                          <strong>{p.name}</strong> <span style={{ color: 'var(--primary)' }}>#{p.patientId || p.id}</span>
                           <span style={{ fontSize: 11, color: '#64748b', marginLeft: 6 }}>({p.allergies ? `Allergies: ${p.allergies}` : 'Allergy: UNKNOWN'})</span>
                         </div>
                       ))}
@@ -637,7 +637,7 @@ export const PrescriptionWorkspace: React.FC<PrescriptionWorkspaceProps> = ({
             <div style={{ marginTop: 14, marginBottom: 14 }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
                 <label className="form-label" style={{ margin: 0, fontWeight: 700, fontSize: 13, display: 'flex', alignItems: 'center', gap: 6 }}>
-                  <Pill size={15} style={{ color: '#0284c7' }} /> Prescribed Medicines (Rx Formulations)
+                  <Pill size={15} style={{ color: 'var(--primary)' }} /> Prescribed Medicines (Rx Formulations)
                 </label>
                 <button type="button" className="btn btn-secondary" onClick={addItem} style={{ fontSize: 11, padding: '4px 8px' }}>
                   <Plus size={12} /> Add Item
@@ -868,7 +868,7 @@ export const PrescriptionWorkspace: React.FC<PrescriptionWorkspaceProps> = ({
         <section className="card" style={{ padding: 20 }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14, flexWrap: 'wrap', gap: 8 }}>
             <h3 className="card-title" style={{ margin: 0, display: 'flex', alignItems: 'center', gap: 8, fontSize: 16 }}>
-              <FileText size={18} style={{ color: '#0284c7' }} /> Prescription Registry
+              <FileText size={18} style={{ color: 'var(--primary)' }} /> Prescription Registry
             </h3>
 
             <div style={{ display: 'flex', gap: 8 }}>
@@ -931,7 +931,7 @@ export const PrescriptionWorkspace: React.FC<PrescriptionWorkspaceProps> = ({
                   filteredPrescriptions.map((rx) => (
                     <tr key={rx.id} style={{ borderBottom: '1px solid #f1f5f9' }}>
                       <td style={{ padding: '10px' }}>
-                        <div style={{ fontWeight: 700, color: '#0284c7' }}>{rx.prescriptionNumber || `RX-${rx.id}`}</div>
+                        <div style={{ fontWeight: 700, color: 'var(--primary)' }}>{rx.prescriptionNumber || `RX-${rx.id}`}</div>
                         <div style={{ marginTop: 3 }}>{getStatusBadge(rx.status)}</div>
                         <div style={{ fontSize: 11, color: '#94a3b8', marginTop: 2 }}>{rx.date}</div>
                       </td>
@@ -1105,7 +1105,7 @@ export const PrescriptionWorkspace: React.FC<PrescriptionWorkspaceProps> = ({
           padding: 16,
         }}>
           <div className="card" style={{ maxWidth: 500, width: '100%', background: '#fff', padding: 24, borderRadius: 8 }}>
-            <h3 style={{ margin: '0 0 12px 0', fontSize: 16, display: 'flex', alignItems: 'center', gap: 6, color: '#0369a1' }}>
+            <h3 style={{ margin: '0 0 12px 0', fontSize: 16, display: 'flex', alignItems: 'center', gap: 6, color: 'var(--primary)' }}>
               <Edit3 size={18} /> Clinical Amendment Addendum
             </h3>
             <p style={{ fontSize: 13, color: '#475569', marginBottom: 14 }}>
@@ -1175,13 +1175,13 @@ export const PrescriptionWorkspace: React.FC<PrescriptionWorkspaceProps> = ({
             {/* Header */}
             <div style={{ display: 'flex', justifyContent: 'space-between', borderBottom: '2px solid #0f172a', paddingBottom: 16, marginBottom: 16 }}>
               <div>
-                <h2 style={{ margin: 0, fontSize: 24, fontWeight: 800, color: '#0284c7' }}>MEDORA HEALTHCARE CLINIC</h2>
+                <h2 style={{ margin: 0, fontSize: 24, fontWeight: 800, color: 'var(--primary)' }}>MEDORA HEALTHCARE CLINIC</h2>
                 <p style={{ margin: 0, fontSize: 12, color: '#475569' }}>Outpatient Department & Clinical Pharmacy</p>
                 <p style={{ margin: '2px 0 0 0', fontSize: 11, color: '#64748b' }}>Ph: +92-51-1234567 • Email: clinic@medora.health</p>
               </div>
               <div style={{ textAlign: 'right' }}>
                 <h3 style={{ margin: 0, fontSize: 16, fontWeight: 700, letterSpacing: '0.5px' }}>OUTPATIENT PRESCRIPTION</h3>
-                <p style={{ margin: '4px 0 0 0', fontSize: 13, fontWeight: 700, color: '#0369a1' }}>
+                <p style={{ margin: '4px 0 0 0', fontSize: 13, fontWeight: 700, color: 'var(--primary)' }}>
                   {selectedPrescription.prescriptionNumber || `RX-${selectedPrescription.id}`}
                 </p>
                 <p style={{ margin: 0, fontSize: 11 }}>Date: {selectedPrescription.date}</p>
@@ -1224,7 +1224,7 @@ export const PrescriptionWorkspace: React.FC<PrescriptionWorkspaceProps> = ({
 
             {/* Formulations Table */}
             <div style={{ marginBottom: 20 }}>
-              <div style={{ fontSize: 28, fontWeight: 900, fontFamily: 'serif', color: '#0284c7', marginBottom: 6 }}>℞</div>
+              <div style={{ fontSize: 28, fontWeight: 900, fontFamily: 'serif', color: 'var(--primary)', marginBottom: 6 }}>℞</div>
               <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 12 }}>
                 <thead>
                   <tr style={{ borderBottom: '2px solid #0f172a', textAlign: 'left', background: '#f1f5f9' }}>

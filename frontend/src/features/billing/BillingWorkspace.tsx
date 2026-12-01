@@ -305,7 +305,7 @@ export const BillingWorkspace: React.FC<BillingWorkspaceProps> = ({
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 12 }}>
         <div>
           <h2 style={{ fontSize: 20, fontWeight: 700, margin: 0, display: 'flex', alignItems: 'center', gap: 8 }}>
-            <CreditCard size={22} style={{ color: '#0284c7' }} />
+            <CreditCard size={22} style={{ color: 'var(--primary)' }} />
             Patient Billing, Invoices & Revenue
           </h2>
           <p style={{ margin: '4px 0 0 0', fontSize: 13, color: 'var(--text-muted)' }}>
@@ -339,7 +339,7 @@ export const BillingWorkspace: React.FC<BillingWorkspaceProps> = ({
         </div>
 
         <div className="card" style={{ display: 'flex', alignItems: 'center', gap: 14, padding: 18 }}>
-          <div style={{ background: '#e0f2fe', color: '#0284c7', padding: 12, borderRadius: 10 }}>
+          <div style={{ background: 'var(--primary-soft)', color: 'var(--primary)', padding: 12, borderRadius: 10 }}>
             <FileText size={24} />
           </div>
           <div>
@@ -445,7 +445,7 @@ export const BillingWorkspace: React.FC<BillingWorkspaceProps> = ({
               ) : (
                 invoices.map((inv) => (
                   <tr key={inv.id} style={{ borderBottom: '1px solid var(--border-color)' }}>
-                    <td style={{ padding: '12px 16px', fontWeight: 700, color: '#0284c7' }}>
+                    <td style={{ padding: '12px 16px', fontWeight: 700, color: 'var(--primary)' }}>
                       #{inv.id}
                     </td>
                     <td style={{ padding: '12px 16px' }}>{inv.date}</td>
@@ -563,7 +563,7 @@ export const BillingWorkspace: React.FC<BillingWorkspaceProps> = ({
             </button>
 
             <h3 style={{ margin: '0 0 16px 0', fontSize: 18, fontWeight: 700, display: 'flex', alignItems: 'center', gap: 8 }}>
-              <Plus size={20} style={{ color: '#0284c7' }} />
+              <Plus size={20} style={{ color: 'var(--primary)' }} />
               Raise Patient Invoice
             </h3>
 
@@ -579,15 +579,15 @@ export const BillingWorkspace: React.FC<BillingWorkspaceProps> = ({
               <div className="form-group">
                 <label className="form-label">1. Billable Patient *</label>
                 {selectedPatient ? (
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '10px 14px', background: '#e0f2fe', borderRadius: 8 }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '10px 14px', background: 'var(--primary-soft)', borderRadius: 8 }}>
                     <div>
-                      <strong style={{ color: '#0369a1' }}>{selectedPatient.name}</strong>
-                      <span style={{ fontSize: 12, color: '#0284c7', marginLeft: 8 }}>MRN #{selectedPatient.patientId || selectedPatient.id}</span>
+                      <strong style={{ color: 'var(--primary)' }}>{selectedPatient.name}</strong>
+                      <span style={{ fontSize: 12, color: 'var(--primary)', marginLeft: 8 }}>MRN #{selectedPatient.patientId || selectedPatient.id}</span>
                     </div>
                     <button
                       type="button"
                       onClick={() => setSelectedPatient(null)}
-                      style={{ fontSize: 12, color: '#0284c7', textDecoration: 'underline' }}
+                      style={{ fontSize: 12, color: 'var(--primary)', textDecoration: 'underline' }}
                     >
                       Change
                     </button>
@@ -625,7 +625,7 @@ export const BillingWorkspace: React.FC<BillingWorkspaceProps> = ({
                             }}
                             style={{ padding: '8px 12px', borderBottom: '1px solid var(--border-color)', cursor: 'pointer', fontSize: 13 }}
                           >
-                            <strong>{p.name}</strong> <span style={{ color: '#0284c7' }}>#{p.patientId || p.id}</span>
+                            <strong>{p.name}</strong> <span style={{ color: 'var(--primary)' }}>#{p.patientId || p.id}</span>
                           </div>
                         ))}
                       </div>
@@ -789,7 +789,7 @@ export const BillingWorkspace: React.FC<BillingWorkspaceProps> = ({
                   </div>
                   <div style={{ display: 'flex', justifyContent: 'space-between', borderTop: '2px solid var(--border-color)', paddingTop: 6, fontSize: 15 }}>
                     <strong>Net Gross Total:</strong>
-                    <strong style={{ color: '#0284c7' }}>₹{grossTotal.toFixed(2)}</strong>
+                    <strong style={{ color: 'var(--primary)' }}>₹{grossTotal.toFixed(2)}</strong>
                   </div>
                 </div>
               </div>
@@ -933,7 +933,7 @@ export const BillingWorkspace: React.FC<BillingWorkspaceProps> = ({
           <div className="card" style={{ maxWidth: 640, width: '100%', background: '#fff', color: '#000', padding: 32, maxHeight: '90vh', overflowY: 'auto' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', borderBottom: '2px solid #000', paddingBottom: 16, marginBottom: 16 }}>
               <div>
-                <h2 style={{ margin: 0, fontSize: 24, fontWeight: 800, color: '#0284c7' }}>MEDORA HOSPITAL</h2>
+                <h2 style={{ margin: 0, fontSize: 24, fontWeight: 800, color: 'var(--primary)' }}>MEDORA HOSPITAL</h2>
                 <p style={{ margin: 0, fontSize: 13, color: '#475569' }}>Official Patient Invoice & Receipt</p>
               </div>
               <div style={{ textAlign: 'right' }}>

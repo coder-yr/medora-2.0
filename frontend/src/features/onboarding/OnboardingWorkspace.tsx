@@ -2,15 +2,7 @@ import React, { useState, useEffect, useCallback } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import {
   CheckCircle2,
-  Clock,
-  Building2,
-  Users,
-  Settings,
-  Layers,
-  Sparkles,
   ArrowRight,
-  Shield,
-  Stethoscope,
   ExternalLink,
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
@@ -135,15 +127,15 @@ export const OnboardingWorkspace: React.FC = () => {
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 28 }}>
         <div>
           <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 4 }}>
-            <span style={{ fontSize: 12, fontWeight: 700, background: '#e0f2fe', color: '#0369a1', padding: '2px 8px', borderRadius: 4 }}>
+            <span style={{ fontSize: 12, fontWeight: 700, background: 'var(--primary-soft)', color: 'var(--primary)', padding: '2px 8px', borderRadius: 4 }}>
               TENANT ONBOARDING
             </span>
-            <span style={{ fontSize: 12, color: '#64748b' }}>Organization #{orgId}</span>
+            <span style={{ fontSize: 12, color: 'var(--text-muted)' }}>Organization #{orgId}</span>
           </div>
-          <h1 style={{ margin: 0, fontSize: 24, fontWeight: 700, color: '#0f172a' }}>
+          <h1 style={{ margin: 0, fontSize: 24, fontWeight: 700, color: 'var(--text-main)' }}>
             Welcome to Medora 2.0
           </h1>
-          <p style={{ margin: '4px 0 0', fontSize: 14, color: '#64748b' }}>
+          <p style={{ margin: '4px 0 0', fontSize: 14, color: 'var(--text-muted)' }}>
             Complete the operational checklist to initialize clinical workflows, invite staff, and configure branches.
           </p>
         </div>
@@ -159,7 +151,7 @@ export const OnboardingWorkspace: React.FC = () => {
             <button
               onClick={completeAll}
               disabled={updating}
-              style={{ padding: '10px 20px', borderRadius: 8, background: '#0284c7', border: 'none', color: '#ffffff', fontWeight: 600, fontSize: 13, cursor: 'pointer' }}
+              style={{ padding: '10px 20px', borderRadius: 8, background: 'var(--primary)', border: 'none', color: '#ffffff', fontWeight: 600, fontSize: 13, cursor: 'pointer' }}
             >
               Finish Onboarding
             </button>
@@ -168,28 +160,28 @@ export const OnboardingWorkspace: React.FC = () => {
       </div>
 
       {/* Progress Card */}
-      <div style={{ background: '#ffffff', borderRadius: 14, border: '1px solid #e2e8f0', padding: 24, marginBottom: 24, boxShadow: '0 4px 6px -1px rgba(0,0,0,0.02)' }}>
+      <div style={{ background: 'var(--bg-card)', borderRadius: 12, border: '1px solid var(--border-color)', padding: 24, marginBottom: 24 }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 }}>
           <div>
-            <h3 style={{ margin: 0, fontSize: 16, fontWeight: 700, color: '#0f172a' }}>
+            <h3 style={{ margin: 0, fontSize: 16, fontWeight: 700, color: 'var(--text-main)' }}>
               Onboarding Completion Progress
             </h3>
-            <p style={{ margin: '2px 0 0', fontSize: 13, color: '#64748b' }}>
+            <p style={{ margin: '2px 0 0', fontSize: 13, color: 'var(--text-muted)' }}>
               {completedCount} of {totalCount} readiness steps completed
             </p>
           </div>
-          <span style={{ fontSize: 22, fontWeight: 800, color: data?.isCompleted ? '#10b981' : '#0284c7' }}>
+          <span style={{ fontSize: 22, fontWeight: 800, color: data?.isCompleted ? 'var(--success)' : 'var(--primary)' }}>
             {percentage}%
           </span>
         </div>
 
         {/* Progress Bar Track */}
-        <div style={{ width: '100%', height: 10, background: '#f1f5f9', borderRadius: 5, overflow: 'hidden' }}>
+        <div style={{ width: '100%', height: 10, background: 'var(--bg-subtle)', borderRadius: 5, overflow: 'hidden' }}>
           <div
             style={{
               width: `${percentage}%`,
               height: '100%',
-              background: data?.isCompleted ? '#10b981' : '#0284c7',
+              background: data?.isCompleted ? 'var(--success)' : 'var(--primary)',
               borderRadius: 5,
               transition: 'width 0.3s ease',
             }}
@@ -263,10 +255,10 @@ export const OnboardingWorkspace: React.FC = () => {
                       alignItems: 'center',
                       gap: 6,
                       padding: '6px 12px',
-                      borderRadius: 6,
-                      background: '#f0f9ff',
-                      color: '#0284c7',
-                      border: '1px solid #bae6fd',
+                      borderRadius: 8,
+                      background: 'var(--primary-soft)',
+                      color: 'var(--primary)',
+                      border: '1px solid #99f6e4',
                       fontSize: 12,
                       fontWeight: 600,
                       textDecoration: 'none',
@@ -283,10 +275,10 @@ export const OnboardingWorkspace: React.FC = () => {
                       alignItems: 'center',
                       gap: 6,
                       padding: '6px 12px',
-                      borderRadius: 6,
-                      background: '#f8fafc',
-                      color: '#334155',
-                      border: '1px solid #cbd5e1',
+                      borderRadius: 8,
+                      background: 'var(--bg-main)',
+                      color: 'var(--text-main)',
+                      border: '1px solid var(--border-color)',
                       fontSize: 12,
                       fontWeight: 600,
                       textDecoration: 'none',
@@ -301,8 +293,8 @@ export const OnboardingWorkspace: React.FC = () => {
                   disabled={updating}
                   style={{
                     padding: '6px 12px',
-                    borderRadius: 6,
-                    background: item.completed ? '#f1f5f9' : '#0284c7',
+                    borderRadius: 8,
+                    background: item.completed ? 'var(--bg-subtle)' : 'var(--primary)',
                     color: item.completed ? '#475569' : '#ffffff',
                     border: 'none',
                     fontSize: 12,

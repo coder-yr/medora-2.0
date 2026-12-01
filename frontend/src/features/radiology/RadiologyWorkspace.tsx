@@ -570,45 +570,45 @@ export function RadiologyWorkspace({ token, userRole }: Props) {
   }, [orders, statusFilter, orderModalityFilter, urgencyFilter, orderSearch]);
 
   return (
-    <div className="min-h-screen bg-slate-900 text-slate-100 flex flex-col font-sans">
+    <div className="min-h-screen bg-slate-50 text-slate-900 flex flex-col font-sans">
       {/* Toast Notification */}
       {notification && (
         <div
-          className={`fixed top-4 right-4 z-50 flex items-center gap-3 px-4 py-3 rounded-lg shadow-xl border text-sm animate-fade-in ${
+          className={`fixed top-4 right-4 z-50 flex items-center gap-3 px-4 py-3 rounded-lg border text-sm font-medium ${
             notification.type === 'success'
-              ? 'bg-emerald-950 border-emerald-500/50 text-emerald-200'
+              ? 'bg-green-50 border-green-200 text-green-800'
               : notification.type === 'error'
-              ? 'bg-rose-950 border-rose-500/50 text-rose-200'
-              : 'bg-cyan-950 border-cyan-500/50 text-cyan-200'
+              ? 'bg-red-50 border-red-200 text-red-800'
+              : 'bg-sky-50 border-sky-200 text-sky-800'
           }`}
         >
           {notification.type === 'success' ? (
-            <CheckCircle2 className="w-5 h-5 text-emerald-400" />
+            <CheckCircle2 className="w-5 h-5 text-green-700" />
           ) : notification.type === 'error' ? (
-            <XCircle className="w-5 h-5 text-rose-400" />
+            <XCircle className="w-5 h-5 text-red-600" />
           ) : (
-            <AlertCircle className="w-5 h-5 text-cyan-400" />
+            <AlertCircle className="w-5 h-5 text-sky-700" />
           )}
           <span>{notification.message}</span>
         </div>
       )}
 
       {/* Top Header Bar */}
-      <header className="bg-slate-950/80 border-b border-slate-800 backdrop-blur sticky top-0 z-40 px-6 py-4 flex flex-wrap items-center justify-between gap-4">
+      <header className="bg-white border-b border-slate-200 sticky top-0 z-40 px-6 py-4 flex flex-wrap items-center justify-between gap-4">
         <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-cyan-600 to-indigo-600 flex items-center justify-center shadow-lg shadow-cyan-500/20">
+          <div className="w-10 h-10 rounded-lg bg-teal-700 flex items-center justify-center">
             <Radio className="w-6 h-6 text-white" />
           </div>
           <div>
-            <h1 className="text-xl font-bold bg-gradient-to-r from-cyan-400 via-indigo-300 to-purple-400 bg-clip-text text-transparent">
+            <h1 className="text-xl font-bold text-slate-900">
               Medora 2.0 | Radiology Information System
             </h1>
-            <p className="text-xs text-slate-400 flex items-center gap-2">
+            <p className="text-xs text-slate-600 flex items-center gap-2">
               <span>PACS-Ready Diagnostic Imaging & Reporting</span>
-              <span className="w-1.5 h-1.5 rounded-full bg-cyan-400"></span>
-              <span className="text-cyan-400 font-mono">RIS-CORE v2.0</span>
-              <span className="w-1.5 h-1.5 rounded-full bg-slate-600"></span>
-              <span className="px-2 py-0.5 rounded text-[10px] bg-slate-800 text-slate-300 font-mono">Role: {userRole}</span>
+              <span className="w-1.5 h-1.5 rounded-full bg-teal-700"></span>
+              <span className="text-teal-700 font-mono font-semibold">RIS-CORE v2.0</span>
+              <span className="w-1.5 h-1.5 rounded-full bg-slate-300"></span>
+              <span className="px-2 py-0.5 rounded text-[10px] bg-slate-100 text-slate-700 font-mono">Role: {userRole}</span>
             </p>
           </div>
         </div>
@@ -617,7 +617,7 @@ export function RadiologyWorkspace({ token, userRole }: Props) {
         <div className="flex items-center gap-3">
           <button
             onClick={() => setShowCreateOrderModal(true)}
-            className="flex items-center gap-2 px-3 py-1.5 bg-gradient-to-r from-cyan-600 to-indigo-600 hover:from-cyan-500 hover:to-indigo-500 text-white rounded-lg text-sm font-medium shadow-md transition"
+            className="flex items-center gap-2 px-4 py-2 bg-teal-700 hover:bg-teal-800 text-white rounded-lg text-sm font-semibold transition"
           >
             <Plus className="w-4 h-4" />
             <span>New Imaging Order</span>
@@ -627,16 +627,16 @@ export function RadiologyWorkspace({ token, userRole }: Props) {
               fetchDashboard();
               fetchOrders();
             }}
-            className="p-2 text-slate-400 hover:text-white bg-slate-800/80 hover:bg-slate-700 rounded-lg transition"
+            className="p-2 text-slate-600 hover:text-slate-900 bg-white border border-slate-200 hover:bg-slate-50 rounded-lg transition"
             title="Refresh Radiology Data"
           >
-            <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin text-cyan-400' : ''}`} />
+            <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin text-teal-700' : ''}`} />
           </button>
         </div>
       </header>
 
       {/* Navigation Tabs */}
-      <nav className="bg-slate-950/40 border-b border-slate-800 px-6 flex items-center gap-2 overflow-x-auto text-sm">
+      <nav className="bg-white border-b border-slate-200 px-6 flex items-center gap-2 overflow-x-auto text-sm">
         {[
           { id: 'overview', label: 'Department Overview', icon: Activity },
           { id: 'orders', label: 'Imaging Requisitions', icon: FileText, badge: metrics.pendingOrders },
@@ -652,16 +652,16 @@ export function RadiologyWorkspace({ token, userRole }: Props) {
             <button
               key={tab.id}
               onClick={() => setActiveTab(tab.id as any)}
-              className={`flex items-center gap-2 px-4 py-3 border-b-2 font-medium transition whitespace-nowrap ${
+              className={`flex items-center gap-2 px-4 py-3 border-b-2 font-semibold transition whitespace-nowrap ${
                 isActive
-                  ? 'border-cyan-500 text-cyan-400 bg-cyan-950/20'
-                  : 'border-transparent text-slate-400 hover:text-slate-200 hover:border-slate-700'
+                  ? 'border-teal-700 text-teal-700 bg-teal-50'
+                  : 'border-transparent text-slate-600 hover:text-slate-900 hover:border-slate-300'
               }`}
             >
               <Icon className="w-4 h-4" />
               <span>{tab.label}</span>
               {tab.badge !== undefined && tab.badge > 0 && (
-                <span className="px-1.5 py-0.5 text-xs rounded-full bg-slate-800 text-cyan-300 font-mono">
+                <span className={`px-1.5 py-0.5 text-xs rounded-full font-mono ${isActive ? 'bg-white text-teal-700 border border-teal-200' : 'bg-slate-100 text-slate-700'}`}>
                   {tab.badge}
                 </span>
               )}
@@ -680,15 +680,15 @@ export function RadiologyWorkspace({ token, userRole }: Props) {
             {/* KPI Cards Row */}
             <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4">
               {[
-                { label: 'Pending Requisitions', count: metrics.pendingOrders, color: 'border-amber-500/40 text-amber-400 bg-amber-950/20' },
-                { label: 'Scheduled Today', count: metrics.scheduledToday, color: 'border-blue-500/40 text-blue-400 bg-blue-950/20' },
-                { label: 'Arrived / In Queue', count: metrics.awaitingExamination, color: 'border-cyan-500/40 text-cyan-400 bg-cyan-950/20' },
-                { label: 'Scanning Now', count: metrics.inProgress, color: 'border-purple-500/40 text-purple-400 bg-purple-950/20' },
-                { label: 'Reports Pending', count: metrics.reportsPending, color: 'border-rose-500/40 text-rose-400 bg-rose-950/20' },
-                { label: 'Completed Studies', count: metrics.completedReports, color: 'border-emerald-500/40 text-emerald-400 bg-emerald-950/20' },
+                { label: 'Pending Requisitions', count: metrics.pendingOrders, color: 'border-amber-200 text-amber-700 bg-amber-50' },
+                { label: 'Scheduled Today', count: metrics.scheduledToday, color: 'border-sky-200 text-sky-700 bg-sky-50' },
+                { label: 'Arrived / In Queue', count: metrics.awaitingExamination, color: 'border-teal-200 text-teal-700 bg-teal-50' },
+                { label: 'Scanning Now', count: metrics.inProgress, color: 'border-slate-200 text-slate-800 bg-slate-100' },
+                { label: 'Reports Pending', count: metrics.reportsPending, color: 'border-red-200 text-red-700 bg-red-50' },
+                { label: 'Completed Studies', count: metrics.completedReports, color: 'border-green-200 text-green-700 bg-green-50' },
               ].map((kpi, idx) => (
-                <div key={idx} className={`p-4 rounded-xl border ${kpi.color} backdrop-blur shadow-sm`}>
-                  <p className="text-xs text-slate-400 font-medium">{kpi.label}</p>
+                <div key={idx} className={`p-4 rounded-xl border ${kpi.color}`}>
+                  <p className="text-xs text-slate-600 font-medium">{kpi.label}</p>
                   <p className="text-2xl font-bold font-mono mt-1">{kpi.count}</p>
                 </div>
               ))}
@@ -696,9 +696,9 @@ export function RadiologyWorkspace({ token, userRole }: Props) {
 
             {/* Quick Modality Distribution & Recent Orders */}
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-              <div className="bg-slate-950/60 border border-slate-800 rounded-xl p-5 space-y-4">
-                <h2 className="text-sm font-semibold text-slate-200 flex items-center gap-2">
-                  <Camera className="w-4 h-4 text-cyan-400" />
+              <div className="bg-white border border-slate-200 rounded-xl p-5 space-y-4">
+                <h2 className="text-sm font-semibold text-slate-900 flex items-center gap-2">
+                  <Camera className="w-4 h-4 text-teal-700" />
                   <span>Modality Suites & Units</span>
                 </h2>
                 <div className="grid grid-cols-2 gap-3 text-xs">
@@ -710,10 +710,10 @@ export function RadiologyWorkspace({ token, userRole }: Props) {
                     { name: 'Mammography', room: 'Mammo Suite', status: 'Operational' },
                     { name: 'Fluoroscopy', room: 'Fluoro Unit', status: 'Idle' },
                   ].map((unit, idx) => (
-                    <div key={idx} className="p-3 bg-slate-900/80 border border-slate-800 rounded-lg">
-                      <p className="font-medium text-slate-300">{unit.name}</p>
-                      <p className="text-slate-500 text-[11px] font-mono mt-0.5">{unit.room}</p>
-                      <span className="inline-block mt-2 px-1.5 py-0.5 rounded text-[10px] bg-emerald-950 border border-emerald-500/40 text-emerald-400">
+                    <div key={idx} className="p-3 bg-slate-50 border border-slate-200 rounded-lg">
+                      <p className="font-semibold text-slate-900">{unit.name}</p>
+                      <p className="text-slate-600 text-[11px] font-mono mt-0.5">{unit.room}</p>
+                      <span className="inline-block mt-2 px-1.5 py-0.5 rounded text-[10px] bg-green-50 border border-green-200 text-green-700 font-semibold">
                         {unit.status}
                       </span>
                     </div>
@@ -722,33 +722,33 @@ export function RadiologyWorkspace({ token, userRole }: Props) {
               </div>
 
               {/* Recent Orders List */}
-              <div className="lg:col-span-2 bg-slate-950/60 border border-slate-800 rounded-xl p-5 space-y-4">
+              <div className="lg:col-span-2 bg-white border border-slate-200 rounded-xl p-5 space-y-4">
                 <div className="flex items-center justify-between">
-                  <h2 className="text-sm font-semibold text-slate-200 flex items-center gap-2">
-                    <Clock className="w-4 h-4 text-cyan-400" />
+                  <h2 className="text-sm font-semibold text-slate-900 flex items-center gap-2">
+                    <Clock className="w-4 h-4 text-teal-700" />
                     <span>Recent Imaging Requisitions</span>
                   </h2>
                   <button
                     onClick={() => setActiveTab('orders')}
-                    className="text-xs text-cyan-400 hover:text-cyan-300"
+                    className="text-xs font-semibold text-teal-700 hover:text-teal-800"
                   >
                     View All Orders &rarr;
                   </button>
                 </div>
 
                 <div className="overflow-x-auto">
-                  <table className="w-full text-left text-xs text-slate-300">
-                    <thead className="text-[11px] uppercase tracking-wider text-slate-500 border-b border-slate-800">
+                  <table className="w-full text-left text-xs text-slate-700">
+                    <thead className="text-[11px] uppercase tracking-wider text-slate-600 border-b border-slate-200 bg-slate-50">
                       <tr>
-                        <th className="py-2">Order #</th>
-                        <th className="py-2">Patient</th>
-                        <th className="py-2">Exam / Modality</th>
-                        <th className="py-2">Urgency</th>
-                        <th className="py-2">Status</th>
-                        <th className="py-2 text-right">Action</th>
+                        <th className="py-2.5 px-2">Order #</th>
+                        <th className="py-2.5 px-2">Patient</th>
+                        <th className="py-2.5 px-2">Exam / Modality</th>
+                        <th className="py-2.5 px-2">Urgency</th>
+                        <th className="py-2.5 px-2">Status</th>
+                        <th className="py-2.5 px-2 text-right">Action</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-slate-800/60">
+                    <tbody className="divide-y divide-slate-200">
                       {recentOrders.length === 0 ? (
                         <tr>
                           <td colSpan={6} className="py-6 text-center text-slate-500">
@@ -757,50 +757,50 @@ export function RadiologyWorkspace({ token, userRole }: Props) {
                         </tr>
                       ) : (
                         recentOrders.slice(0, 6).map((order) => (
-                          <tr key={order.id} className="hover:bg-slate-900/50">
-                            <td className="py-2.5 font-mono text-cyan-400">{order.orderNumber}</td>
-                            <td className="py-2.5">
-                              <p className="font-medium text-slate-200">{order.patient?.name || 'Walk-in'}</p>
-                              <p className="text-[10px] text-slate-500">{order.patient?.patientId}</p>
+                          <tr key={order.id} className="hover:bg-slate-50">
+                            <td className="py-2.5 px-2 font-mono font-semibold text-teal-700">{order.orderNumber}</td>
+                            <td className="py-2.5 px-2">
+                              <p className="font-medium text-slate-900">{order.patient?.name || 'Walk-in'}</p>
+                              <p className="text-[10px] text-slate-600">{order.patient?.patientId}</p>
                             </td>
-                            <td className="py-2.5">
-                              <p className="text-slate-300">{order.examName || order.radiologyExam?.name}</p>
-                              <span className="uppercase text-[10px] font-mono text-indigo-400">
+                            <td className="py-2.5 px-2">
+                              <p className="text-slate-900">{order.examName || order.radiologyExam?.name}</p>
+                              <span className="uppercase text-[10px] font-mono text-sky-700 font-semibold">
                                 {order.modality || order.radiologyExam?.modality}
                               </span>
                             </td>
-                            <td className="py-2.5">
+                            <td className="py-2.5 px-2">
                               <span
                                 className={`px-2 py-0.5 rounded text-[10px] font-semibold uppercase ${
                                   order.urgency === 'stat'
-                                    ? 'bg-rose-950 text-rose-300 border border-rose-500/40 animate-pulse'
+                                    ? 'bg-red-50 text-red-700 border border-red-200'
                                     : order.urgency === 'urgent'
-                                    ? 'bg-amber-950 text-amber-300 border border-amber-500/40'
-                                    : 'bg-slate-800 text-slate-400'
+                                    ? 'bg-amber-50 text-amber-700 border border-amber-200'
+                                    : 'bg-slate-100 text-slate-700'
                                 }`}
                               >
                                 {order.urgency}
                               </span>
                             </td>
-                            <td className="py-2.5">
+                            <td className="py-2.5 px-2">
                               <span
-                                className={`px-2 py-0.5 rounded-full text-[10px] font-mono ${
+                                className={`px-2 py-0.5 rounded-full text-[10px] font-mono font-semibold ${
                                   order.status === 'reported' || order.status === 'COMPLETED'
-                                    ? 'bg-emerald-950 text-emerald-400 border border-emerald-500/30'
+                                    ? 'bg-green-50 text-green-700 border border-green-200'
                                     : order.status === 'done'
-                                    ? 'bg-indigo-950 text-indigo-300 border border-indigo-500/30'
+                                    ? 'bg-sky-50 text-sky-700 border border-sky-200'
                                     : order.status === 'in_progress'
-                                    ? 'bg-purple-950 text-purple-300 border border-purple-500/30'
-                                    : 'bg-amber-950 text-amber-300 border border-amber-500/30'
+                                    ? 'bg-teal-50 text-teal-700 border border-teal-200'
+                                    : 'bg-amber-50 text-amber-700 border border-amber-200'
                                 }`}
                               >
                                 {order.status}
                               </span>
                             </td>
-                            <td className="py-2.5 text-right">
+                            <td className="py-2.5 px-2 text-right">
                               <button
                                 onClick={() => openReportingWorkbench(order)}
-                                className="px-2.5 py-1 bg-slate-800 hover:bg-slate-700 text-slate-200 rounded text-[11px] transition"
+                                className="px-2.5 py-1 bg-slate-100 hover:bg-slate-200 text-slate-800 rounded text-[11px] font-medium transition"
                               >
                                 View
                               </button>
@@ -821,22 +821,22 @@ export function RadiologyWorkspace({ token, userRole }: Props) {
         {/* ========================================================================= */}
         {activeTab === 'catalogue' && (
           <div className="space-y-6">
-            <div className="flex flex-wrap items-center justify-between gap-4 bg-slate-950/60 p-4 border border-slate-800 rounded-xl">
+            <div className="flex flex-wrap items-center justify-between gap-4 bg-white p-4 border border-slate-200 rounded-xl">
               <div className="flex items-center gap-3 flex-1 min-w-[280px]">
                 <div className="relative flex-1">
-                  <Search className="w-4 h-4 text-slate-500 absolute left-3 top-2.5" />
+                  <Search className="w-4 h-4 text-slate-400 absolute left-3 top-2.5" />
                   <input
                     type="text"
                     placeholder="Search procedure by name, code or anatomy..."
                     value={catalogueSearch}
                     onChange={(e) => setCatalogueSearch(e.target.value)}
-                    className="w-full bg-slate-900 border border-slate-700 rounded-lg pl-9 pr-3 py-1.5 text-sm focus:outline-none focus:border-cyan-500 text-slate-200"
+                    className="w-full bg-white border border-slate-300 rounded-lg pl-9 pr-3 py-1.5 text-sm focus:outline-none focus:border-teal-700 text-slate-900"
                   />
                 </div>
                 <select
                   value={modalityFilter}
                   onChange={(e) => setModalityFilter(e.target.value)}
-                  className="bg-slate-900 border border-slate-700 rounded-lg px-3 py-1.5 text-sm focus:outline-none focus:border-cyan-500 text-slate-200"
+                  className="bg-white border border-slate-300 rounded-lg px-3 py-1.5 text-sm focus:outline-none focus:border-teal-700 text-slate-900"
                 >
                   <option value="ALL">All Modalities</option>
                   <option value="xray">X-Ray</option>
@@ -851,7 +851,7 @@ export function RadiologyWorkspace({ token, userRole }: Props) {
 
               <button
                 onClick={() => setShowAddExamModal(true)}
-                className="flex items-center gap-2 px-3 py-1.5 bg-cyan-600 hover:bg-cyan-500 text-white rounded-lg text-sm font-medium transition"
+                className="flex items-center gap-2 px-4 py-2 bg-teal-700 hover:bg-teal-800 text-white rounded-lg text-sm font-semibold transition"
               >
                 <Plus className="w-4 h-4" />
                 <span>Add Procedure</span>
@@ -859,9 +859,9 @@ export function RadiologyWorkspace({ token, userRole }: Props) {
             </div>
 
             {/* Procedures Table */}
-            <div className="bg-slate-950/60 border border-slate-800 rounded-xl overflow-hidden shadow-sm">
-              <table className="w-full text-left text-xs text-slate-300">
-                <thead className="text-[11px] uppercase tracking-wider text-slate-500 bg-slate-900/80 border-b border-slate-800">
+            <div className="bg-white border border-slate-200 rounded-xl overflow-hidden">
+              <table className="w-full text-left text-xs text-slate-700">
+                <thead className="text-[11px] uppercase tracking-wider text-slate-600 bg-slate-50 border-b border-slate-200">
                   <tr>
                     <th className="py-3 px-4">Code</th>
                     <th className="py-3 px-4">Procedure Name</th>
@@ -873,7 +873,7 @@ export function RadiologyWorkspace({ token, userRole }: Props) {
                     <th className="py-3 px-4 text-right">Action</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-800/60">
+                <tbody className="divide-y divide-slate-200">
                   {filteredExams.length === 0 ? (
                     <tr>
                       <td colSpan={8} className="py-8 text-center text-slate-500">
@@ -882,26 +882,26 @@ export function RadiologyWorkspace({ token, userRole }: Props) {
                     </tr>
                   ) : (
                     filteredExams.map((exam) => (
-                      <tr key={exam.id} className="hover:bg-slate-900/50 transition">
-                        <td className="py-3 px-4 font-mono text-cyan-400 font-semibold">{exam.code}</td>
-                        <td className="py-3 px-4 font-medium text-slate-200">{exam.name}</td>
+                      <tr key={exam.id} className="hover:bg-slate-50 transition">
+                        <td className="py-3 px-4 font-mono text-teal-700 font-semibold">{exam.code}</td>
+                        <td className="py-3 px-4 font-medium text-slate-900">{exam.name}</td>
                         <td className="py-3 px-4">
-                          <span className="uppercase text-[10px] font-mono px-2 py-0.5 rounded bg-slate-800 text-indigo-300 border border-slate-700">
+                          <span className="uppercase text-[10px] font-mono px-2 py-0.5 rounded bg-sky-50 text-sky-700 border border-sky-200 font-semibold">
                             {exam.modality}
                           </span>
                         </td>
-                        <td className="py-3 px-4 text-slate-400">{exam.category?.name || 'General'}</td>
-                        <td className="py-3 px-4 font-mono text-emerald-400">
+                        <td className="py-3 px-4 text-slate-600">{exam.category?.name || 'General'}</td>
+                        <td className="py-3 px-4 font-mono text-green-700 font-semibold">
                           ₹{exam.price !== null && exam.price !== undefined ? Number(exam.price).toFixed(2) : '0.00'}
                         </td>
-                        <td className="py-3 px-4 text-slate-400 font-mono">{exam.turnaroundHours || 24}h</td>
-                        <td className="py-3 px-4 text-slate-400 max-w-xs truncate">
+                        <td className="py-3 px-4 text-slate-600 font-mono">{exam.turnaroundHours || 24}h</td>
+                        <td className="py-3 px-4 text-slate-600 max-w-xs truncate">
                           {exam.preparationInstructions || 'Standard procedure preparation.'}
                         </td>
                         <td className="py-3 px-4 text-right">
                           <button
                             onClick={() => setSelectedExam(exam)}
-                            className="px-2 py-1 bg-slate-800 hover:bg-slate-700 rounded text-slate-300"
+                            className="px-2.5 py-1 bg-slate-100 hover:bg-slate-200 rounded text-slate-800 font-medium"
                           >
                             Details
                           </button>
@@ -921,23 +921,23 @@ export function RadiologyWorkspace({ token, userRole }: Props) {
         {activeTab === 'orders' && (
           <div className="space-y-6">
             {/* Filter Bar */}
-            <div className="flex flex-wrap items-center justify-between gap-4 bg-slate-950/60 p-4 border border-slate-800 rounded-xl">
+            <div className="flex flex-wrap items-center justify-between gap-4 bg-white p-4 border border-slate-200 rounded-xl">
               <div className="flex flex-wrap items-center gap-3 flex-1">
                 <div className="relative min-w-[240px]">
-                  <Search className="w-4 h-4 text-slate-500 absolute left-3 top-2.5" />
+                  <Search className="w-4 h-4 text-slate-400 absolute left-3 top-2.5" />
                   <input
                     type="text"
                     placeholder="Search by order #, MRN, patient..."
                     value={orderSearch}
                     onChange={(e) => setOrderSearch(e.target.value)}
-                    className="w-full bg-slate-900 border border-slate-700 rounded-lg pl-9 pr-3 py-1.5 text-sm focus:outline-none focus:border-cyan-500 text-slate-200"
+                    className="w-full bg-white border border-slate-300 rounded-lg pl-9 pr-3 py-1.5 text-sm focus:outline-none focus:border-teal-700 text-slate-900"
                   />
                 </div>
 
                 <select
                   value={statusFilter}
                   onChange={(e) => setStatusFilter(e.target.value)}
-                  className="bg-slate-900 border border-slate-700 rounded-lg px-3 py-1.5 text-sm text-slate-200"
+                  className="bg-white border border-slate-300 rounded-lg px-3 py-1.5 text-sm text-slate-900"
                 >
                   <option value="ALL">All Statuses</option>
                   <option value="ordered">Ordered (Pending)</option>
@@ -954,7 +954,7 @@ export function RadiologyWorkspace({ token, userRole }: Props) {
                 <select
                   value={orderModalityFilter}
                   onChange={(e) => setOrderModalityFilter(e.target.value)}
-                  className="bg-slate-900 border border-slate-700 rounded-lg px-3 py-1.5 text-sm text-slate-200"
+                  className="bg-white border border-slate-300 rounded-lg px-3 py-1.5 text-sm text-slate-900"
                 >
                   <option value="ALL">All Modalities</option>
                   <option value="xray">X-Ray</option>
@@ -966,7 +966,7 @@ export function RadiologyWorkspace({ token, userRole }: Props) {
                 <select
                   value={urgencyFilter}
                   onChange={(e) => setUrgencyFilter(e.target.value)}
-                  className="bg-slate-900 border border-slate-700 rounded-lg px-3 py-1.5 text-sm text-slate-200"
+                  className="bg-white border border-slate-300 rounded-lg px-3 py-1.5 text-sm text-slate-900"
                 >
                   <option value="ALL">All Urgencies</option>
                   <option value="routine">Routine</option>
@@ -977,7 +977,7 @@ export function RadiologyWorkspace({ token, userRole }: Props) {
 
               <button
                 onClick={() => setShowCreateOrderModal(true)}
-                className="flex items-center gap-2 px-3 py-1.5 bg-gradient-to-r from-cyan-600 to-indigo-600 text-white rounded-lg text-sm font-medium shadow-md transition"
+                className="flex items-center gap-2 px-4 py-2 bg-teal-700 hover:bg-teal-800 text-white rounded-lg text-sm font-semibold transition"
               >
                 <Plus className="w-4 h-4" />
                 <span>New Requisition</span>
@@ -985,9 +985,9 @@ export function RadiologyWorkspace({ token, userRole }: Props) {
             </div>
 
             {/* Orders Worklist Table */}
-            <div className="bg-slate-950/60 border border-slate-800 rounded-xl overflow-hidden shadow-sm">
-              <table className="w-full text-left text-xs text-slate-300">
-                <thead className="text-[11px] uppercase tracking-wider text-slate-500 bg-slate-900/80 border-b border-slate-800">
+            <div className="bg-white border border-slate-200 rounded-xl overflow-hidden">
+              <table className="w-full text-left text-xs text-slate-700">
+                <thead className="text-[11px] uppercase tracking-wider text-slate-600 bg-slate-50 border-b border-slate-200">
                   <tr>
                     <th className="py-3 px-4">Order #</th>
                     <th className="py-3 px-4">Patient Demographics</th>
@@ -999,7 +999,7 @@ export function RadiologyWorkspace({ token, userRole }: Props) {
                     <th className="py-3 px-4 text-right">Workflow Actions</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-800/60">
+                <tbody className="divide-y divide-slate-200">
                   {filteredOrders.length === 0 ? (
                     <tr>
                       <td colSpan={8} className="py-8 text-center text-slate-500">
@@ -1008,29 +1008,29 @@ export function RadiologyWorkspace({ token, userRole }: Props) {
                     </tr>
                   ) : (
                     filteredOrders.map((order) => (
-                      <tr key={order.id} className="hover:bg-slate-900/50 transition">
-                        <td className="py-3 px-4 font-mono text-cyan-400 font-semibold">{order.orderNumber}</td>
+                      <tr key={order.id} className="hover:bg-slate-50 transition">
+                        <td className="py-3 px-4 font-mono text-teal-700 font-semibold">{order.orderNumber}</td>
                         <td className="py-3 px-4">
-                          <p className="font-medium text-slate-200">{order.patient?.name}</p>
-                          <p className="text-[10px] text-slate-400">MRN: {order.patient?.patientId}</p>
+                          <p className="font-medium text-slate-900">{order.patient?.name}</p>
+                          <p className="text-[10px] text-slate-600">MRN: {order.patient?.patientId}</p>
                         </td>
                         <td className="py-3 px-4">
-                          <p className="text-slate-200 font-medium">{order.examName || order.radiologyExam?.name}</p>
-                          <span className="uppercase text-[10px] font-mono text-indigo-400">
+                          <p className="text-slate-900 font-medium">{order.examName || order.radiologyExam?.name}</p>
+                          <span className="uppercase text-[10px] font-mono text-sky-700 font-semibold">
                             {order.modality || order.radiologyExam?.modality}
                           </span>
                         </td>
-                        <td className="py-3 px-4 max-w-xs truncate text-slate-400">
+                        <td className="py-3 px-4 max-w-xs truncate text-slate-600">
                           {order.clinicalIndication || 'None provided'}
                         </td>
                         <td className="py-3 px-4">
                           <span
                             className={`px-2 py-0.5 rounded text-[10px] font-semibold uppercase ${
                               order.urgency === 'stat'
-                                ? 'bg-rose-950 text-rose-300 border border-rose-500/40 animate-pulse'
+                                ? 'bg-red-50 text-red-700 border border-red-200'
                                 : order.urgency === 'urgent'
-                                ? 'bg-amber-950 text-amber-300 border border-amber-500/40'
-                                : 'bg-slate-800 text-slate-400'
+                                ? 'bg-amber-50 text-amber-700 border border-amber-200'
+                                : 'bg-slate-100 text-slate-700'
                             }`}
                           >
                             {order.urgency}
@@ -1038,30 +1038,30 @@ export function RadiologyWorkspace({ token, userRole }: Props) {
                         </td>
                         <td className="py-3 px-4">
                           <span
-                            className={`px-2 py-0.5 rounded-full text-[10px] font-mono ${
+                            className={`px-2 py-0.5 rounded-full text-[10px] font-mono font-semibold ${
                               order.status === 'reported' || order.status === 'COMPLETED'
-                                ? 'bg-emerald-950 text-emerald-400 border border-emerald-500/30'
+                                ? 'bg-green-50 text-green-700 border border-green-200'
                                 : order.status === 'done'
-                                ? 'bg-indigo-950 text-indigo-300 border border-indigo-500/30'
+                                ? 'bg-sky-50 text-sky-700 border border-sky-200'
                                 : order.status === 'in_progress'
-                                ? 'bg-purple-950 text-purple-300 border border-purple-500/30'
+                                ? 'bg-teal-50 text-teal-700 border border-teal-200'
                                 : order.status === 'cancelled'
-                                ? 'bg-rose-950 text-rose-400 border border-rose-500/30'
-                                : 'bg-amber-950 text-amber-300 border border-amber-500/30'
+                                ? 'bg-red-50 text-red-700 border border-red-200'
+                                : 'bg-amber-50 text-amber-700 border border-amber-200'
                             }`}
                           >
                             {order.status}
                           </span>
                         </td>
-                        <td className="py-3 px-4 text-slate-400 font-mono text-[11px]">
+                        <td className="py-3 px-4 text-slate-600 font-mono text-[11px]">
                           {order.scheduledAt ? (
                             <div>
                               <p>{new Date(order.scheduledAt).toLocaleDateString()}</p>
-                              <p className="text-cyan-400">{new Date(order.scheduledAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</p>
+                              <p className="text-teal-700 font-semibold">{new Date(order.scheduledAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</p>
                               <span className="text-[10px] text-slate-500">{order.equipmentRoom}</span>
                             </div>
                           ) : (
-                            <span className="text-slate-600 italic">Not scheduled</span>
+                            <span className="text-slate-400 italic">Not scheduled</span>
                           )}
                         </td>
                         <td className="py-3 px-4 text-right space-x-2 whitespace-nowrap">
@@ -1071,7 +1071,7 @@ export function RadiologyWorkspace({ token, userRole }: Props) {
                                 setSchedulingOrder(order);
                                 setScheduleTime(new Date(Date.now() + 3600000).toISOString().slice(0, 16));
                               }}
-                              className="px-2 py-1 bg-blue-900/60 hover:bg-blue-800 text-blue-200 rounded text-[11px] transition"
+                              className="px-2 py-1 bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200 rounded text-[11px] font-medium transition"
                             >
                               Schedule
                             </button>
@@ -1079,7 +1079,7 @@ export function RadiologyWorkspace({ token, userRole }: Props) {
                           {(order.status === 'ordered' || order.status === 'scheduled') && (
                             <button
                               onClick={() => handleMarkArrived(order)}
-                              className="px-2 py-1 bg-cyan-900/60 hover:bg-cyan-800 text-cyan-200 rounded text-[11px] transition"
+                              className="px-2 py-1 bg-teal-50 hover:bg-teal-100 text-teal-700 border border-teal-200 rounded text-[11px] font-medium transition"
                             >
                               Arrived
                             </button>
@@ -1087,7 +1087,7 @@ export function RadiologyWorkspace({ token, userRole }: Props) {
                           {order.status === 'arrived' && (
                             <button
                               onClick={() => handleStartExam(order)}
-                              className="px-2 py-1 bg-purple-900/60 hover:bg-purple-800 text-purple-200 rounded text-[11px] transition"
+                              className="px-2 py-1 bg-teal-700 hover:bg-teal-800 text-white rounded text-[11px] font-medium transition"
                             >
                               Start
                             </button>
@@ -1095,7 +1095,7 @@ export function RadiologyWorkspace({ token, userRole }: Props) {
                           {order.status === 'in_progress' && (
                             <button
                               onClick={() => handleCompleteExam(order)}
-                              className="px-2 py-1 bg-emerald-900/60 hover:bg-emerald-800 text-emerald-200 rounded text-[11px] transition"
+                              className="px-2 py-1 bg-green-700 hover:bg-green-800 text-white rounded text-[11px] font-medium transition"
                             >
                               Finish Scan
                             </button>
@@ -1103,7 +1103,7 @@ export function RadiologyWorkspace({ token, userRole }: Props) {
                           {['done', 'reported', 'VERIFIED', 'COMPLETED'].includes(order.status) && (
                             <button
                               onClick={() => openReportingWorkbench(order)}
-                              className="px-2 py-1 bg-indigo-900/60 hover:bg-indigo-800 text-indigo-200 rounded text-[11px] transition"
+                              className="px-2 py-1 bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200 rounded text-[11px] font-medium transition"
                             >
                               Report
                             </button>
@@ -1114,7 +1114,7 @@ export function RadiologyWorkspace({ token, userRole }: Props) {
                                 setPrintOrder(order);
                                 setActiveTab('print');
                               }}
-                              className="px-2 py-1 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded text-[11px] transition"
+                              className="px-2 py-1 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded text-[11px] transition"
                               title="Print diagnostic report"
                             >
                               <Printer className="w-3.5 h-3.5 inline" />
@@ -1123,7 +1123,7 @@ export function RadiologyWorkspace({ token, userRole }: Props) {
                           {!['reported', 'VERIFIED', 'COMPLETED', 'cancelled'].includes(order.status) && (
                             <button
                               onClick={() => setCancellingOrder(order)}
-                              className="px-2 py-1 bg-rose-950/60 hover:bg-rose-900 text-rose-300 rounded text-[11px] transition"
+                              className="px-2 py-1 bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 rounded text-[11px] font-medium transition"
                             >
                               Cancel
                             </button>
@@ -1143,9 +1143,9 @@ export function RadiologyWorkspace({ token, userRole }: Props) {
         {/* ========================================================================= */}
         {activeTab === 'scheduling' && (
           <div className="space-y-6">
-            <div className="bg-slate-950/60 border border-slate-800 rounded-xl p-5 space-y-4">
-              <h2 className="text-sm font-semibold text-slate-200 flex items-center gap-2">
-                <Calendar className="w-4 h-4 text-cyan-400" />
+            <div className="bg-white border border-slate-200 rounded-xl p-5 space-y-4">
+              <h2 className="text-sm font-semibold text-slate-900 flex items-center gap-2">
+                <Calendar className="w-4 h-4 text-teal-700" />
                 <span>Today's Scanner Room Bookings</span>
               </h2>
 
@@ -1153,22 +1153,22 @@ export function RadiologyWorkspace({ token, userRole }: Props) {
                 {['Room-X101', 'CT Suite 1', 'US Bay 2'].map((room) => {
                   const roomOrders = orders.filter((o) => o.equipmentRoom === room && o.scheduledAt);
                   return (
-                    <div key={room} className="bg-slate-900/80 border border-slate-800 rounded-lg p-4 space-y-3">
-                      <div className="flex items-center justify-between border-b border-slate-800 pb-2">
-                        <span className="font-semibold text-cyan-400">{room}</span>
-                        <span className="text-xs text-slate-400">{roomOrders.length} bookings</span>
+                    <div key={room} className="bg-slate-50 border border-slate-200 rounded-lg p-4 space-y-3">
+                      <div className="flex items-center justify-between border-b border-slate-200 pb-2">
+                        <span className="font-semibold text-teal-700">{room}</span>
+                        <span className="text-xs text-slate-600">{roomOrders.length} bookings</span>
                       </div>
                       <div className="space-y-2">
                         {roomOrders.length === 0 ? (
                           <p className="text-xs text-slate-500 italic py-2">No bookings for this room.</p>
                         ) : (
                           roomOrders.map((o) => (
-                            <div key={o.id} className="p-2.5 rounded bg-slate-950 border border-slate-800/80 text-xs flex justify-between items-center">
+                            <div key={o.id} className="p-2.5 rounded bg-white border border-slate-200 text-xs flex justify-between items-center">
                               <div>
-                                <p className="font-medium text-slate-200">{o.patient?.name}</p>
-                                <p className="text-[11px] text-slate-400">{o.examName}</p>
+                                <p className="font-medium text-slate-900">{o.patient?.name}</p>
+                                <p className="text-[11px] text-slate-600">{o.examName}</p>
                               </div>
-                              <span className="font-mono text-cyan-400 text-[11px]">
+                              <span className="font-mono text-teal-700 font-semibold text-[11px]">
                                 {new Date(o.scheduledAt!).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                               </span>
                             </div>
@@ -1188,18 +1188,18 @@ export function RadiologyWorkspace({ token, userRole }: Props) {
         {/* ========================================================================= */}
         {activeTab === 'worklist' && (
           <div className="space-y-6">
-            <div className="bg-slate-950/60 border border-slate-800 rounded-xl p-5 space-y-4">
-              <h2 className="text-sm font-semibold text-slate-200 flex items-center gap-2">
-                <Camera className="w-4 h-4 text-cyan-400" />
+            <div className="bg-white border border-slate-200 rounded-xl p-5 space-y-4">
+              <h2 className="text-sm font-semibold text-slate-900 flex items-center gap-2">
+                <Camera className="w-4 h-4 text-teal-700" />
                 <span>Patient Arrival & Acquisition Worklist</span>
               </h2>
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 {/* Column 1: Awaiting Examination (Arrived) */}
-                <div className="bg-slate-900/60 border border-slate-800 rounded-lg p-4 space-y-3">
-                  <h3 className="text-xs font-semibold uppercase text-cyan-400 flex items-center justify-between">
+                <div className="bg-slate-50 border border-slate-200 rounded-lg p-4 space-y-3">
+                  <h3 className="text-xs font-semibold uppercase text-teal-700 flex items-center justify-between">
                     <span>Awaiting Scan (Patients in Waiting Room)</span>
-                    <span className="px-2 py-0.5 rounded bg-cyan-950 border border-cyan-500/30 text-cyan-300">
+                    <span className="px-2 py-0.5 rounded bg-teal-50 border border-teal-200 text-teal-700">
                       {orders.filter((o) => o.status === 'arrived').length}
                     </span>
                   </h3>
@@ -1207,15 +1207,15 @@ export function RadiologyWorkspace({ token, userRole }: Props) {
                     {orders
                       .filter((o) => o.status === 'arrived')
                       .map((o) => (
-                        <div key={o.id} className="p-3 bg-slate-950 border border-slate-800 rounded-lg flex items-center justify-between text-xs">
+                        <div key={o.id} className="p-3 bg-white border border-slate-200 rounded-lg flex items-center justify-between text-xs">
                           <div>
-                            <p className="font-semibold text-slate-200">{o.patient?.name}</p>
-                            <p className="text-slate-400 font-mono text-[11px]">{o.examName} ({o.modality})</p>
+                            <p className="font-semibold text-slate-900">{o.patient?.name}</p>
+                            <p className="text-slate-600 font-mono text-[11px]">{o.examName} ({o.modality})</p>
                             <p className="text-slate-500 text-[10px]">Arrived at: {o.arrivedAt ? new Date(o.arrivedAt).toLocaleTimeString() : 'Just now'}</p>
                           </div>
                           <button
                             onClick={() => handleStartExam(o)}
-                            className="px-3 py-1.5 bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 text-white font-medium rounded text-xs transition"
+                            className="px-3 py-1.5 bg-teal-700 hover:bg-teal-800 text-white font-semibold rounded-lg text-xs transition"
                           >
                             Call & Start Scan
                           </button>
@@ -1228,10 +1228,10 @@ export function RadiologyWorkspace({ token, userRole }: Props) {
                 </div>
 
                 {/* Column 2: Currently Scanning (In Progress) */}
-                <div className="bg-slate-900/60 border border-slate-800 rounded-lg p-4 space-y-3">
-                  <h3 className="text-xs font-semibold uppercase text-purple-400 flex items-center justify-between">
+                <div className="bg-slate-50 border border-slate-200 rounded-lg p-4 space-y-3">
+                  <h3 className="text-xs font-semibold uppercase text-sky-700 flex items-center justify-between">
                     <span>Acquisition In-Progress</span>
-                    <span className="px-2 py-0.5 rounded bg-purple-950 border border-purple-500/30 text-purple-300">
+                    <span className="px-2 py-0.5 rounded bg-sky-50 border border-sky-200 text-sky-700">
                       {orders.filter((o) => o.status === 'in_progress').length}
                     </span>
                   </h3>
@@ -1239,15 +1239,15 @@ export function RadiologyWorkspace({ token, userRole }: Props) {
                     {orders
                       .filter((o) => o.status === 'in_progress')
                       .map((o) => (
-                        <div key={o.id} className="p-3 bg-slate-950 border border-purple-900/40 rounded-lg flex items-center justify-between text-xs">
+                        <div key={o.id} className="p-3 bg-white border border-sky-200 rounded-lg flex items-center justify-between text-xs">
                           <div>
-                            <p className="font-semibold text-slate-200">{o.patient?.name}</p>
-                            <p className="text-slate-400 font-mono text-[11px]">{o.examName}</p>
-                            <span className="text-[10px] text-purple-400 font-mono">Scanner: {o.equipmentRoom || 'Room-X101'}</span>
+                            <p className="font-semibold text-slate-900">{o.patient?.name}</p>
+                            <p className="text-slate-600 font-mono text-[11px]">{o.examName}</p>
+                            <span className="text-[10px] text-sky-700 font-mono font-semibold">Scanner: {o.equipmentRoom || 'Room-X101'}</span>
                           </div>
                           <button
                             onClick={() => handleCompleteExam(o)}
-                            className="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-500 text-white font-medium rounded text-xs transition"
+                            className="px-3 py-1.5 bg-green-700 hover:bg-green-800 text-white font-semibold rounded-lg text-xs transition"
                           >
                             Mark Completed
                           </button>
@@ -1269,10 +1269,10 @@ export function RadiologyWorkspace({ token, userRole }: Props) {
         {activeTab === 'reporting' && (
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
             {/* Left: Study Selector Queue */}
-            <div className="bg-slate-950/60 border border-slate-800 rounded-xl p-4 space-y-3">
-              <h2 className="text-sm font-semibold text-slate-200 flex items-center justify-between">
+            <div className="bg-white border border-slate-200 rounded-xl p-4 space-y-3">
+              <h2 className="text-sm font-semibold text-slate-900 flex items-center justify-between">
                 <span>Studies Awaiting Report</span>
-                <span className="text-xs text-cyan-400 font-mono">
+                <span className="text-xs text-teal-700 font-mono font-semibold">
                   {orders.filter((o) => ['done', 'reported', 'VERIFIED'].includes(o.status)).length} total
                 </span>
               </h2>
@@ -1288,26 +1288,26 @@ export function RadiologyWorkspace({ token, userRole }: Props) {
                         onClick={() => openReportingWorkbench(order)}
                         className={`p-3 rounded-lg border text-xs cursor-pointer transition ${
                           isSelected
-                            ? 'bg-cyan-950/40 border-cyan-500/50 shadow-md'
-                            : 'bg-slate-900 border-slate-800 hover:border-slate-700'
+                            ? 'bg-teal-50 border-teal-600'
+                            : 'bg-slate-50 border-slate-200 hover:border-slate-300'
                         }`}
                       >
                         <div className="flex justify-between items-start">
-                          <span className="font-mono text-cyan-400 font-semibold">{order.orderNumber}</span>
+                          <span className="font-mono text-teal-700 font-semibold">{order.orderNumber}</span>
                           <span
-                            className={`px-1.5 py-0.5 rounded text-[10px] uppercase font-mono ${
+                            className={`px-1.5 py-0.5 rounded text-[10px] uppercase font-mono font-semibold ${
                               order.status === 'COMPLETED'
-                                ? 'bg-emerald-950 text-emerald-300'
+                                ? 'bg-green-50 text-green-700'
                                 : order.status === 'reported'
-                                ? 'bg-indigo-950 text-indigo-300'
-                                : 'bg-amber-950 text-amber-300'
+                                ? 'bg-sky-50 text-sky-700'
+                                : 'bg-amber-50 text-amber-700'
                             }`}
                           >
                             {order.status}
                           </span>
                         </div>
-                        <p className="font-medium text-slate-200 mt-1">{order.patient?.name}</p>
-                        <p className="text-slate-400 text-[11px]">{order.examName}</p>
+                        <p className="font-medium text-slate-900 mt-1">{order.patient?.name}</p>
+                        <p className="text-slate-600 text-[11px]">{order.examName}</p>
                       </div>
                     );
                   })}
@@ -1315,36 +1315,36 @@ export function RadiologyWorkspace({ token, userRole }: Props) {
             </div>
 
             {/* Right: Diagnostic Dictation & Reporting Form */}
-            <div className="lg:col-span-2 bg-slate-950/60 border border-slate-800 rounded-xl p-6 space-y-5">
+            <div className="lg:col-span-2 bg-white border border-slate-200 rounded-xl p-6 space-y-5">
               {reportingOrder ? (
                 <>
                   {/* Study Header Banner */}
-                  <div className="border-b border-slate-800 pb-4 flex flex-wrap justify-between items-center gap-3">
+                  <div className="border-b border-slate-200 pb-4 flex flex-wrap justify-between items-center gap-3">
                     <div>
-                      <h2 className="text-base font-bold text-slate-100">{reportingOrder.examName}</h2>
-                      <p className="text-xs text-slate-400">
-                        Patient: <span className="text-slate-200 font-medium">{reportingOrder.patient?.name}</span> ({reportingOrder.patient?.patientId}) |{' '}
-                        Modality: <span className="uppercase font-mono text-indigo-400">{reportingOrder.modality}</span>
+                      <h2 className="text-base font-bold text-slate-900">{reportingOrder.examName}</h2>
+                      <p className="text-xs text-slate-600">
+                        Patient: <span className="text-slate-900 font-semibold">{reportingOrder.patient?.name}</span> ({reportingOrder.patient?.patientId}) |{' '}
+                        Modality: <span className="uppercase font-mono text-sky-700 font-semibold">{reportingOrder.modality}</span>
                       </p>
                     </div>
 
                     <div className="flex items-center gap-2">
-                      <span className="px-2.5 py-1 rounded bg-slate-900 border border-slate-800 text-xs font-mono text-cyan-400">
+                      <span className="px-2.5 py-1 rounded bg-teal-50 border border-teal-200 text-xs font-mono text-teal-700 font-semibold">
                         Status: {reportingOrder.status}
                       </span>
                     </div>
                   </div>
 
                   {/* Clinical Indication Display */}
-                  <div className="p-3 bg-slate-900/60 rounded-lg border border-slate-800 text-xs space-y-1">
-                    <p className="font-semibold text-slate-400 uppercase text-[10px]">Clinical Indication & History</p>
-                    <p className="text-slate-200">{reportingOrder.clinicalIndication || 'No clinical indication recorded by ordering physician.'}</p>
+                  <div className="p-3 bg-slate-50 rounded-lg border border-slate-200 text-xs space-y-1">
+                    <p className="font-semibold text-slate-600 uppercase text-[10px]">Clinical Indication & History</p>
+                    <p className="text-slate-900">{reportingOrder.clinicalIndication || 'No clinical indication recorded by ordering physician.'}</p>
                   </div>
 
                   {/* Radiologist Dictation Fields */}
                   <div className="space-y-4">
                     <div>
-                      <label className="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-1">
+                      <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">
                         Radiological Observations & Findings
                       </label>
                       <textarea
@@ -1353,14 +1353,14 @@ export function RadiologyWorkspace({ token, userRole }: Props) {
                         onChange={(e) => setReportFindings(e.target.value)}
                         placeholder="Detailed anatomical observations by region..."
                         disabled={['COMPLETED'].includes(reportingOrder.status)}
-                        className="w-full bg-slate-900 border border-slate-700 rounded-lg p-3 text-sm focus:outline-none focus:border-cyan-500 text-slate-200 font-mono disabled:opacity-60"
+                        className="w-full bg-white border border-slate-300 rounded-lg p-3 text-sm focus:outline-none focus:border-teal-700 text-slate-900 font-mono disabled:opacity-60"
                       />
                     </div>
 
                     <div>
-                      <label className="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-1 flex items-center justify-between">
+                      <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1 flex items-center justify-between">
                         <span>Diagnostic Impression / Conclusion</span>
-                        <span className="text-rose-400 text-[10px]">* Mandatory</span>
+                        <span className="text-red-600 text-[10px]">* Mandatory</span>
                       </label>
                       <textarea
                         rows={3}
@@ -1368,12 +1368,12 @@ export function RadiologyWorkspace({ token, userRole }: Props) {
                         onChange={(e) => setReportImpression(e.target.value)}
                         placeholder="Primary radiological diagnosis or critical impression..."
                         disabled={['COMPLETED'].includes(reportingOrder.status)}
-                        className="w-full bg-slate-900 border border-slate-700 rounded-lg p-3 text-sm focus:outline-none focus:border-cyan-500 text-slate-200 font-mono disabled:opacity-60"
+                        className="w-full bg-white border border-slate-300 rounded-lg p-3 text-sm focus:outline-none focus:border-teal-700 text-slate-900 font-mono disabled:opacity-60"
                       />
                     </div>
 
                     <div>
-                      <label className="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-1">
+                      <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">
                         Follow-up Recommendations
                       </label>
                       <input
@@ -1382,21 +1382,21 @@ export function RadiologyWorkspace({ token, userRole }: Props) {
                         onChange={(e) => setReportRecommendations(e.target.value)}
                         placeholder="Optional clinical correlation, repeat scan interval..."
                         disabled={['COMPLETED'].includes(reportingOrder.status)}
-                        className="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-cyan-500 text-slate-200 font-mono disabled:opacity-60"
+                        className="w-full bg-white border border-slate-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-teal-700 text-slate-900 font-mono disabled:opacity-60"
                       />
                     </div>
                   </div>
 
                   {/* Amendments History Alert */}
                   {reportingOrder.amendments && reportingOrder.amendments.length > 0 && (
-                    <div className="p-3 bg-amber-950/30 border border-amber-500/40 rounded-lg text-xs space-y-2">
-                      <p className="font-semibold text-amber-300 flex items-center gap-2">
+                    <div className="p-3 bg-amber-50 border border-amber-200 rounded-lg text-xs space-y-2">
+                      <p className="font-semibold text-amber-800 flex items-center gap-2">
                         <History className="w-4 h-4" />
                         <span>Audit Log: {reportingOrder.amendments.length} Post-Release Amendment(s)</span>
                       </p>
                       {reportingOrder.amendments.map((am) => (
-                        <div key={am.id} className="text-slate-300 border-t border-amber-900/40 pt-1 text-[11px]">
-                          <span className="text-slate-400">{new Date(am.createdAt).toLocaleString()}:</span>{' '}
+                        <div key={am.id} className="text-slate-700 border-t border-amber-200 pt-1 text-[11px]">
+                          <span className="text-slate-500">{new Date(am.createdAt).toLocaleString()}:</span>{' '}
                           <span className="italic">{am.reason}</span>
                         </div>
                       ))}
@@ -1404,12 +1404,12 @@ export function RadiologyWorkspace({ token, userRole }: Props) {
                   )}
 
                   {/* Action Workflow Buttons */}
-                  <div className="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-slate-800">
+                  <div className="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-slate-200">
                     <div className="flex items-center gap-2">
                       {!['reported', 'VERIFIED', 'COMPLETED'].includes(reportingOrder.status) && (
                         <button
                           onClick={handleSaveReportDraft}
-                          className="px-4 py-2 bg-slate-800 hover:bg-slate-700 text-slate-200 rounded-lg text-xs font-medium transition"
+                          className="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-800 rounded-lg text-xs font-semibold transition"
                         >
                           Save Draft
                         </button>
@@ -1418,7 +1418,7 @@ export function RadiologyWorkspace({ token, userRole }: Props) {
                       {!['reported', 'VERIFIED', 'COMPLETED'].includes(reportingOrder.status) && (
                         <button
                           onClick={handleSubmitFormalReport}
-                          className="px-4 py-2 bg-cyan-600 hover:bg-cyan-500 text-white rounded-lg text-xs font-medium shadow-md transition"
+                          className="px-4 py-2 bg-teal-700 hover:bg-teal-800 text-white rounded-lg text-xs font-semibold transition"
                         >
                           Submit Formal Report
                         </button>
@@ -1427,7 +1427,7 @@ export function RadiologyWorkspace({ token, userRole }: Props) {
                       {reportingOrder.status === 'reported' && (
                         <button
                           onClick={() => handleVerifyReport(reportingOrder.id)}
-                          className="px-4 py-2 bg-indigo-600 hover:bg-indigo-500 text-white rounded-lg text-xs font-medium transition"
+                          className="px-4 py-2 bg-sky-700 hover:bg-sky-800 text-white rounded-lg text-xs font-semibold transition"
                         >
                           Quality Verify (QC)
                         </button>
@@ -1436,7 +1436,7 @@ export function RadiologyWorkspace({ token, userRole }: Props) {
                       {['reported', 'VERIFIED'].includes(reportingOrder.status) && (
                         <button
                           onClick={() => handleAuthorizeRelease(reportingOrder.id)}
-                          className="px-4 py-2 bg-emerald-600 hover:bg-emerald-500 text-white rounded-lg text-xs font-medium shadow-md transition"
+                          className="px-4 py-2 bg-green-700 hover:bg-green-800 text-white rounded-lg text-xs font-semibold transition"
                         >
                           Authorize & Release
                         </button>
@@ -1451,7 +1451,7 @@ export function RadiologyWorkspace({ token, userRole }: Props) {
                             setAmendFindings(reportingOrder.findings || '');
                             setAmendImpression(reportingOrder.impression || '');
                           }}
-                          className="px-3 py-1.5 bg-amber-900/60 hover:bg-amber-800 text-amber-200 rounded text-xs font-medium transition flex items-center gap-1.5"
+                          className="px-3 py-1.5 bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 rounded-lg text-xs font-semibold transition flex items-center gap-1.5"
                         >
                           <FileEdit className="w-3.5 h-3.5" />
                           <span>Audited Amendment</span>
@@ -1463,7 +1463,7 @@ export function RadiologyWorkspace({ token, userRole }: Props) {
                           setPrintOrder(reportingOrder);
                           setActiveTab('print');
                         }}
-                        className="px-3 py-1.5 bg-slate-800 hover:bg-slate-700 text-slate-200 rounded text-xs font-medium transition flex items-center gap-1.5"
+                        className="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-800 rounded-lg text-xs font-semibold transition flex items-center gap-1.5"
                       >
                         <Printer className="w-3.5 h-3.5" />
                         <span>Print Preview</span>
@@ -1473,7 +1473,7 @@ export function RadiologyWorkspace({ token, userRole }: Props) {
                 </>
               ) : (
                 <div className="py-20 text-center text-slate-500 space-y-3">
-                  <FileEdit className="w-10 h-10 mx-auto text-slate-600" />
+                  <FileEdit className="w-10 h-10 mx-auto text-slate-400" />
                   <p className="text-sm">Select an imaging study from the left queue to enter or review diagnostic reports.</p>
                 </div>
               )}
@@ -1489,7 +1489,7 @@ export function RadiologyWorkspace({ token, userRole }: Props) {
             <div className="flex justify-end gap-3 print:hidden">
               <button
                 onClick={() => window.print()}
-                className="flex items-center gap-2 px-4 py-2 bg-cyan-600 hover:bg-cyan-500 text-white rounded-lg text-sm font-medium shadow transition"
+                className="flex items-center gap-2 px-4 py-2 bg-teal-700 hover:bg-teal-800 text-white rounded-lg text-sm font-semibold transition"
               >
                 <Printer className="w-4 h-4" />
                 <span>Print Document</span>
@@ -1609,14 +1609,14 @@ export function RadiologyWorkspace({ token, userRole }: Props) {
       {/* MODAL: CREATE REQUISITION */}
       {/* ========================================================================= */}
       {showCreateOrderModal && (
-        <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-slate-950 border border-slate-800 rounded-xl max-w-xl w-full p-6 space-y-5 shadow-2xl">
-            <div className="flex justify-between items-center border-b border-slate-800 pb-3">
-              <h2 className="text-base font-bold text-slate-100 flex items-center gap-2">
-                <Plus className="w-5 h-5 text-cyan-400" />
+        <div className="fixed inset-0 z-50 bg-slate-900/45 flex items-center justify-center p-4">
+          <div className="bg-white border border-slate-200 rounded-xl max-w-xl w-full p-6 space-y-5 shadow-md">
+            <div className="flex justify-between items-center border-b border-slate-200 pb-3">
+              <h2 className="text-base font-bold text-slate-900 flex items-center gap-2">
+                <Plus className="w-5 h-5 text-teal-700" />
                 <span>New Radiology Imaging Requisition</span>
               </h2>
-              <button onClick={() => setShowCreateOrderModal(false)} className="text-slate-500 hover:text-slate-300">
+              <button onClick={() => setShowCreateOrderModal(false)} className="text-slate-500 hover:text-slate-800">
                 <X className="w-5 h-5" />
               </button>
             </div>
@@ -1624,34 +1624,34 @@ export function RadiologyWorkspace({ token, userRole }: Props) {
             <form onSubmit={handleCreateOrder} className="space-y-4 text-xs">
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-slate-400 mb-1">Patient ID / MRN</label>
+                  <label className="block text-slate-600 font-semibold mb-1">Patient ID / MRN</label>
                   <input
                     type="number"
                     value={orderPatientId}
                     onChange={(e) => setOrderPatientId(e.target.value)}
                     required
-                    className="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-slate-200"
+                    className="w-full bg-white border border-slate-300 rounded-lg p-2 text-slate-900"
                   />
                 </div>
                 <div>
-                  <label className="block text-slate-400 mb-1">Ordering Doctor ID</label>
+                  <label className="block text-slate-600 font-semibold mb-1">Ordering Doctor ID</label>
                   <input
                     type="number"
                     value={orderDoctorId}
                     onChange={(e) => setOrderDoctorId(e.target.value)}
                     required
-                    className="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-slate-200"
+                    className="w-full bg-white border border-slate-300 rounded-lg p-2 text-slate-900"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="block text-slate-400 mb-1">Select Procedure(s)</label>
-                <div className="max-h-40 overflow-y-auto space-y-1 bg-slate-900 border border-slate-700 rounded-lg p-2">
+                <label className="block text-slate-600 font-semibold mb-1">Select Procedure(s)</label>
+                <div className="max-h-40 overflow-y-auto space-y-1 bg-slate-50 border border-slate-200 rounded-lg p-2">
                   {exams.map((exam) => {
                     const isChecked = orderSelectedExamIds.includes(exam.id);
                     return (
-                      <label key={exam.id} className="flex items-center gap-2 p-1.5 hover:bg-slate-800 rounded cursor-pointer">
+                      <label key={exam.id} className="flex items-center gap-2 p-1.5 hover:bg-white rounded cursor-pointer">
                         <input
                           type="checkbox"
                           checked={isChecked}
@@ -1662,11 +1662,11 @@ export function RadiologyWorkspace({ token, userRole }: Props) {
                               setOrderSelectedExamIds(orderSelectedExamIds.filter((id) => id !== exam.id));
                             }
                           }}
-                          className="rounded text-cyan-500 focus:ring-0"
+                          className="rounded text-teal-700 focus:ring-0"
                         />
-                        <span className="font-mono text-cyan-400">{exam.code}</span>
-                        <span className="text-slate-200 flex-1">{exam.name}</span>
-                        <span className="text-emerald-400 font-mono">₹{Number(exam.price || 0).toFixed(2)}</span>
+                        <span className="font-mono text-teal-700 font-semibold">{exam.code}</span>
+                        <span className="text-slate-900 flex-1">{exam.name}</span>
+                        <span className="text-green-700 font-mono font-semibold">₹{Number(exam.price || 0).toFixed(2)}</span>
                       </label>
                     );
                   })}
@@ -1675,11 +1675,11 @@ export function RadiologyWorkspace({ token, userRole }: Props) {
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-slate-400 mb-1">Urgency Priority</label>
+                  <label className="block text-slate-600 font-semibold mb-1">Urgency Priority</label>
                   <select
                     value={orderUrgency}
                     onChange={(e) => setOrderUrgency(e.target.value as any)}
-                    className="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-slate-200"
+                    className="w-full bg-white border border-slate-300 rounded-lg p-2 text-slate-900"
                   >
                     <option value="routine">Routine</option>
                     <option value="urgent">Urgent</option>
@@ -1687,12 +1687,12 @@ export function RadiologyWorkspace({ token, userRole }: Props) {
                   </select>
                 </div>
                 <div className="flex items-center pt-5">
-                  <label className="flex items-center gap-2 cursor-pointer text-slate-300">
+                  <label className="flex items-center gap-2 cursor-pointer text-slate-700">
                     <input
                       type="checkbox"
                       checked={orderGenerateInvoice}
                       onChange={(e) => setOrderGenerateInvoice(e.target.checked)}
-                      className="rounded text-cyan-500"
+                      className="rounded text-teal-700"
                     />
                     <span>Auto-raise Billing Charge</span>
                   </label>
@@ -1700,27 +1700,27 @@ export function RadiologyWorkspace({ token, userRole }: Props) {
               </div>
 
               <div>
-                <label className="block text-slate-400 mb-1">Clinical Indication & History</label>
+                <label className="block text-slate-600 font-semibold mb-1">Clinical Indication & History</label>
                 <textarea
                   rows={2}
                   value={orderClinicalNotes}
                   onChange={(e) => setOrderClinicalNotes(e.target.value)}
                   placeholder="Provisional diagnosis, symptoms, clinical question..."
-                  className="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-slate-200"
+                  className="w-full bg-white border border-slate-300 rounded-lg p-2 text-slate-900"
                 />
               </div>
 
-              <div className="flex justify-end gap-3 pt-3 border-t border-slate-800">
+              <div className="flex justify-end gap-3 pt-3 border-t border-slate-200">
                 <button
                   type="button"
                   onClick={() => setShowCreateOrderModal(false)}
-                  className="px-4 py-2 bg-slate-800 text-slate-300 rounded-lg hover:bg-slate-700"
+                  className="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg font-medium"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  className="px-4 py-2 bg-cyan-600 hover:bg-cyan-500 text-white rounded-lg font-medium shadow"
+                  className="px-4 py-2 bg-teal-700 hover:bg-teal-800 text-white rounded-lg font-semibold"
                 >
                   Create Requisition
                 </button>
@@ -1734,41 +1734,41 @@ export function RadiologyWorkspace({ token, userRole }: Props) {
       {/* MODAL: SCHEDULE ORDER WITH COLLISION ENGINE */}
       {/* ========================================================================= */}
       {schedulingOrder && (
-        <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-slate-950 border border-slate-800 rounded-xl max-w-md w-full p-6 space-y-4 shadow-2xl">
-            <div className="flex justify-between items-center border-b border-slate-800 pb-3">
-              <h2 className="text-sm font-bold text-slate-100 flex items-center gap-2">
-                <Calendar className="w-4 h-4 text-cyan-400" />
+        <div className="fixed inset-0 z-50 bg-slate-900/45 flex items-center justify-center p-4">
+          <div className="bg-white border border-slate-200 rounded-xl max-w-md w-full p-6 space-y-4 shadow-md">
+            <div className="flex justify-between items-center border-b border-slate-200 pb-3">
+              <h2 className="text-sm font-bold text-slate-900 flex items-center gap-2">
+                <Calendar className="w-4 h-4 text-teal-700" />
                 <span>Schedule Scanner Appointment</span>
               </h2>
-              <button onClick={() => setSchedulingOrder(null)} className="text-slate-500 hover:text-slate-300">
+              <button onClick={() => setSchedulingOrder(null)} className="text-slate-500 hover:text-slate-800">
                 <X className="w-5 h-5" />
               </button>
             </div>
 
             <form onSubmit={handleScheduleOrder} className="space-y-4 text-xs">
-              <div className="p-3 bg-slate-900 rounded-lg border border-slate-800">
-                <p className="font-semibold text-slate-200">{schedulingOrder.examName}</p>
-                <p className="text-slate-400 font-mono text-[11px]">Order: #{schedulingOrder.orderNumber}</p>
+              <div className="p-3 bg-slate-50 rounded-lg border border-slate-200">
+                <p className="font-semibold text-slate-900">{schedulingOrder.examName}</p>
+                <p className="text-slate-600 font-mono text-[11px]">Order: #{schedulingOrder.orderNumber}</p>
               </div>
 
               <div>
-                <label className="block text-slate-400 mb-1">Appointment Datetime</label>
+                <label className="block text-slate-600 font-semibold mb-1">Appointment Datetime</label>
                 <input
                   type="datetime-local"
                   value={scheduleTime}
                   onChange={(e) => setScheduleTime(e.target.value)}
                   required
-                  className="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-slate-200"
+                  className="w-full bg-white border border-slate-300 rounded-lg p-2 text-slate-900"
                 />
               </div>
 
               <div>
-                <label className="block text-slate-400 mb-1">Equipment Room</label>
+                <label className="block text-slate-600 font-semibold mb-1">Equipment Room</label>
                 <select
                   value={scheduleRoom}
                   onChange={(e) => setScheduleRoom(e.target.value)}
-                  className="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-slate-200"
+                  className="w-full bg-white border border-slate-300 rounded-lg p-2 text-slate-900"
                 >
                   <option value="Room-X101">Room-X101 (X-Ray Plain Film)</option>
                   <option value="CT Suite 1">CT Suite 1 (64-Slice CT)</option>
@@ -1780,42 +1780,42 @@ export function RadiologyWorkspace({ token, userRole }: Props) {
               </div>
 
               <div>
-                <label className="block text-slate-400 mb-1">Technologist & Prep Notes</label>
+                <label className="block text-slate-600 font-semibold mb-1">Technologist & Prep Notes</label>
                 <input
                   type="text"
                   value={scheduleNotes}
                   onChange={(e) => setScheduleNotes(e.target.value)}
                   placeholder="e.g. Wheelchair assistance required; oral contrast pre-dispensed"
-                  className="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-slate-200"
+                  className="w-full bg-white border border-slate-300 rounded-lg p-2 text-slate-900"
                 />
               </div>
 
-              <div className="p-3 bg-slate-900 border border-slate-800 rounded-lg">
-                <label className="flex items-center gap-2 cursor-pointer text-slate-300">
+              <div className="p-3 bg-slate-50 border border-slate-200 rounded-lg">
+                <label className="flex items-center gap-2 cursor-pointer text-slate-700">
                   <input
                     type="checkbox"
                     checked={scheduleForceConflict}
                     onChange={(e) => setScheduleForceConflict(e.target.checked)}
-                    className="rounded text-rose-500 focus:ring-0"
+                    className="rounded text-red-600 focus:ring-0"
                   />
-                  <span className="text-[11px]">Override Room Collision (Emergency STAT Only)</span>
+                  <span className="text-[11px] font-medium">Override Room Collision (Emergency STAT Only)</span>
                 </label>
                 <p className="text-[10px] text-slate-500 mt-1">
                   Medora checks for existing bookings in the same room within 30 minutes to prevent equipment overlaps.
                 </p>
               </div>
 
-              <div className="flex justify-end gap-3 pt-3 border-t border-slate-800">
+              <div className="flex justify-end gap-3 pt-3 border-t border-slate-200">
                 <button
                   type="button"
                   onClick={() => setSchedulingOrder(null)}
-                  className="px-4 py-2 bg-slate-800 text-slate-300 rounded-lg"
+                  className="px-4 py-2 bg-slate-100 text-slate-700 rounded-lg font-medium"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  className="px-4 py-2 bg-cyan-600 hover:bg-cyan-500 text-white rounded-lg font-medium shadow"
+                  className="px-4 py-2 bg-teal-700 hover:bg-teal-800 text-white rounded-lg font-semibold"
                 >
                   Confirm Schedule
                 </button>
@@ -1829,38 +1829,38 @@ export function RadiologyWorkspace({ token, userRole }: Props) {
       {/* MODAL: ADD CATALOGUE EXAM */}
       {/* ========================================================================= */}
       {showAddExamModal && (
-        <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-slate-950 border border-slate-800 rounded-xl max-w-lg w-full p-6 space-y-4 shadow-2xl">
-            <div className="flex justify-between items-center border-b border-slate-800 pb-3">
-              <h2 className="text-sm font-bold text-slate-100 flex items-center gap-2">
-                <Plus className="w-4 h-4 text-cyan-400" />
+        <div className="fixed inset-0 z-50 bg-slate-900/45 flex items-center justify-center p-4">
+          <div className="bg-white border border-slate-200 rounded-xl max-w-lg w-full p-6 space-y-4 shadow-md">
+            <div className="flex justify-between items-center border-b border-slate-200 pb-3">
+              <h2 className="text-sm font-bold text-slate-900 flex items-center gap-2">
+                <Plus className="w-4 h-4 text-teal-700" />
                 <span>Add Imaging Procedure to Catalogue</span>
               </h2>
-              <button onClick={() => setShowAddExamModal(false)} className="text-slate-500 hover:text-slate-300">
+              <button onClick={() => setShowAddExamModal(false)} className="text-slate-500 hover:text-slate-800">
                 <X className="w-5 h-5" />
               </button>
             </div>
 
             <form onSubmit={handleCreateExam} className="space-y-3 text-xs">
               <div>
-                <label className="block text-slate-400 mb-1">Procedure Name</label>
+                <label className="block text-slate-600 font-semibold mb-1">Procedure Name</label>
                 <input
                   type="text"
                   value={newExamName}
                   onChange={(e) => setNewExamName(e.target.value)}
                   placeholder="e.g. Chest PA & Lateral View"
                   required
-                  className="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-slate-200"
+                  className="w-full bg-white border border-slate-300 rounded-lg p-2 text-slate-900"
                 />
               </div>
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-slate-400 mb-1">Modality</label>
+                  <label className="block text-slate-600 font-semibold mb-1">Modality</label>
                   <select
                     value={newExamModality}
                     onChange={(e) => setNewExamModality(e.target.value as any)}
-                    className="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-slate-200"
+                    className="w-full bg-white border border-slate-300 rounded-lg p-2 text-slate-900"
                   >
                     <option value="xray">X-Ray</option>
                     <option value="ct">CT Scan</option>
@@ -1872,11 +1872,11 @@ export function RadiologyWorkspace({ token, userRole }: Props) {
                   </select>
                 </div>
                 <div>
-                  <label className="block text-slate-400 mb-1">Category</label>
+                  <label className="block text-slate-600 font-semibold mb-1">Category</label>
                   <select
                     value={newExamCategoryId || ''}
                     onChange={(e) => setNewExamCategoryId(e.target.value ? Number(e.target.value) : undefined)}
-                    className="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-slate-200"
+                    className="w-full bg-white border border-slate-300 rounded-lg p-2 text-slate-900"
                   >
                     <option value="">None / General</option>
                     {categories.map((c) => (
@@ -1890,49 +1890,49 @@ export function RadiologyWorkspace({ token, userRole }: Props) {
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-slate-400 mb-1">Price (₹)</label>
+                  <label className="block text-slate-600 font-semibold mb-1">Price (₹)</label>
                   <input
                     type="number"
                     step="0.01"
                     value={newExamPrice}
                     onChange={(e) => setNewExamPrice(e.target.value)}
                     required
-                    className="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-slate-200"
+                    className="w-full bg-white border border-slate-300 rounded-lg p-2 text-slate-900"
                   />
                 </div>
                 <div>
-                  <label className="block text-slate-400 mb-1">Turnaround Time (Hours)</label>
+                  <label className="block text-slate-600 font-semibold mb-1">Turnaround Time (Hours)</label>
                   <input
                     type="number"
                     value={newExamTurnaround}
                     onChange={(e) => setNewExamTurnaround(e.target.value)}
-                    className="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-slate-200"
+                    className="w-full bg-white border border-slate-300 rounded-lg p-2 text-slate-900"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="block text-slate-400 mb-1">Patient Preparation Instructions</label>
+                <label className="block text-slate-600 font-semibold mb-1">Patient Preparation Instructions</label>
                 <textarea
                   rows={2}
                   value={newExamPrep}
                   onChange={(e) => setNewExamPrep(e.target.value)}
                   placeholder="e.g. Fasting for 6 hours; remove metallic objects."
-                  className="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-slate-200"
+                  className="w-full bg-white border border-slate-300 rounded-lg p-2 text-slate-900"
                 />
               </div>
 
-              <div className="flex justify-end gap-3 pt-3 border-t border-slate-800">
+              <div className="flex justify-end gap-3 pt-3 border-t border-slate-200">
                 <button
                   type="button"
                   onClick={() => setShowAddExamModal(false)}
-                  className="px-4 py-2 bg-slate-800 text-slate-300 rounded-lg"
+                  className="px-4 py-2 bg-slate-100 text-slate-700 rounded-lg font-medium"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  className="px-4 py-2 bg-cyan-600 hover:bg-cyan-500 text-white rounded-lg font-medium shadow"
+                  className="px-4 py-2 bg-teal-700 hover:bg-teal-800 text-white rounded-lg font-semibold"
                 >
                   Save Procedure
                 </button>
@@ -1946,26 +1946,26 @@ export function RadiologyWorkspace({ token, userRole }: Props) {
       {/* MODAL: AUDITED REPORT AMENDMENT */}
       {/* ========================================================================= */}
       {amendingOrder && (
-        <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-slate-950 border border-slate-800 rounded-xl max-w-lg w-full p-6 space-y-4 shadow-2xl">
-            <div className="flex justify-between items-center border-b border-slate-800 pb-3">
-              <h2 className="text-sm font-bold text-amber-400 flex items-center gap-2">
+        <div className="fixed inset-0 z-50 bg-slate-900/45 flex items-center justify-center p-4">
+          <div className="bg-white border border-slate-200 rounded-xl max-w-lg w-full p-6 space-y-4 shadow-md">
+            <div className="flex justify-between items-center border-b border-slate-200 pb-3">
+              <h2 className="text-sm font-bold text-amber-700 flex items-center gap-2">
                 <History className="w-4 h-4" />
                 <span>Issue Audited Report Amendment</span>
               </h2>
-              <button onClick={() => setAmendingOrder(null)} className="text-slate-500 hover:text-slate-300">
+              <button onClick={() => setAmendingOrder(null)} className="text-slate-500 hover:text-slate-800">
                 <X className="w-5 h-5" />
               </button>
             </div>
 
             <form onSubmit={handleCreateAmendment} className="space-y-3 text-xs">
-              <div className="p-3 bg-amber-950/20 border border-amber-500/30 rounded-lg text-amber-200">
+              <div className="p-3 bg-amber-50 border border-amber-200 rounded-lg text-amber-900">
                 Authorized reports cannot be silently overwritten. Amendments append an audited clinical justification record.
               </div>
 
               <div>
-                <label className="block text-slate-300 font-semibold mb-1">
-                  Mandatory Clinical Justification <span className="text-rose-400">*</span>
+                <label className="block text-slate-700 font-semibold mb-1">
+                  Mandatory Clinical Justification <span className="text-red-600">*</span>
                 </label>
                 <textarea
                   rows={2}
@@ -1973,41 +1973,41 @@ export function RadiologyWorkspace({ token, userRole }: Props) {
                   onChange={(e) => setAmendReason(e.target.value)}
                   placeholder="e.g. Second-opinion radiologist review clarifies minor apical pleural thickening..."
                   required
-                  className="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-slate-200"
+                  className="w-full bg-white border border-slate-300 rounded-lg p-2 text-slate-900"
                 />
               </div>
 
               <div>
-                <label className="block text-slate-300 font-semibold mb-1">Amended Findings</label>
+                <label className="block text-slate-700 font-semibold mb-1">Amended Findings</label>
                 <textarea
                   rows={4}
                   value={amendFindings}
                   onChange={(e) => setAmendFindings(e.target.value)}
-                  className="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-slate-200 font-mono"
+                  className="w-full bg-white border border-slate-300 rounded-lg p-2 text-slate-900 font-mono"
                 />
               </div>
 
               <div>
-                <label className="block text-slate-300 font-semibold mb-1">Amended Impression</label>
+                <label className="block text-slate-700 font-semibold mb-1">Amended Impression</label>
                 <textarea
                   rows={2}
                   value={amendImpression}
                   onChange={(e) => setAmendImpression(e.target.value)}
-                  className="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-slate-200 font-mono"
+                  className="w-full bg-white border border-slate-300 rounded-lg p-2 text-slate-900 font-mono"
                 />
               </div>
 
-              <div className="flex justify-end gap-3 pt-3 border-t border-slate-800">
+              <div className="flex justify-end gap-3 pt-3 border-t border-slate-200">
                 <button
                   type="button"
                   onClick={() => setAmendingOrder(null)}
-                  className="px-4 py-2 bg-slate-800 text-slate-300 rounded-lg"
+                  className="px-4 py-2 bg-slate-100 text-slate-700 rounded-lg font-medium"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  className="px-4 py-2 bg-amber-600 hover:bg-amber-500 text-white rounded-lg font-medium shadow"
+                  className="px-4 py-2 bg-amber-600 hover:bg-amber-700 text-white rounded-lg font-semibold"
                 >
                   Save Amendment
                 </button>
@@ -2021,46 +2021,46 @@ export function RadiologyWorkspace({ token, userRole }: Props) {
       {/* MODAL: CANCEL ORDER */}
       {/* ========================================================================= */}
       {cancellingOrder && (
-        <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-slate-950 border border-slate-800 rounded-xl max-w-md w-full p-6 space-y-4 shadow-2xl">
-            <div className="flex justify-between items-center border-b border-slate-800 pb-3">
-              <h2 className="text-sm font-bold text-rose-400 flex items-center gap-2">
+        <div className="fixed inset-0 z-50 bg-slate-900/45 flex items-center justify-center p-4">
+          <div className="bg-white border border-slate-200 rounded-xl max-w-md w-full p-6 space-y-4 shadow-md">
+            <div className="flex justify-between items-center border-b border-slate-200 pb-3">
+              <h2 className="text-sm font-bold text-red-700 flex items-center gap-2">
                 <XCircle className="w-4 h-4" />
                 <span>Cancel Radiology Order</span>
               </h2>
-              <button onClick={() => setCancellingOrder(null)} className="text-slate-500 hover:text-slate-300">
+              <button onClick={() => setCancellingOrder(null)} className="text-slate-500 hover:text-slate-800">
                 <X className="w-5 h-5" />
               </button>
             </div>
 
             <form onSubmit={handleCancelOrder} className="space-y-4 text-xs">
-              <p className="text-slate-300">
-                Are you sure you want to cancel order <span className="font-mono text-cyan-400">#{cancellingOrder.orderNumber}</span>?
+              <p className="text-slate-700">
+                Are you sure you want to cancel order <span className="font-mono text-teal-700 font-semibold">#{cancellingOrder.orderNumber}</span>?
               </p>
 
               <div>
-                <label className="block text-slate-400 mb-1">Cancellation Reason <span className="text-rose-400">*</span></label>
+                <label className="block text-slate-600 font-semibold mb-1">Cancellation Reason <span className="text-red-600">*</span></label>
                 <textarea
                   rows={3}
                   value={cancelReason}
                   onChange={(e) => setCancelReason(e.target.value)}
                   placeholder="State the administrative or clinical reason for cancellation..."
                   required
-                  className="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-slate-200"
+                  className="w-full bg-white border border-slate-300 rounded-lg p-2 text-slate-900"
                 />
               </div>
 
-              <div className="flex justify-end gap-3 pt-3 border-t border-slate-800">
+              <div className="flex justify-end gap-3 pt-3 border-t border-slate-200">
                 <button
                   type="button"
                   onClick={() => setCancellingOrder(null)}
-                  className="px-4 py-2 bg-slate-800 text-slate-300 rounded-lg"
+                  className="px-4 py-2 bg-slate-100 text-slate-700 rounded-lg font-medium"
                 >
                   Keep Order
                 </button>
                 <button
                   type="submit"
-                  className="px-4 py-2 bg-rose-600 hover:bg-rose-500 text-white rounded-lg font-medium shadow"
+                  className="px-4 py-2 bg-red-600 hover:bg-red-700 text-white rounded-lg font-semibold"
                 >
                   Confirm Cancellation
                 </button>
@@ -2071,26 +2071,26 @@ export function RadiologyWorkspace({ token, userRole }: Props) {
       )}
       {/* MODAL: EXAM DETAILS */}
       {selectedExam && (
-        <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-slate-950 border border-slate-800 rounded-xl max-w-md w-full p-6 space-y-3 shadow-2xl text-xs">
-            <div className="flex justify-between items-center border-b border-slate-800 pb-2">
-              <h3 className="font-bold text-slate-100 text-sm">{selectedExam.name} ({selectedExam.code})</h3>
-              <button onClick={() => setSelectedExam(null)} className="text-slate-400 hover:text-white">
+        <div className="fixed inset-0 z-50 bg-slate-900/45 flex items-center justify-center p-4">
+          <div className="bg-white border border-slate-200 rounded-xl max-w-md w-full p-6 space-y-3 shadow-md text-xs">
+            <div className="flex justify-between items-center border-b border-slate-200 pb-2">
+              <h3 className="font-bold text-slate-900 text-sm">{selectedExam.name} ({selectedExam.code})</h3>
+              <button onClick={() => setSelectedExam(null)} className="text-slate-500 hover:text-slate-800">
                 <X className="w-4 h-4" />
               </button>
             </div>
-            <p><span className="text-slate-400">Modality:</span> <span className="uppercase font-mono text-indigo-400 font-bold">{selectedExam.modality}</span></p>
-            <p><span className="text-slate-400">Price:</span> <span className="text-emerald-400 font-mono font-bold">₹{Number(selectedExam.price || 0).toFixed(2)}</span></p>
-            <p><span className="text-slate-400">Turnaround:</span> {selectedExam.turnaroundHours || 24} hours</p>
-            <p><span className="text-slate-400">Preparation:</span> {selectedExam.preparationInstructions || 'Standard procedure preparation.'}</p>
+            <p><span className="text-slate-500">Modality:</span> <span className="uppercase font-mono text-sky-700 font-bold">{selectedExam.modality}</span></p>
+            <p><span className="text-slate-500">Price:</span> <span className="text-green-700 font-mono font-bold">₹{Number(selectedExam.price || 0).toFixed(2)}</span></p>
+            <p><span className="text-slate-500">Turnaround:</span> {selectedExam.turnaroundHours || 24} hours</p>
+            <p><span className="text-slate-500">Preparation:</span> {selectedExam.preparationInstructions || 'Standard procedure preparation.'}</p>
             {selectedExam.reportTemplate && (
               <div>
-                <span className="text-slate-400 block mb-1 font-semibold">Report Template:</span>
-                <pre className="bg-slate-900 p-2.5 rounded text-[11px] text-slate-300 font-mono whitespace-pre-wrap border border-slate-800">{selectedExam.reportTemplate}</pre>
+                <span className="text-slate-600 block mb-1 font-semibold">Report Template:</span>
+                <pre className="bg-slate-50 p-2.5 rounded text-[11px] text-slate-800 font-mono whitespace-pre-wrap border border-slate-200">{selectedExam.reportTemplate}</pre>
               </div>
             )}
-            <div className="flex justify-end pt-3 border-t border-slate-800">
-              <button onClick={() => setSelectedExam(null)} className="px-4 py-1.5 bg-slate-800 hover:bg-slate-700 text-slate-200 rounded font-medium">Close</button>
+            <div className="flex justify-end pt-3 border-t border-slate-200">
+              <button onClick={() => setSelectedExam(null)} className="px-4 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-800 rounded-lg font-medium">Close</button>
             </div>
           </div>
         </div>

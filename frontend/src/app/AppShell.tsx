@@ -188,15 +188,14 @@ export const AppShell: React.FC = () => {
               width: 36,
               height: 36,
               borderRadius: '50%',
-              background: 'linear-gradient(135deg, #0284c7 0%, #0369a1 100%)',
-              color: '#ffffff',
+              background: 'var(--primary)',
+              color: 'var(--text-inverse)',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
               fontWeight: 700,
               fontSize: 14,
               flexShrink: 0,
-              boxShadow: '0 2px 5px rgba(2, 132, 199, 0.25)'
             }}>
               {(currentUser?.name || userRole || 'A').charAt(0).toUpperCase()}
             </div>
@@ -453,7 +452,7 @@ export const AppShell: React.FC = () => {
               onClick={() => setShowChangePassword(true)}
               title="Change Account Password"
             >
-              <Key size={14} style={{ color: '#0284c7' }} /> Password
+              <Key size={14} style={{ color: 'var(--primary)' }} /> Password
             </button>
           </div>
         </header>
@@ -468,7 +467,7 @@ export const AppShell: React.FC = () => {
                   alignItems: 'center',
                   justifyContent: 'center',
                   minHeight: '400px',
-                  color: '#64748b',
+                  color: 'var(--text-muted)',
                   fontSize: 14,
                   fontWeight: 500,
                   gap: 12,
@@ -478,8 +477,8 @@ export const AppShell: React.FC = () => {
                   style={{
                     width: 20,
                     height: 20,
-                    border: '2px solid #cbd5e1',
-                    borderTopColor: '#0284c7',
+                    border: '2px solid var(--border-hover)',
+                    borderTopColor: 'var(--primary)',
                     borderRadius: '50%',
                     animation: 'spin 0.8s linear infinite',
                     display: 'inline-block',
@@ -509,13 +508,12 @@ export const AppShell: React.FC = () => {
           style={{
             position: 'fixed',
             inset: 0,
-            background: 'rgba(0,0,0,0.5)',
+            background: 'rgba(15, 23, 42, 0.45)',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
             zIndex: 110,
             padding: 16,
-            backdropFilter: 'blur(2px)',
           }}
         >
           <div className="card" style={{ maxWidth: 480, width: '100%', padding: 24, position: 'relative' }}>
@@ -527,7 +525,7 @@ export const AppShell: React.FC = () => {
                 right: 14,
                 background: 'transparent',
                 border: 'none',
-                color: '#64748b',
+                color: 'var(--text-muted)',
                 cursor: 'pointer',
               }}
             >
@@ -539,12 +537,12 @@ export const AppShell: React.FC = () => {
                 style={{
                   width: 38,
                   height: 38,
-                  borderRadius: 10,
-                  background: backendStatus === 'online' ? '#dcfce7' : '#fee2e2',
+                  borderRadius: 8,
+                  background: backendStatus === 'online' ? 'var(--success-soft)' : 'var(--danger-soft)',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
-                  color: backendStatus === 'online' ? '#16a34a' : '#dc2626',
+                  color: backendStatus === 'online' ? 'var(--success)' : 'var(--danger)',
                 }}
               >
                 <Activity size={20} />
@@ -560,25 +558,25 @@ export const AppShell: React.FC = () => {
             </div>
 
             <div style={{ display: 'flex', flexDirection: 'column', gap: 10, marginBottom: 20 }}>
-              <div style={{ display: 'flex', justifyContent: 'space-between', padding: '10px 14px', background: '#f8fafc', borderRadius: 8, fontSize: 13 }}>
-                <span style={{ color: '#64748b' }}>Connection Status</span>
-                <span style={{ fontWeight: 700, color: backendStatus === 'online' ? '#16a34a' : '#dc2626' }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', padding: '10px 14px', background: 'var(--bg-main)', borderRadius: 8, fontSize: 13 }}>
+                <span style={{ color: 'var(--text-muted)' }}>Connection Status</span>
+                <span style={{ fontWeight: 700, color: backendStatus === 'online' ? 'var(--success)' : 'var(--danger)' }}>
                   {backendStatus === 'online' ? 'Connected (Operational)' : backendStatus === 'checking' ? 'Testing Connection...' : 'Disconnected'}
                 </span>
               </div>
 
-              <div style={{ display: 'flex', justifyContent: 'space-between', padding: '10px 14px', background: '#f8fafc', borderRadius: 8, fontSize: 13 }}>
-                <span style={{ color: '#64748b' }}>Latency Round-Trip</span>
+              <div style={{ display: 'flex', justifyContent: 'space-between', padding: '10px 14px', background: 'var(--bg-main)', borderRadius: 8, fontSize: 13 }}>
+                <span style={{ color: 'var(--text-muted)' }}>Latency Round-Trip</span>
                 <span style={{ fontWeight: 600 }}>{backendLatency ? `${backendLatency} ms` : 'N/A'}</span>
               </div>
 
-              <div style={{ display: 'flex', justifyContent: 'space-between', padding: '10px 14px', background: '#f8fafc', borderRadius: 8, fontSize: 13 }}>
-                <span style={{ color: '#64748b' }}>Gateway Endpoint</span>
+              <div style={{ display: 'flex', justifyContent: 'space-between', padding: '10px 14px', background: 'var(--bg-main)', borderRadius: 8, fontSize: 13 }}>
+                <span style={{ color: 'var(--text-muted)' }}>Gateway Endpoint</span>
                 <span style={{ fontWeight: 600, fontFamily: 'monospace', fontSize: 12 }}>{apiBaseUrl}</span>
               </div>
 
-              <div style={{ display: 'flex', justifyContent: 'space-between', padding: '10px 14px', background: '#f8fafc', borderRadius: 8, fontSize: 13 }}>
-                <span style={{ color: '#64748b' }}>Active Staff Persona</span>
+              <div style={{ display: 'flex', justifyContent: 'space-between', padding: '10px 14px', background: 'var(--bg-main)', borderRadius: 8, fontSize: 13 }}>
+                <span style={{ color: 'var(--text-muted)' }}>Active Staff Persona</span>
                 <span style={{ fontWeight: 700, color: 'var(--primary)' }}>{userRole}</span>
               </div>
             </div>

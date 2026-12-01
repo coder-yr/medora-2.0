@@ -635,7 +635,7 @@ export const ConsultationWorkspace: React.FC<ConsultationWorkspaceProps> = ({
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 14 }}>
         <div>
           <h2 style={{ fontSize: 20, fontWeight: 700, margin: 0, display: 'flex', alignItems: 'center', gap: 8 }}>
-            <Stethoscope size={22} style={{ color: '#0284c7' }} />
+            <Stethoscope size={22} style={{ color: 'var(--primary)' }} />
             Doctor Clinical Workspace & SOAP EHR
           </h2>
           <p style={{ margin: '4px 0 0 0', fontSize: 13, color: 'var(--text-muted)' }}>
@@ -694,10 +694,10 @@ export const ConsultationWorkspace: React.FC<ConsultationWorkspaceProps> = ({
       ) : (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
           {/* Patient Header Banner with Prominent Allergy Alert */}
-          <div className="card" style={{ background: '#f8fafc', borderLeft: '4px solid #0284c7', padding: 16 }}>
+          <div className="card" style={{ background: 'var(--bg-main)', borderLeft: '4px solid var(--primary)', padding: 16 }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 14 }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
-                <div style={{ width: 44, height: 44, borderRadius: 22, background: '#e0f2fe', color: '#0284c7', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 700, fontSize: 16 }}>
+                <div style={{ width: 44, height: 44, borderRadius: 22, background: 'var(--primary-soft)', color: 'var(--primary)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 700, fontSize: 16 }}>
                   {context.patient.name.charAt(0).toUpperCase()}
                 </div>
                 <div>
@@ -731,7 +731,7 @@ export const ConsultationWorkspace: React.FC<ConsultationWorkspaceProps> = ({
 
                 {/* Signed Status Badge */}
                 {isSigned && (
-                  <div style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '6px 12px', background: '#e0f2fe', color: '#0369a1', borderRadius: 6, fontSize: 12, fontWeight: 600 }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '6px 12px', background: 'var(--primary-soft)', color: 'var(--primary)', borderRadius: 6, fontSize: 12, fontWeight: 600 }}>
                     <Lock size={14} />
                     <span>Digitally Signed ({context.consultation.signedAt ? new Date(context.consultation.signedAt).toLocaleDateString() : 'Signed'})</span>
                   </div>
@@ -742,7 +742,7 @@ export const ConsultationWorkspace: React.FC<ConsultationWorkspaceProps> = ({
 
           {/* Locked Status Notice if Signed */}
           {isSigned && (
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '10px 16px', background: '#f0f9ff', border: '1px solid #bae6fd', borderRadius: 8, fontSize: 13, color: '#0369a1' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '10px 16px', background: 'var(--primary-soft)', border: '1px solid #99f6e4', borderRadius: 8, fontSize: 13, color: 'var(--primary)' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                 <Lock size={16} />
                 <span>
@@ -770,8 +770,8 @@ export const ConsultationWorkspace: React.FC<ConsultationWorkspaceProps> = ({
                 padding: '8px 16px',
                 background: 'none',
                 border: 'none',
-                borderBottom: activeTab === 'soap' ? '3px solid #0284c7' : '3px solid transparent',
-                color: activeTab === 'soap' ? '#0284c7' : 'var(--text-muted)',
+                borderBottom: activeTab === 'soap' ? '3px solid var(--primary)' : '3px solid transparent',
+                color: activeTab === 'soap' ? 'var(--primary)' : 'var(--text-muted)',
                 fontWeight: 700,
                 fontSize: 14,
                 cursor: 'pointer',
@@ -789,8 +789,8 @@ export const ConsultationWorkspace: React.FC<ConsultationWorkspaceProps> = ({
                 padding: '8px 16px',
                 background: 'none',
                 border: 'none',
-                borderBottom: activeTab === 'rx' ? '3px solid #0284c7' : '3px solid transparent',
-                color: activeTab === 'rx' ? '#0284c7' : 'var(--text-muted)',
+                borderBottom: activeTab === 'rx' ? '3px solid var(--primary)' : '3px solid transparent',
+                color: activeTab === 'rx' ? 'var(--primary)' : 'var(--text-muted)',
                 fontWeight: 700,
                 fontSize: 14,
                 cursor: 'pointer',
@@ -808,8 +808,8 @@ export const ConsultationWorkspace: React.FC<ConsultationWorkspaceProps> = ({
                 padding: '8px 16px',
                 background: 'none',
                 border: 'none',
-                borderBottom: activeTab === 'lab' ? '3px solid #0284c7' : '3px solid transparent',
-                color: activeTab === 'lab' ? '#0284c7' : 'var(--text-muted)',
+                borderBottom: activeTab === 'lab' ? '3px solid var(--primary)' : '3px solid transparent',
+                color: activeTab === 'lab' ? 'var(--primary)' : 'var(--text-muted)',
                 fontWeight: 700,
                 fontSize: 14,
                 cursor: 'pointer',
@@ -827,8 +827,8 @@ export const ConsultationWorkspace: React.FC<ConsultationWorkspaceProps> = ({
                 padding: '8px 16px',
                 background: 'none',
                 border: 'none',
-                borderBottom: activeTab === 'chart' ? '3px solid #0284c7' : '3px solid transparent',
-                color: activeTab === 'chart' ? '#0284c7' : 'var(--text-muted)',
+                borderBottom: activeTab === 'chart' ? '3px solid var(--primary)' : '3px solid transparent',
+                color: activeTab === 'chart' ? 'var(--primary)' : 'var(--text-muted)',
                 fontWeight: 700,
                 fontSize: 14,
                 cursor: 'pointer',
@@ -847,8 +847,8 @@ export const ConsultationWorkspace: React.FC<ConsultationWorkspaceProps> = ({
                   padding: '8px 16px',
                   background: 'none',
                   border: 'none',
-                  borderBottom: activeTab === 'history' ? '3px solid #0284c7' : '3px solid transparent',
-                  color: activeTab === 'history' ? '#0284c7' : 'var(--text-muted)',
+                  borderBottom: activeTab === 'history' ? '3px solid var(--primary)' : '3px solid transparent',
+                  color: activeTab === 'history' ? 'var(--primary)' : 'var(--text-muted)',
                   fontWeight: 700,
                   fontSize: 14,
                   cursor: 'pointer',
@@ -869,7 +869,7 @@ export const ConsultationWorkspace: React.FC<ConsultationWorkspaceProps> = ({
               <div className="card">
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 }}>
                   <h4 style={{ margin: 0, fontSize: 13, fontWeight: 700, textTransform: 'uppercase', color: 'var(--text-muted)', display: 'flex', alignItems: 'center', gap: 6 }}>
-                    <Activity size={16} style={{ color: '#0284c7' }} />
+                    <Activity size={16} style={{ color: 'var(--primary)' }} />
                     Objective Vitals & Triage (Auto-Calculated BMI)
                   </h4>
                   {liveBmi && bmiCategory && (
@@ -964,8 +964,8 @@ export const ConsultationWorkspace: React.FC<ConsultationWorkspaceProps> = ({
               </div>
 
               {/* S: SUBJECTIVE PANEL */}
-              <div className="card" style={{ borderLeft: '4px solid #3b82f6' }}>
-                <h4 style={{ margin: '0 0 12px 0', fontSize: 15, fontWeight: 700, color: '#1e40af' }}>
+              <div className="card" style={{ borderLeft: '4px solid var(--info)' }}>
+                <h4 style={{ margin: '0 0 12px 0', fontSize: 15, fontWeight: 700, color: 'var(--info)' }}>
                   S — Subjective (Symptoms, Chief Complaint & HPI)
                 </h4>
 
@@ -1326,7 +1326,7 @@ export const ConsultationWorkspace: React.FC<ConsultationWorkspaceProps> = ({
             <div className="card">
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14 }}>
                 <h4 style={{ margin: 0, fontSize: 14, fontWeight: 700, display: 'flex', alignItems: 'center', gap: 6 }}>
-                  <Pill size={16} style={{ color: '#0284c7' }} />
+                  <Pill size={16} style={{ color: 'var(--primary)' }} />
                   Prescribed Medications (Rx)
                 </h4>
                 {!isSigned && (
@@ -1443,7 +1443,7 @@ export const ConsultationWorkspace: React.FC<ConsultationWorkspaceProps> = ({
               <div className="card">
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14 }}>
                   <h4 style={{ margin: 0, fontSize: 14, fontWeight: 700, display: 'flex', alignItems: 'center', gap: 6 }}>
-                    <FlaskConical size={16} style={{ color: '#0284c7' }} />
+                    <FlaskConical size={16} style={{ color: 'var(--primary)' }} />
                     Order Laboratory Diagnostic Tests
                   </h4>
                   <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
@@ -1461,7 +1461,7 @@ export const ConsultationWorkspace: React.FC<ConsultationWorkspaceProps> = ({
                           fontWeight: 700,
                           cursor: 'pointer',
                           background: labPriority === p
-                            ? p === 'STAT' ? '#dc2626' : p === 'URGENT' ? '#ea580c' : '#0284c7'
+                            ? p === 'STAT' ? 'var(--danger)' : p === 'URGENT' ? 'var(--warning)' : 'var(--primary)'
                             : 'var(--bg-subtle)',
                           color: labPriority === p ? '#fff' : 'var(--text-muted)',
                         }}
@@ -1520,8 +1520,8 @@ export const ConsultationWorkspace: React.FC<ConsultationWorkspaceProps> = ({
                               style={{
                                 padding: '8px 12px',
                                 borderRadius: 6,
-                                border: isSelected ? '2px solid #0284c7' : '1px solid var(--border-color)',
-                                background: isSelected ? '#f0f9ff' : 'var(--bg-card)',
+                                border: isSelected ? '2px solid var(--primary)' : '1px solid var(--border-color)',
+                                background: isSelected ? 'var(--primary-soft)' : 'var(--bg-card)',
                                 cursor: 'pointer',
                                 display: 'flex',
                                 justifyContent: 'space-between',
@@ -1543,7 +1543,7 @@ export const ConsultationWorkspace: React.FC<ConsultationWorkspaceProps> = ({
                                 </div>
                               </div>
                               <div style={{ textAlign: 'right' }}>
-                                <div style={{ fontSize: 12, fontWeight: 700, color: '#0284c7' }}>
+                                <div style={{ fontSize: 12, fontWeight: 700, color: 'var(--primary)' }}>
                                   {test.price ? `₹${Number(test.price).toFixed(0)}` : 'Included'}
                                 </div>
                                 <input
@@ -1621,7 +1621,7 @@ export const ConsultationWorkspace: React.FC<ConsultationWorkspaceProps> = ({
                                 fontSize: 10,
                                 fontWeight: 700,
                                 background: order.priority === 'STAT' ? '#fef2f2' : order.priority === 'URGENT' ? '#fff7ed' : '#f0f9ff',
-                                color: order.priority === 'STAT' ? '#dc2626' : order.priority === 'URGENT' ? '#ea580c' : '#0284c7',
+                                color: order.priority === 'STAT' ? '#DC2626' : order.priority === 'URGENT' ? '#D97706' : '#0369A1',
                               }}
                             >
                               {order.priority}
@@ -1854,7 +1854,7 @@ export const ConsultationWorkspace: React.FC<ConsultationWorkspaceProps> = ({
           {activeTab === 'history' && context.consultation.amendments && (
             <div className="card">
               <h4 style={{ margin: '0 0 14px 0', fontSize: 14, fontWeight: 700, display: 'flex', alignItems: 'center', gap: 6 }}>
-                <History size={16} style={{ color: '#0284c7' }} />
+                <History size={16} style={{ color: 'var(--primary)' }} />
                 Permanent Clinical Amendments Audit Log
               </h4>
 
@@ -1978,7 +1978,7 @@ export const ConsultationWorkspace: React.FC<ConsultationWorkspaceProps> = ({
         }}>
           <div className="card" style={{ maxWidth: 540, width: '100%', background: '#fff', color: '#000', padding: 24 }}>
             <h3 style={{ margin: '0 0 14px 0', fontSize: 18, fontWeight: 700, display: 'flex', alignItems: 'center', gap: 8 }}>
-              <Edit3 size={20} style={{ color: '#0284c7' }} />
+              <Edit3 size={20} style={{ color: 'var(--primary)' }} />
               Amend Signed Clinical Note
             </h3>
             <p style={{ margin: '0 0 16px 0', fontSize: 13, color: '#64748b' }}>
@@ -2062,7 +2062,7 @@ export const ConsultationWorkspace: React.FC<ConsultationWorkspaceProps> = ({
           <div className="card" style={{ maxWidth: 660, width: '100%', background: '#fff', color: '#000', padding: 32, maxHeight: '90vh', overflowY: 'auto' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', borderBottom: '2px solid #000', paddingBottom: 16, marginBottom: 16 }}>
               <div>
-                <h2 style={{ margin: 0, fontSize: 24, fontWeight: 800, color: '#0284c7' }}>MEDORA CLINIC</h2>
+                <h2 style={{ margin: 0, fontSize: 24, fontWeight: 800, color: 'var(--primary)' }}>MEDORA CLINIC</h2>
                 <p style={{ margin: 0, fontSize: 13, color: '#475569' }}>Outpatient Clinical Consultation Summary</p>
               </div>
               <div style={{ textAlign: 'right' }}>

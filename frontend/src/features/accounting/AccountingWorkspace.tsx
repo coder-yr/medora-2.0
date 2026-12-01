@@ -551,7 +551,7 @@ export function AccountingWorkspace({ token }: AccountingWorkspaceProps) {
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 20 }}>
         <div>
           <h2 style={{ fontSize: 20, fontWeight: 700, margin: 0, display: 'flex', alignItems: 'center', gap: 10 }}>
-            <BookOpen size={24} style={{ color: '#0284c7' }} /> General Accounting & Double-Entry Ledger
+            <BookOpen size={24} style={{ color: 'var(--primary)' }} /> General Accounting & Double-Entry Ledger
           </h2>
           <p style={{ fontSize: 13, color: 'var(--text-muted)', margin: '4px 0 0 0' }}>
             Chart of Accounts, Journal Entries, Expense Lifecycle & Financial Statements
@@ -658,12 +658,12 @@ export function AccountingWorkspace({ token }: AccountingWorkspaceProps) {
               </h3>
             </div>
 
-            <div style={{ background: '#f0f9ff', border: '1px solid #bae6fd', padding: 16, borderRadius: 8 }}>
+            <div style={{ background: 'var(--primary-soft)', border: '1px solid #99f6e4', padding: 16, borderRadius: 8 }}>
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-                <span style={{ fontSize: 13, color: '#075985', fontWeight: 600 }}>Net Operating Surplus</span>
-                <IndianRupee size={20} style={{ color: '#0284c7' }} />
+                <span style={{ fontSize: 13, color: 'var(--primary)', fontWeight: 600 }}>Net Operating Surplus</span>
+                <IndianRupee size={20} style={{ color: 'var(--primary)' }} />
               </div>
-              <h3 style={{ fontSize: 24, margin: '8px 0 0 0', color: '#0c4a6e' }}>
+              <h3 style={{ fontSize: 24, margin: '8px 0 0 0', color: 'var(--text-main)' }}>
                 ₹{metrics.netSurplusMonth.toLocaleString()}
               </h3>
             </div>
@@ -740,7 +740,7 @@ export function AccountingWorkspace({ token }: AccountingWorkspaceProps) {
                   {metrics.recentJournals && metrics.recentJournals.length > 0 ? (
                     metrics.recentJournals.map((j) => (
                       <tr key={j.id}>
-                        <td style={{ fontWeight: 600, color: '#0284c7' }}>{j.journalNumber}</td>
+                        <td style={{ fontWeight: 600, color: 'var(--primary)' }}>{j.journalNumber}</td>
                         <td>{new Date(j.accountingDate).toLocaleDateString()}</td>
                         <td>{j.description}</td>
                         <td>
@@ -837,7 +837,7 @@ export function AccountingWorkspace({ token }: AccountingWorkspaceProps) {
               <tbody>
                 {accounts.map((acc) => (
                   <tr key={acc.id}>
-                    <td style={{ fontWeight: 700, fontFamily: 'monospace', color: '#0284c7' }}>{acc.accountCode}</td>
+                    <td style={{ fontWeight: 700, fontFamily: 'monospace', color: 'var(--primary)' }}>{acc.accountCode}</td>
                     <td style={{ fontWeight: 600 }}>{acc.accountName}</td>
                     <td>
                       <span
@@ -956,7 +956,7 @@ export function AccountingWorkspace({ token }: AccountingWorkspaceProps) {
               <tbody>
                 {journals.map((j) => (
                   <tr key={j.id}>
-                    <td style={{ fontWeight: 700, color: '#0284c7' }}>{j.journalNumber}</td>
+                    <td style={{ fontWeight: 700, color: 'var(--primary)' }}>{j.journalNumber}</td>
                     <td>{new Date(j.accountingDate).toLocaleDateString()}</td>
                     <td>{j.description}</td>
                     <td>
@@ -1059,7 +1059,7 @@ export function AccountingWorkspace({ token }: AccountingWorkspaceProps) {
               <tbody>
                 {expenses.map((exp) => (
                   <tr key={exp.id}>
-                    <td style={{ fontWeight: 700, color: '#0284c7' }}>{exp.expenseNumber}</td>
+                    <td style={{ fontWeight: 700, color: 'var(--primary)' }}>{exp.expenseNumber}</td>
                     <td>{new Date(exp.expenseDate).toLocaleDateString()}</td>
                     <td>{exp.category?.name}</td>
                     <td>{exp.description}</td>
@@ -1229,10 +1229,10 @@ export function AccountingWorkspace({ token }: AccountingWorkspaceProps) {
                   ))}
                   <tr style={{ background: '#f8fafc', fontWeight: 700 }}>
                     <td colSpan={3}>TOTAL EQUILIBRIUM</td>
-                    <td style={{ textAlign: 'right', color: '#0284c7' }}>
+                    <td style={{ textAlign: 'right', color: 'var(--primary)' }}>
                       ₹{trialBalance.totalDebitSum.toLocaleString()}
                     </td>
-                    <td style={{ textAlign: 'right', color: '#0284c7' }}>
+                    <td style={{ textAlign: 'right', color: 'var(--primary)' }}>
                       ₹{trialBalance.totalCreditSum.toLocaleString()}
                     </td>
                   </tr>
@@ -1315,14 +1315,14 @@ export function AccountingWorkspace({ token }: AccountingWorkspaceProps) {
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 20 }}>
                 {/* Assets */}
                 <div style={{ border: '1px solid #e2e8f0', borderRadius: 8, padding: 16 }}>
-                  <h4 style={{ fontSize: 15, fontWeight: 600, color: '#0284c7', marginBottom: 12 }}>Total Assets</h4>
+                  <h4 style={{ fontSize: 15, fontWeight: 600, color: 'var(--primary)', marginBottom: 12 }}>Total Assets</h4>
                   {balanceSheet.assets.map((a) => (
                     <div key={a.accountCode} style={{ display: 'flex', justifyContent: 'space-between', padding: '6px 0', borderBottom: '1px solid #f1f5f9' }}>
                       <span>{a.accountCode} - {a.accountName}</span>
                       <span style={{ fontWeight: 600 }}>₹{a.amount.toLocaleString()}</span>
                     </div>
                   ))}
-                  <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: 12, fontWeight: 700, color: '#0284c7' }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: 12, fontWeight: 700, color: 'var(--primary)' }}>
                     <span>Total Assets</span>
                     <span>₹{balanceSheet.totalAssets.toLocaleString()}</span>
                   </div>
@@ -1405,7 +1405,7 @@ export function AccountingWorkspace({ token }: AccountingWorkspaceProps) {
                       {generalLedger.entries.map((entry) => (
                         <tr key={entry.id}>
                           <td>{entry.accountingDate}</td>
-                          <td style={{ color: '#0284c7', fontWeight: 600 }}>{entry.journalNumber}</td>
+                          <td style={{ color: 'var(--primary)', fontWeight: 600 }}>{entry.journalNumber}</td>
                           <td>{entry.narration}</td>
                           <td style={{ textAlign: 'right' }}>{entry.debit > 0 ? entry.debit.toLocaleString() : '-'}</td>
                           <td style={{ textAlign: 'right' }}>{entry.credit > 0 ? entry.credit.toLocaleString() : '-'}</td>

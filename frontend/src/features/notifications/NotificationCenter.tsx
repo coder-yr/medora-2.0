@@ -319,8 +319,8 @@ export const NotificationCenter: React.FC<NotificationCenterProps> = ({
                   background: 'none',
                   border: 'none',
                   cursor: 'pointer',
-                  color: '#2563eb',
-                  fontWeight: 500,
+                  color: 'var(--primary)',
+                  fontWeight: 600,
                   display: 'flex',
                   alignItems: 'center',
                   gap: 4,
@@ -335,8 +335,8 @@ export const NotificationCenter: React.FC<NotificationCenterProps> = ({
             <div
               style={{
                 padding: '6px 16px',
-                background: '#dcfce7',
-                color: '#15803d',
+                background: 'var(--success-soft)',
+                color: 'var(--success)',
                 fontSize: 12,
                 fontWeight: 500,
               }}
@@ -348,12 +348,12 @@ export const NotificationCenter: React.FC<NotificationCenterProps> = ({
           {/* Notification List */}
           <div style={{ overflowY: 'auto', flex: 1, maxHeight: 380 }}>
             {loading ? (
-              <div style={{ padding: 24, textAlign: 'center', color: '#9ca3af', fontSize: 13 }}>
+              <div style={{ padding: 24, textAlign: 'center', color: 'var(--text-muted)', fontSize: 13 }}>
                 Loading notifications...
               </div>
             ) : notifications.length === 0 ? (
-              <div style={{ padding: 32, textAlign: 'center', color: '#9ca3af', fontSize: 13 }}>
-                <CheckCircle size={28} style={{ margin: '0 auto 8px', color: '#10b981' }} />
+              <div style={{ padding: 32, textAlign: 'center', color: 'var(--text-muted)', fontSize: 13 }}>
+                <CheckCircle size={28} style={{ margin: '0 auto 8px', color: 'var(--success)' }} />
                 <p style={{ margin: 0 }}>You are all caught up!</p>
               </div>
             ) : (
@@ -362,8 +362,8 @@ export const NotificationCenter: React.FC<NotificationCenterProps> = ({
                   key={item.recipientId}
                   style={{
                     padding: '12px 16px',
-                    borderBottom: '1px solid #f3f4f6',
-                    background: item.isRead ? '#ffffff' : '#f0f9ff',
+                    borderBottom: '1px solid var(--border-color)',
+                    background: item.isRead ? 'var(--bg-card)' : 'var(--primary-soft)',
                     display: 'flex',
                     flexDirection: 'column',
                     gap: 4,
@@ -562,11 +562,11 @@ export const NotificationCenter: React.FC<NotificationCenterProps> = ({
                   disabled={prefSaving}
                   style={{
                     padding: '8px 16px',
-                    borderRadius: 6,
+                    borderRadius: 8,
                     border: 'none',
-                    background: '#2563eb',
+                    background: 'var(--primary)',
                     color: '#ffffff',
-                    fontWeight: 500,
+                    fontWeight: 600,
                     cursor: 'pointer',
                     fontSize: 13,
                   }}

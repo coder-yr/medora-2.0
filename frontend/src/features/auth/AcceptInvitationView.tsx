@@ -142,7 +142,7 @@ export const AcceptInvitationView: React.FC = () => {
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
-        background: 'radial-gradient(ellipse at 15% 15%, #e0f2fe 0%, #f0fdf4 35%, #f8fafc 85%)',
+        background: 'var(--bg-main)',
         padding: '24px 16px',
         fontFamily: 'inherit',
       }}
@@ -152,11 +152,11 @@ export const AcceptInvitationView: React.FC = () => {
         style={{
           maxWidth: 480,
           width: '100%',
-          background: '#ffffff',
-          borderRadius: 16,
+          background: 'var(--bg-card)',
+          borderRadius: 12,
           padding: 32,
-          boxShadow: '0 10px 25px -5px rgba(15, 23, 42, 0.08)',
-          border: '1px solid #e2e8f0',
+          boxShadow: 'var(--shadow-sm)',
+          border: '1px solid var(--border-color)',
         }}
       >
         <div style={{ textAlign: 'center', marginBottom: 20 }}>
@@ -165,8 +165,8 @@ export const AcceptInvitationView: React.FC = () => {
               width: 54,
               height: 54,
               borderRadius: '50%',
-              background: '#e0e7ff',
-              color: '#4338ca',
+              background: 'var(--primary-soft)',
+              color: 'var(--primary)',
               display: 'inline-flex',
               alignItems: 'center',
               justifyContent: 'center',
@@ -275,13 +275,13 @@ export const AcceptInvitationView: React.FC = () => {
               </div>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 6 }}>
                 <span style={{ color: '#64748b', fontSize: 12 }}>Assigned Role:</span>
-                <span className="badge badge-primary" style={{ fontSize: 11.5, background: '#0284c7', color: '#fff', padding: '3px 8px', borderRadius: 6, fontWeight: 700 }}>
+                <span className="badge badge-primary" style={{ fontSize: 11.5, background: 'var(--primary)', color: '#fff', padding: '3px 8px', borderRadius: 6, fontWeight: 700 }}>
                   {invitation.role}
                 </span>
               </div>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                <span style={{ color: '#64748b', fontSize: 12 }}>Invited Email:</span>
-                <code style={{ fontSize: 12, color: '#0369a1', fontWeight: 600, background: '#e0f2fe', padding: '2px 6px', borderRadius: 4 }}>
+                <span style={{ color: 'var(--text-muted)', fontSize: 12 }}>Invited Email:</span>
+                <code style={{ fontSize: 12, color: 'var(--primary)', fontWeight: 600, background: 'var(--primary-soft)', padding: '2px 6px', borderRadius: 4 }}>
                   {invitation.email}
                 </code>
               </div>
