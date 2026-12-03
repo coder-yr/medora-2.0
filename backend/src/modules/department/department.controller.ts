@@ -12,6 +12,8 @@ import {
 } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiParam, ApiResponse, ApiTags } from '@nestjs/swagger';
 import { HospitalPermission } from '../../common/constants/permissions.enum';
+import { MODULE_KEYS } from '../../common/constants/edition-modules';
+import { RequireEntitlement } from '../../common/decorators/entitlement.decorator';
 import { RequirePermissions } from '../../common/decorators/permissions.decorator';
 import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard';
 import { PermissionsGuard } from '../../common/guards/permissions.guard';
@@ -28,6 +30,7 @@ import { UpdateDepartmentDto } from './dto/update-department.dto';
 @ApiTags('Departments')
 @ApiBearerAuth('JWT')
 @UseGuards(JwtAuthGuard, PermissionsGuard)
+@RequireEntitlement(MODULE_KEYS.DEPARTMENTS)
 @Controller('departments')
 export class DepartmentController {
   constructor(private readonly departmentService: DepartmentService) {}

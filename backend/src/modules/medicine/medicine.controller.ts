@@ -21,6 +21,8 @@ import {
   ApiTags,
 } from '@nestjs/swagger';
 import { HospitalPermission } from '../../common/constants/permissions.enum';
+import { MODULE_KEYS } from '../../common/constants/edition-modules';
+import { RequireEntitlement } from '../../common/decorators/entitlement.decorator';
 import { RequirePermissions } from '../../common/decorators/permissions.decorator';
 import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard';
 import { PermissionsGuard } from '../../common/guards/permissions.guard';
@@ -44,6 +46,7 @@ import {
 @ApiTags('Medicine Catalogue')
 @ApiBearerAuth()
 @UseGuards(JwtAuthGuard, RolesGuard, PermissionsGuard)
+@RequireEntitlement(MODULE_KEYS.MEDICINES)
 @Controller('medicines')
 export class MedicineController {
   constructor(private readonly medicineService: MedicineService) {}

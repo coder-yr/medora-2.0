@@ -14,6 +14,7 @@ import {
 import { UpdateOrganizationDto } from './dto/update-organization.dto';
 import { UpdateOrganizationSettingsDto } from './dto/update-organization-settings.dto';
 import { UpdateOnboardingDto } from './dto/update-onboarding.dto';
+import { resolveEnabledModules } from '../../common/constants/edition-modules';
 
 @Injectable()
 export class OrganizationService {
@@ -138,8 +139,8 @@ export class OrganizationService {
           defaultCurrency: dto.defaultCurrency ? dto.defaultCurrency.trim() : 'INR',
           dateFormat: 'YYYY-MM-DD',
           timeFormat: 'HH:mm',
-          primaryColor: '#0284c7',
-          secondaryColor: '#0f172a',
+          primaryColor: '#0F766E',
+          secondaryColor: '#0F172A',
           updatedById: creatorUserId ? BigInt(creatorUserId) : null,
         },
       });
@@ -200,9 +201,15 @@ export class OrganizationService {
    */
   async getSettings(organizationId: bigint | string) {
     const orgId = typeof organizationId === 'bigint' ? organizationId : BigInt(organizationId);
-    const settings = await this.prisma.organizationSettings.findUnique({
-      where: { organizationId: orgId },
-    });
+    const [settings, org] = await Promise.all([
+      this.prisma.organizationSettings.findUnique({
+        where: { organizationId: orgId },
+      }),
+      this.prisma.organization.findUnique({
+        where: { id: orgId },
+        select: { edition: true },
+      }),
+    ]);
 
     if (!settings) {
       throw new NotFoundException(`Settings for organization #${organizationId} not found.`);
@@ -230,7 +237,7 @@ export class OrganizationService {
       receiptHeader: settings.receiptHeader,
       receiptFooter: settings.receiptFooter,
       invoiceFooter: settings.invoiceFooter,
-      enabledModules: settings.enabledModules,
+      enabledModules: resolveEnabledModules(org?.edition, settings.enabledModules),
     };
   }
 

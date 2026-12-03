@@ -85,8 +85,9 @@ export const StaffManagementWorkspace: React.FC = () => {
 
   const ALLOWED_STAFF_ROLES = [
     'Doctor',
-    'Nurse',
     'Receptionist',
+    'Assistant',
+    'Nurse',
     'Pharmacist',
     'Laboratorist',
     'Radiologist',

@@ -115,6 +115,7 @@ export class AnalyticsController {
   @Get('follow-ups')
   @ProtectClinicalAccess()
   @RequirePermissions(HospitalPermission.DASHBOARD_VIEW)
+  @RequireEntitlement('follow_ups')
   @ApiOperation({ summary: 'Clinical follow-up completion & notification delivery analytics' })
   async getFollowUpAnalytics(
     @CurrentUser() user: AuthUser,

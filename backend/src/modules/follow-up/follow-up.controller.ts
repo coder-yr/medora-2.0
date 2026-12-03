@@ -14,6 +14,8 @@ import { ApiTags, ApiBearerAuth, ApiOperation, ApiResponse, ApiParam } from '@ne
 import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard';
 import { PermissionsGuard } from '../../common/guards/permissions.guard';
 import { RequirePermissions } from '../../common/decorators/permissions.decorator';
+import { RequireEntitlement } from '../../common/decorators/entitlement.decorator';
+import { MODULE_KEYS } from '../../common/constants/edition-modules';
 import { BranchAccessGuard } from '../../common/guards/branch-access.guard';
 import { CurrentUser } from '../../common/decorators/current-user.decorator';
 import { HospitalPermission } from '../../common/constants/permissions.enum';
@@ -30,6 +32,7 @@ import {
 @ApiTags('Clinical Follow-ups')
 @ApiBearerAuth()
 @UseGuards(JwtAuthGuard, PermissionsGuard, BranchAccessGuard)
+@RequireEntitlement(MODULE_KEYS.FOLLOW_UPS)
 @Controller('follow-ups')
 export class FollowUpController {
   constructor(private readonly service: FollowUpService) {}

@@ -328,6 +328,31 @@ describe('PatientService (Legacy Business Rule Parity)', () => {
     expect(nextId).toBe('000001');
   });
 
+  it('Clinic Edition P2-3: generates isolated per-clinic MRNs when BranchDocumentSequence is present', async () => {
+    mockPrisma.hospitalBranch = {
+      findUnique: jest.fn().mockResolvedValue({
+        id: BigInt(7),
+        code: 'BLP',
+        settings: { mrnPrefix: 'BLP-' },
+      }),
+    };
+    mockPrisma.$transaction = jest.fn(async (cb: any) =>
+      cb({
+        $executeRaw: jest.fn().mockResolvedValue(1),
+        branchDocumentSequence: {
+          upsert: jest.fn().mockResolvedValue({ sequenceNum: 12 }),
+        },
+      }),
+    );
+    mockPrisma.branchDocumentSequence = { upsert: jest.fn() };
+
+    const mrn = await service.nextPatientId(BigInt(7));
+    expect(mrn).toBe('BLP-00012');
+    delete mockPrisma.hospitalBranch;
+    delete mockPrisma.$transaction;
+    delete mockPrisma.branchDocumentSequence;
+  });
+
   it('Rule 11: BigInt fields are serialized as strings on all response paths', async () => {
     const created = await service.create({
       name: 'Serial Test',

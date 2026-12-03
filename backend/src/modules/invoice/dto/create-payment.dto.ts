@@ -10,6 +10,7 @@ import {
 
 export const PAYMENT_METHODS = [
   'Cash',
+  'UPI',
   'Card',
   'Bank transfer',
   'Cheque',
@@ -48,6 +49,16 @@ export class CreatePaymentDto {
   @IsString()
   @MaxLength(120)
   reference?: string;
+
+  @ApiPropertyOptional({
+    description: 'Optional UPI UTR / VPA transaction reference when paying via UPI',
+    example: '432819048219',
+    maxLength: 120,
+  })
+  @IsOptional()
+  @IsString()
+  @MaxLength(120)
+  upiReference?: string;
 
   @ApiPropertyOptional({
     description: 'Payment transaction timestamp or date (YYYY-MM-DD)',

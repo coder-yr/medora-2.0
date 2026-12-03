@@ -7,6 +7,7 @@ services:
     container_name: medora-postgres
     restart: unless-stopped
     environment:
+      TZ: Asia/Kolkata
       POSTGRES_DB: ${POSTGRES_DB:-medora}
       POSTGRES_USER: ${POSTGRES_USER:-medora}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-medora_secret}
@@ -30,6 +31,7 @@ services:
       postgres:
         condition: service_healthy
     environment:
+      TZ: Asia/Kolkata
       NODE_ENV: production
       PORT: 3000
       DATABASE_URL: postgresql://${POSTGRES_USER:-medora}:${POSTGRES_PASSWORD:-medora_secret}@postgres:5432/${POSTGRES_DB:-medora}?schema=public

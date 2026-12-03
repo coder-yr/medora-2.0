@@ -170,7 +170,7 @@ export class PatientSettlementDto {
   @ApiProperty({
     description: 'Payment method',
     example: 'Cash',
-    enum: ['Cash', 'Bank transfer', 'Card', 'Cheque', 'Online'],
+    enum: ['Cash', 'UPI', 'Bank transfer', 'Card', 'Cheque', 'Online'],
   })
   @IsString()
   method!: string;

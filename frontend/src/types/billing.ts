@@ -29,6 +29,7 @@ export interface InvoicePayment {
   amount: string | number;
   method?: string | null;
   reference?: string | null;
+  upiReference?: string | null;
   paidAt?: string | null;
   receivedBy?: string | null;
   createdAt?: string | null;
@@ -36,6 +37,7 @@ export interface InvoicePayment {
 
 export interface Invoice {
   id: string;
+  invoiceNumber?: string | null;
   patientId: string;
   doctorId?: string | null;
   referringDoctorId?: string | null;
@@ -84,6 +86,7 @@ export interface CreatePaymentDto {
   amount: number;
   method?: string;
   reference?: string;
+  upiReference?: string;
   date?: string;
 }
 

@@ -42,6 +42,14 @@ export class UserProfileDto {
   @ApiProperty({ example: 'ACTIVE', nullable: true, required: false })
   organizationStatus?: string | null;
 
+  @ApiProperty({ type: Object, nullable: true, required: false })
+  organization?: {
+    id: string;
+    name: string;
+    edition: string;
+    enabledModules: string[];
+  } | null;
+
   @ApiProperty({ type: [Object], required: false })
   organizations?: Array<{
     id: string;

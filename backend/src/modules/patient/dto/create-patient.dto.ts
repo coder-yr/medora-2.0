@@ -1,5 +1,6 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import {
+  Allow,
   IsBoolean,
   IsEmail,
   IsIn,
@@ -39,7 +40,7 @@ export class CreatePatientDto {
   @MaxLength(100)
   email?: string;
 
-  @ApiPropertyOptional({ example: '03001234567' })
+  @ApiPropertyOptional({ example: '+91 98204 11220' })
   @IsOptional()
   @IsString()
   @MaxLength(100)
@@ -58,6 +59,14 @@ export class CreatePatientDto {
   @IsOptional()
   @IsString()
   birthdate?: string;
+
+  @ApiPropertyOptional({
+    example: '34',
+    description: 'Optional direct age in years for fast walk-in registration when birthdate is unknown',
+  })
+  @IsOptional()
+  @Allow()
+  age?: string | number;
 
   @ApiPropertyOptional({ example: 'female', enum: SEXES })
   @IsOptional()
@@ -82,13 +91,21 @@ export class CreatePatientDto {
 
   @ApiPropertyOptional({
     example: '35201-1234567-1',
-    description: '13-digit Pakistani CNIC number (written as 12345-1234567-1 or 13 digits)',
+    description: 'Legacy national identifier (optional)',
   })
   @IsOptional()
-  @Matches(/^\d{5}-?\d{7}-?\d$/, {
-    message: 'A CNIC must be 13 digits, formatted as 12345-1234567-1',
-  })
+  @IsString()
+  @MaxLength(50)
   cnic?: string;
+
+  @ApiPropertyOptional({
+    example: 'asha.patil@abdm',
+    description: 'Optional ABHA address (India Ayushman Bharat Digital Mission)',
+  })
+  @IsOptional()
+  @IsString()
+  @MaxLength(120)
+  abhaAddress?: string;
 
   @ApiPropertyOptional({ example: 'Father' })
   @IsOptional()

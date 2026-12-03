@@ -10,33 +10,58 @@ import {
   ROLE_DEPARTMENT_META,
 } from './NavigationConfig';
 
+export interface NavigationResolutionOptions {
+  organizationEdition?: string;
+  enabledModules?: string[];
+  organizationName?: string;
+}
+
 /**
- * Checks if a user has sufficient permissions for a navigation item.
+ * Checks if a user has sufficient permissions AND module entitlement for a navigation item.
  * Super Admin has full global access to all navigation items.
- * All other roles require all permissions in `requiredPermissions` OR any permission in `requiredAnyPermissions`.
+ * All other roles require all permissions in `requiredPermissions` OR any permission in `requiredAnyPermissions`,
+ * plus the backing organization module when `enabledModules` is provided.
  */
 export function canAccessItem(
-  item: NavigationItem | RoleNavigationItem,
+  item: NavigationItem | RoleNavigationItem | RoleQuickAction,
   userPermissions: string[] = [],
   userRole = '',
+  options?: NavigationResolutionOptions,
 ): boolean {
   if (userRole === 'Super Admin') return true;
 
   // Unconfigured or empty roles have no access to protected navigation items
   if (!userRole || userRole === 'Unconfigured') return false;
 
+  const isClinic = (options?.organizationEdition || '').toUpperCase() === 'CLINIC';
+  if (isClinic && 'clinicHidden' in item && item.clinicHidden) {
+    return false;
+  }
+
+  if (
+    'requiredModule' in item &&
+    item.requiredModule &&
+    Array.isArray(options?.enabledModules)
+  ) {
+    if (!options.enabledModules.includes(item.requiredModule)) {
+      return false;
+    }
+  }
+
   const permissionsSet = new Set(userPermissions.map((p) => p.toLowerCase()));
 
-  // Check required permissions (all must match if specified)
-  if (item.requiredPermissions && item.requiredPermissions.length > 0) {
+  if ('requiredPermission' in item && item.requiredPermission) {
+    return permissionsSet.has(item.requiredPermission.toLowerCase());
+  }
+
+  if ('requiredPermissions' in item && item.requiredPermissions && item.requiredPermissions.length > 0) {
     const hasAll = item.requiredPermissions.every((p) =>
       permissionsSet.has(p.toLowerCase()),
     );
     if (!hasAll) return false;
   }
 
-  // Check requiredAnyPermissions (at least one must match if specified)
-  if (item.requiredAnyPermissions && item.requiredAnyPermissions.length > 0) {
+  if ('requiredAnyPermissions' in item && item.requiredAnyPermissions && item.requiredAnyPermissions.length > 0) {
     const hasAny = item.requiredAnyPermissions.some((p) =>
       permissionsSet.has(p.toLowerCase()),
     );
@@ -47,14 +72,21 @@ export function canAccessItem(
 }
 
 /**
- * Filter list of navigation items based on user role and permissions.
+ * Filter list of navigation items based on user role, permissions, and enabled modules.
  */
 export function filterNavItems(
   items: NavigationItem[],
   userPermissions: string[] = [],
   userRole = '',
+  options?: NavigationResolutionOptions,
 ): NavigationItem[] {
-  return items.filter((item) => canAccessItem(item, userPermissions, userRole));
+  const isClinic = (options?.organizationEdition || '').toUpperCase() === 'CLINIC';
+  return items
+    .filter((item) => canAccessItem(item, userPermissions, userRole, options))
+    .map((item) => ({
+      ...item,
+      label: isClinic && item.clinicLabel ? item.clinicLabel : item.label,
+    }));
 }
 
 /**
@@ -80,19 +112,26 @@ export function groupNavItemsByCategory(
 }
 
 /**
- * Resolves the role-specific navigation sections and items tailored to the user's role.
- * Filters out items for which the user lacks backend-issued permissions.
+ * Resolves the role-specific navigation sections and items tailored to the user's role and edition.
+ * Filters out items for which the user lacks backend-issued permissions or organization module entitlement.
  */
 export function getRoleNavigation(
   userRole: string,
   userPermissions: string[] = [],
+  options?: NavigationResolutionOptions,
 ): RoleNavigationSection[] {
+  const isClinic = (options?.organizationEdition || '').toUpperCase() === 'CLINIC';
   const sections = ROLE_NAVIGATION_CONFIG[userRole] || ROLE_NAVIGATION_CONFIG['Hospital Admin'] || [];
 
   return sections
     .map((section) => ({
-      title: section.title,
-      items: section.items.filter((item) => canAccessItem(item, userPermissions, userRole)),
+      title: isClinic && section.clinicTitle ? section.clinicTitle : section.title,
+      items: section.items
+        .filter((item) => canAccessItem(item, userPermissions, userRole, options))
+        .map((item) => ({
+          ...item,
+          label: isClinic && item.clinicLabel ? item.clinicLabel : item.label,
+        })),
     }))
     .filter((section) => section.items.length > 0);
 }
@@ -103,27 +142,39 @@ export function getRoleNavigation(
 export function getRoleQuickActions(
   userRole: string,
   userPermissions: string[] = [],
+  options?: NavigationResolutionOptions,
 ): RoleQuickAction[] {
+  const isClinic = (options?.organizationEdition || '').toUpperCase() === 'CLINIC';
   const actions = ROLE_QUICK_ACTIONS[userRole] || ROLE_QUICK_ACTIONS['Hospital Admin'] || [];
   if (userRole === 'Super Admin') return actions;
 
-  const permsSet = new Set(userPermissions.map((p) => p.toLowerCase()));
-  return actions.filter((action) => {
-    if (!action.requiredPermission) return true;
-    return permsSet.has(action.requiredPermission.toLowerCase());
-  });
+  return actions
+    .filter((action) => canAccessItem(action, userPermissions, userRole, options))
+    .map((action) => ({
+      ...action,
+      label: isClinic && action.clinicLabel ? action.clinicLabel : action.label,
+    }));
 }
 
 /**
- * Retrieves department title badge and subtitle description for the active persona.
+ * Retrieves department title badge and subtitle description for the active persona and edition.
  */
-export function getRoleDepartmentMeta(userRole: string): RoleDepartmentMeta {
-  return (
-    ROLE_DEPARTMENT_META[userRole] || {
-      badge: 'HEALTHCARE CORE',
-      subtext: 'Hospital Clinical System',
-    }
-  );
+export function getRoleDepartmentMeta(
+  userRole: string,
+  organizationEdition?: string,
+  organizationName?: string,
+): RoleDepartmentMeta {
+  const base = ROLE_DEPARTMENT_META[userRole] || {
+    badge: 'HEALTHCARE CORE',
+    subtext: 'Hospital Clinical System',
+  };
+  if ((organizationEdition || '').toUpperCase() === 'CLINIC' && userRole !== 'Super Admin') {
+    return {
+      badge: 'MEDORA CLINIC',
+      subtext: organizationName || base.subtext,
+    };
+  }
+  return base;
 }
 
 /**

@@ -8,6 +8,8 @@ import {
 import type { Patient } from '@prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
 import { BranchAuthorizationService } from '../../common/services/branch-authorization.service';
+import { getClinicDateString } from '../../common/utils/clinic-date.util';
+import { normalizePhoneDigits } from '../../common/utils/phone-normalize.util';
 import { AuthUser } from '../../common/types/auth-user.interface';
 import { CreatePatientDto } from './dto/create-patient.dto';
 import { PatientQueryDto } from './dto/patient-query.dto';
@@ -32,7 +34,7 @@ export class PatientService {
   constructor(
     private readonly prisma: PrismaService,
     @Optional() private readonly branchAuth?: BranchAuthorizationService,
-  ) {}
+  ) { }
 
   /**
    * Derives exact completed age in years from birthdate string.
@@ -75,11 +77,54 @@ export class PatientService {
   }
 
   /**
-   * Generates the next atomic sequential 6-digit patient ID.
-   * Derived from a PostgreSQL database sequence, guaranteeing durability across restarts
-   * and ensuring that deleting records (including the highest-numbered) never reuses an MRN.
+   * Generates the next atomic sequential patient MRN.
+   * When a valid branchId and BranchDocumentSequence model are present, isolates sequences
+   * per clinic/branch (`{BRANCH_CODE}-00001`). Falls back cleanly to legacy global 6-digit
+   * sequence (`000001`) when unassigned or in legacy test contexts.
    */
-  async nextPatientId(): Promise<string> {
+  async nextPatientId(branchId?: bigint | null): Promise<string> {
+    if (
+      branchId &&
+      typeof (this.prisma as any).branchDocumentSequence?.upsert === 'function' &&
+      typeof (this.prisma as any).hospitalBranch?.findUnique === 'function'
+    ) {
+      const branch = await (this.prisma as any).hospitalBranch.findUnique({
+        where: { id: branchId },
+        include: { settings: true },
+      });
+      if (branch) {
+        const year = Number(getClinicDateString().slice(0, 4)) || new Date().getFullYear();
+        const rawPrefix = branch.settings?.mrnPrefix || `${branch.code || `CLN${branchId}`}-`;
+        const nextSeq = await (this.prisma as any).$transaction(async (tx: any) => {
+          if (typeof tx.$executeRaw === 'function') {
+            const lockKey = `MRN_${branchId}_${year}`;
+            await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${lockKey}))`;
+          }
+          const updated = await tx.branchDocumentSequence.upsert({
+            where: {
+              branchId_docType_year: {
+                branchId,
+                docType: 'MRN',
+                year,
+              },
+            },
+            update: {
+              sequenceNum: { increment: 1 },
+            },
+            create: {
+              branchId,
+              docType: 'MRN',
+              year,
+              sequenceNum: 1,
+            },
+          });
+          return updated.sequenceNum;
+        });
+
+        return `${rawPrefix}${String(nextSeq).padStart(5, '0')}`;
+      }
+    }
+
     await this.prisma.$executeRaw`
       CREATE SEQUENCE IF NOT EXISTS patient_mrn_seq START WITH 1;
     `;
@@ -115,6 +160,7 @@ export class PatientService {
     const limit = Math.max(1, Math.min(100, query.limit || 25));
     const skip = (page - 1) * limit;
     const term = (query.q || '').trim();
+    const normalizedTerm = normalizePhoneDigits(term);
 
     let branchFilter: any = {};
     if (user && this.branchAuth && !this.branchAuth.isGlobalAdmin(user)) {
@@ -136,15 +182,19 @@ export class PatientService {
       ...branchFilter,
       ...(term
         ? {
-            OR: [
-              { name: { contains: term, mode: 'insensitive' as const } },
-              { patientId: { contains: term, mode: 'insensitive' as const } },
-              { cnic: { contains: term, mode: 'insensitive' as const } },
-              { oldMrn: { contains: term, mode: 'insensitive' as const } },
-              { phone: { contains: term, mode: 'insensitive' as const } },
-              { email: { contains: term, mode: 'insensitive' as const } },
-            ],
-          }
+          OR: [
+            { name: { contains: term, mode: 'insensitive' as const } },
+            { patientId: { contains: term, mode: 'insensitive' as const } },
+            { cnic: { contains: term, mode: 'insensitive' as const } },
+            { abhaAddress: { contains: term, mode: 'insensitive' as const } },
+            { oldMrn: { contains: term, mode: 'insensitive' as const } },
+            { phone: { contains: term, mode: 'insensitive' as const } },
+            ...(normalizedTerm && normalizedTerm.length >= 4
+              ? [{ normalizedPhone: { contains: normalizedTerm } }]
+              : []),
+            { email: { contains: term, mode: 'insensitive' as const } },
+          ],
+        }
         : {}),
     };
 
@@ -227,12 +277,18 @@ export class PatientService {
       targetBranchId = BigInt(user.branchId);
     }
 
-    const patientId = await this.nextPatientId();
-    const age = this.deriveAge(dto.birthdate);
+    const patientId = await this.nextPatientId(targetBranchId);
+    const age = dto.birthdate?.trim()
+      ? this.deriveAge(dto.birthdate)
+      : dto.age !== undefined && dto.age !== null
+        ? String(dto.age).trim()
+        : '';
     const cnic = this.formatCnic(dto.cnic);
     const now = new Date();
-    const addDate = now.toISOString().slice(0, 10);
+    const addDate = getClinicDateString(now);
     const registrationTime = now.toISOString();
+    const rawPhone = dto.phone?.trim() || null;
+    const normalizedPhone = normalizePhoneDigits(rawPhone);
 
     const created = await this.prisma.patient.create({
       data: {
@@ -240,7 +296,8 @@ export class PatientService {
         patientId,
         fatherName: dto.fatherName?.trim() || null,
         email: dto.email?.trim() || null,
-        phone: dto.phone?.trim() || null,
+        phone: rawPhone,
+        normalizedPhone,
         address: dto.address?.trim() || null,
         birthdate: dto.birthdate?.trim() || null,
         age,
@@ -249,6 +306,7 @@ export class PatientService {
         attendingDoctor: dto.attendingDoctor?.trim() || null,
         patientTypeId: dto.patientTypeId ? BigInt(dto.patientTypeId) : null,
         cnic,
+        abhaAddress: dto.abhaAddress?.trim() || null,
         guardianRelation: dto.guardianRelation?.trim() || null,
         guardianMrn: dto.guardianMrn?.trim() || null,
         mlc: Boolean(dto.mlc),
@@ -298,7 +356,10 @@ export class PatientService {
     if (dto.name !== undefined) updateData.name = dto.name.trim();
     if (dto.fatherName !== undefined) updateData.fatherName = dto.fatherName?.trim() || null;
     if (dto.email !== undefined) updateData.email = dto.email?.trim() || null;
-    if (dto.phone !== undefined) updateData.phone = dto.phone?.trim() || null;
+    if (dto.phone !== undefined) {
+      updateData.phone = dto.phone?.trim() || null;
+      updateData.normalizedPhone = normalizePhoneDigits(dto.phone);
+    }
     if (dto.address !== undefined) updateData.address = dto.address?.trim() || null;
     if (dto.sex !== undefined) updateData.sex = dto.sex || null;
     if (dto.bloodGroup !== undefined) updateData.bloodGroup = dto.bloodGroup || null;
@@ -319,6 +380,9 @@ export class PatientService {
 
     if (dto.cnic !== undefined) {
       updateData.cnic = this.formatCnic(dto.cnic);
+    }
+    if (dto.abhaAddress !== undefined) {
+      updateData.abhaAddress = dto.abhaAddress?.trim() || null;
     }
 
     if (dto.birthdate !== undefined) {
@@ -413,10 +477,14 @@ export class PatientService {
     }
 
     const orConditions: Array<Record<string, unknown>> = [];
+    const normalizedInputPhone = normalizePhoneDigits(phone);
 
     if (phone) {
       orConditions.push({ phone });
       orConditions.push({ altPhone: phone });
+    }
+    if (normalizedInputPhone) {
+      orConditions.push({ normalizedPhone: normalizedInputPhone });
     }
     if (cnic) {
       orConditions.push({ cnic });
@@ -440,7 +508,16 @@ export class PatientService {
 
     const matches: DuplicateMatchItemDto[] = matchedPatients.map((p) => {
       const matchedOn: string[] = [];
-      if (phone && (p.phone === phone || p.altPhone === phone)) {
+      const rowNormalized = normalizePhoneDigits(p.phone);
+      const rowAltNormalized = normalizePhoneDigits(p.altPhone);
+      if (
+        phone &&
+        (p.phone === phone ||
+          p.altPhone === phone ||
+          (normalizedInputPhone &&
+            (rowNormalized === normalizedInputPhone ||
+              rowAltNormalized === normalizedInputPhone)))
+      ) {
         matchedOn.push('phone');
       }
       if (cnic && p.cnic === cnic) {
@@ -697,6 +774,7 @@ export class PatientService {
       sex: p.sex || null,
       bloodGroup: p.bloodGroup || null,
       cnic: p.cnic || null,
+      abhaAddress: (p as any).abhaAddress || null,
       guardianRelation: p.guardianRelation || null,
       guardianMrn: p.guardianMrn || null,
       mlc: Boolean(p.mlc),

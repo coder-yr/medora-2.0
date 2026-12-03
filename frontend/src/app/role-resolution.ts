@@ -13,6 +13,7 @@ export type AppRole =
   | 'Clinic Admin'
   | 'Doctor'
   | 'Receptionist'
+  | 'Assistant'
   | 'Nurse'
   | 'Pharmacist'
   | 'Laboratorist'
@@ -127,6 +128,11 @@ export function resolveUserRole(user: ResolvableUser | null | undefined): AppRol
   // 8. Cashier (direct group or designation)
   if (normalizedGroup === 'cashier') {
     return 'Cashier';
+  }
+
+  // 8b. Assistant (clinic multi-task front desk / assistant)
+  if (normalizedGroup === 'assistant' || normalizedGroup === 'clinicassistant') {
+    return 'Assistant';
   }
 
   // 9. Nurse: Inpatient care, vitals and ward management

@@ -7,42 +7,9 @@ import {
 } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
 import { REQUIRE_ENTITLEMENT_KEY } from '../decorators/entitlement.decorator';
+import { resolveEnabledModules } from '../constants/edition-modules';
 import { AuthUser } from '../types/auth-user.interface';
 import { PrismaService } from '../../modules/prisma/prisma.service';
-
-const DEFAULT_MODULES_BY_EDITION: Record<string, string[]> = {
-  CLINIC: ['patients', 'appointments', 'consultations', 'prescriptions', 'billing'],
-  PROFESSIONAL: ['patients', 'appointments', 'consultations', 'prescriptions', 'pharmacy', 'billing'],
-  HOSPITAL: [
-    'patients',
-    'appointments',
-    'consultations',
-    'prescriptions',
-    'inpatient',
-    'laboratory',
-    'radiology',
-    'pharmacy',
-    'billing',
-    'staff',
-    'departments',
-  ],
-  ENTERPRISE: [
-    'patients',
-    'appointments',
-    'consultations',
-    'prescriptions',
-    'inpatient',
-    'laboratory',
-    'radiology',
-    'pharmacy',
-    'billing',
-    'staff',
-    'departments',
-    'accounting',
-    'telemedicine',
-    'multi_branch',
-  ],
-};
 
 @Injectable()
 export class EntitlementGuard implements CanActivate {
@@ -89,14 +56,7 @@ export class EntitlementGuard implements CanActivate {
       }),
     ]);
 
-    let enabledModules: string[] = [];
-    if (orgSettings?.enabledModules && Array.isArray(orgSettings.enabledModules)) {
-      enabledModules = orgSettings.enabledModules as string[];
-    } else if (org?.edition && DEFAULT_MODULES_BY_EDITION[org.edition]) {
-      enabledModules = DEFAULT_MODULES_BY_EDITION[org.edition];
-    } else {
-      enabledModules = DEFAULT_MODULES_BY_EDITION.HOSPITAL;
-    }
+    const enabledModules = resolveEnabledModules(org?.edition, orgSettings?.enabledModules);
 
     if (!enabledModules.includes(requiredModule)) {
       throw new ForbiddenException(

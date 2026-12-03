@@ -25,7 +25,8 @@ interface OnboardingData {
 }
 
 export const OnboardingWorkspace: React.FC = () => {
-  const { currentUser, token, apiBaseUrl } = useAuth();
+  const { currentUser, token, apiBaseUrl, organizationEdition, organization } = useAuth();
+  const isClinicEdition = organizationEdition === 'CLINIC';
   const navigate = useNavigate();
 
   const [loading, setLoading] = useState<boolean>(true);
@@ -128,15 +129,19 @@ export const OnboardingWorkspace: React.FC = () => {
         <div>
           <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 4 }}>
             <span style={{ fontSize: 12, fontWeight: 700, background: 'var(--primary-soft)', color: 'var(--primary)', padding: '2px 8px', borderRadius: 4 }}>
-              TENANT ONBOARDING
+              {isClinicEdition ? 'CLINIC ONBOARDING' : 'TENANT ONBOARDING'}
             </span>
-            <span style={{ fontSize: 12, color: 'var(--text-muted)' }}>Organization #{orgId}</span>
+            <span style={{ fontSize: 12, color: 'var(--text-muted)' }}>
+              {organization?.name || `Organization #${orgId}`}
+            </span>
           </div>
           <h1 style={{ margin: 0, fontSize: 24, fontWeight: 700, color: 'var(--text-main)' }}>
-            Welcome to Medora 2.0
+            {isClinicEdition ? 'Welcome to Medora Clinic' : 'Welcome to Medora 2.0'}
           </h1>
           <p style={{ margin: '4px 0 0', fontSize: 14, color: 'var(--text-muted)' }}>
-            Complete the operational checklist to initialize clinical workflows, invite staff, and configure branches.
+            {isClinicEdition
+              ? 'Your clinic. Your patients. One simpler workspace — complete these quick steps to start OPD.'
+              : 'Complete the operational checklist to initialize clinical workflows, invite staff, and configure branches.'}
           </p>
         </div>
 
@@ -204,6 +209,11 @@ export const OnboardingWorkspace: React.FC = () => {
       )}
 
       {/* Checklist Grid */}
+      {loading ? (
+        <div style={{ padding: 24, textAlign: 'center', color: '#475569', fontSize: 13 }}>
+          Loading onboarding checklist...
+        </div>
+      ) : (
       <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
         {checklistItems.map(([key, item]) => {
           return (
@@ -309,6 +319,7 @@ export const OnboardingWorkspace: React.FC = () => {
           );
         })}
       </div>
+      )}
     </div>
   );
 };

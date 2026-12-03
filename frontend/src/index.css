@@ -794,4 +794,27 @@
   .print-only {
     display: block !important;
   }
+  .print-sheet {
+    box-shadow: none !important;
+    border: none !important;
+    max-width: 100% !important;
+    max-height: none !important;
+    overflow: visible !important;
+    padding: 0 !important;
+    margin: 0 auto !important;
+  }
+  .print-sheet-a4 {
+    width: 210mm !important;
+  }
+  .print-sheet-a5 {
+    width: 148mm !important;
+  }
+  .print-sheet-80mm {
+    width: 76mm !important;
+    font-size: 11px !important;
+  }
+}
+
+.font-devanagari {
+  font-family: 'Noto Sans Devanagari', 'Plus Jakarta Sans', sans-serif;
 }

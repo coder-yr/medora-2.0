@@ -267,7 +267,8 @@ const KpiCard: React.FC<{
 };
 
 export const ClinicAnalyticsWorkspace: React.FC = () => {
-  const { token, apiBaseUrl, userPermissions, userRole, activeBranchId } = useAuth();
+  const { token, apiBaseUrl, userPermissions, userRole, activeBranchId, hasModule, organizationEdition } = useAuth();
+  const isClinicEdition = organizationEdition === 'CLINIC';
 
   const [activeTab, setActiveTab] = useState<AnalyticsTab>('overview');
   const [period, setPeriod] = useState<PeriodKey>('last30Days');
@@ -307,9 +308,14 @@ export const ClinicAnalyticsWorkspace: React.FC = () => {
     userRole === 'Accountant' ||
     perms.has('dashboard_financial_view') ||
     perms.has('financial_reports');
-  const canLab = isAdmin || userRole === 'Laboratorist' || perms.has('lab_reports');
-  const canPharmacy = isAdmin || userRole === 'Pharmacist' || perms.has('pharmacy_reports');
-  const canBranches = isAdmin || perms.has('dashboard_branch_compare');
+  const canLab =
+    hasModule('laboratory') &&
+    (isAdmin || userRole === 'Laboratorist' || perms.has('lab_reports'));
+  const canPharmacy =
+    hasModule('pharmacy') &&
+    (isAdmin || userRole === 'Pharmacist' || perms.has('pharmacy_reports'));
+  const canBranches =
+    !isClinicEdition && (isAdmin || perms.has('dashboard_branch_compare'));
   const isDoctorOnly = userRole === 'Doctor' && !isAdmin;
 
   const availableTabs = useMemo(() => {

@@ -17,6 +17,8 @@ import type {
 } from '../../types/billing';
 import type { Patient } from '../../types/patient';
 import type { Doctor } from '../../types/doctor';
+import { useAuth } from '../../context/AuthContext';
+import { getClinicTodayIso } from '../../utils/clinic-date';
 
 interface BillingWorkspaceProps {
   token: string;
@@ -33,6 +35,8 @@ export const BillingWorkspace: React.FC<BillingWorkspaceProps> = ({
   initialPatientId,
   initialDoctorId,
 }) => {
+  const { organizationEdition } = useAuth();
+  const isClinicEdition = organizationEdition === 'CLINIC';
   const [invoices, setInvoices] = useState<Invoice[]>([]);
   const [totalOwed, setTotalOwed] = useState<number | string>(0);
   const [total, setTotal] = useState(0);
@@ -72,7 +76,9 @@ export const BillingWorkspace: React.FC<BillingWorkspaceProps> = ({
   const [paymentError, setPaymentError] = useState<string | null>(null);
 
   // Print Modal
+  const { organization } = useAuth();
   const [printInvoice, setPrintInvoice] = useState<Invoice | null>(null);
+  const [receiptLayout, setReceiptLayout] = useState<'A4' | '80mm'>(isClinicEdition ? '80mm' : 'A4');
 
   // Fetch Invoices
   const fetchInvoices = useCallback(async (p = page) => {
@@ -270,7 +276,8 @@ export const BillingWorkspace: React.FC<BillingWorkspaceProps> = ({
         amount: Number(paymentAmount),
         method: paymentMethod,
         reference: paymentRef.trim() || undefined,
-        date: new Date().toISOString().split('T')[0],
+        upiReference: paymentMethod === 'UPI' ? paymentRef.trim() || undefined : undefined,
+        date: getClinicTodayIso(),
       };
 
       const res = await fetch(`${apiBaseUrl}/api/v1/invoices/${paymentInvoice.id}/pay`, {
@@ -882,19 +889,22 @@ export const BillingWorkspace: React.FC<BillingWorkspaceProps> = ({
                   onChange={(e) => setPaymentMethod(e.target.value)}
                 >
                   <option value="Cash">Cash</option>
-                  <option value="Card">Credit / Debit Card</option>
-                  <option value="Bank transfer">Bank Transfer</option>
-                  <option value="Cheque">Cheque</option>
-                  <option value="Online">Online Gateway</option>
+                  <option value="UPI">UPI (GPay / PhonePe / Paytm)</option>
+                  <option value="Card">Card</option>
+                  {!isClinicEdition && <option value="Bank transfer">Bank Transfer</option>}
+                  {!isClinicEdition && <option value="Cheque">Cheque</option>}
+                  {!isClinicEdition && <option value="Online">Online Gateway</option>}
                 </select>
               </div>
 
               <div className="form-group">
-                <label className="form-label">Reference / Slip Code</label>
+                <label className="form-label">
+                  {paymentMethod === 'UPI' ? 'UPI Transaction / UTR Ref (Optional)' : 'Reference / Slip Code'}
+                </label>
                 <input
                   type="text"
                   className="form-input"
-                  placeholder="e.g. POS-984210"
+                  placeholder={paymentMethod === 'UPI' ? 'e.g. 432819048219 or GPay ref' : 'e.g. POS-984210'}
                   value={paymentRef}
                   onChange={(e) => setPaymentRef(e.target.value)}
                 />
@@ -930,16 +940,20 @@ export const BillingWorkspace: React.FC<BillingWorkspaceProps> = ({
           zIndex: 100,
           padding: 16
         }}>
-          <div className="card" style={{ maxWidth: 640, width: '100%', background: '#fff', color: '#000', padding: 32, maxHeight: '90vh', overflowY: 'auto' }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', borderBottom: '2px solid #000', paddingBottom: 16, marginBottom: 16 }}>
+          <div className={`card print-sheet print-sheet-${receiptLayout.toLowerCase()}`} style={{ maxWidth: receiptLayout === '80mm' ? 360 : 640, width: '100%', background: '#fff', color: '#000', padding: receiptLayout === '80mm' ? 18 : 32, maxHeight: '90vh', overflowY: 'auto' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', flexDirection: receiptLayout === '80mm' ? 'column' : 'row', borderBottom: '2px solid #000', paddingBottom: 12, marginBottom: 14, gap: 6 }}>
               <div>
-                <h2 style={{ margin: 0, fontSize: 24, fontWeight: 800, color: 'var(--primary)' }}>MEDORA HOSPITAL</h2>
-                <p style={{ margin: 0, fontSize: 13, color: '#475569' }}>Official Patient Invoice & Receipt</p>
+                <h2 style={{ margin: 0, fontSize: receiptLayout === '80mm' ? 17 : 22, fontWeight: 800, color: '#0F766E' }}>
+                  {organization?.name || (isClinicEdition ? 'MEDORA CLINIC' : 'MEDORA HOSPITAL')}
+                </h2>
+                <p style={{ margin: 0, fontSize: 12, color: '#475569' }}>Patient Invoice & Receipt</p>
               </div>
-              <div style={{ textAlign: 'right' }}>
-                <h3 style={{ margin: 0, fontSize: 16, fontWeight: 700 }}>INVOICE #{printInvoice.id}</h3>
-                <p style={{ margin: 0, fontSize: 12 }}>Date: {printInvoice.date}</p>
-                <p style={{ margin: 0, fontSize: 12 }}>Status: <span style={{ textTransform: 'uppercase', fontWeight: 700 }}>{printInvoice.status}</span></p>
+              <div style={{ textAlign: receiptLayout === '80mm' ? 'left' : 'right' }}>
+                <h3 style={{ margin: 0, fontSize: 14, fontWeight: 700 }}>
+                  {printInvoice.invoiceNumber || `INVOICE #${printInvoice.id}`}
+                </h3>
+                <p style={{ margin: 0, fontSize: 11.5 }}>Date: {printInvoice.date}</p>
+                <p style={{ margin: 0, fontSize: 11.5 }}>Status: <span style={{ textTransform: 'uppercase', fontWeight: 700 }}>{printInvoice.status}</span></p>
               </div>
             </div>
 
@@ -1000,21 +1014,56 @@ export const BillingWorkspace: React.FC<BillingWorkspaceProps> = ({
               </div>
             </div>
 
-            <div style={{ marginTop: 32, display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', fontSize: 12 }}>
+            {printInvoice.payments && printInvoice.payments.length > 0 && (
+              <div style={{ marginBottom: 14, paddingTop: 8, borderTop: '1px dashed #CBD5E1', fontSize: 11.5 }}>
+                <strong>Payments Recorded:</strong>
+                {printInvoice.payments.map((p) => (
+                  <div key={p.id} style={{ display: 'flex', justifyContent: 'space-between', marginTop: 3 }}>
+                    <span>
+                      {p.method || 'Cash'}
+                      {(p.upiReference || p.reference) ? ` (Ref: ${p.upiReference || p.reference})` : ''}
+                    </span>
+                    <span>₹{Number(p.amount).toFixed(2)}</span>
+                  </div>
+                ))}
+              </div>
+            )}
+
+            <div style={{ marginTop: 24, display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', fontSize: 11.5 }}>
               <div>
-                <p style={{ margin: 0 }}>Medora 2.0 Audited Accounting Engine</p>
-                <p style={{ margin: 0, color: '#64748b' }}>Receipt valid without physical stamp</p>
+                <p style={{ margin: 0 }}>{organization?.name || 'Medora Clinic'}</p>
+                <p style={{ margin: 0, color: '#64748B' }}>Thank you • Computer-generated receipt</p>
               </div>
-              <div style={{ textAlign: 'center', borderTop: '1px solid #000', width: 140, paddingTop: 4 }}>
-                Cashier Signature
-              </div>
+              {receiptLayout === 'A4' && (
+                <div style={{ textAlign: 'center', borderTop: '1px solid #000', width: 140, paddingTop: 4 }}>
+                  Authorized Signatory
+                </div>
+              )}
             </div>
 
-            <div style={{ marginTop: 24, display: 'flex', justifyContent: 'flex-end', gap: 10 }} className="no-print">
-              <button className="btn btn-secondary" onClick={() => setPrintInvoice(null)}>Close</button>
-              <button className="btn btn-primary" onClick={() => window.print()}>
-                <Printer size={16} /> Print Receipt
-              </button>
+            <div style={{ marginTop: 20, display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10 }} className="no-print">
+              <div style={{ display: 'flex', gap: 6 }}>
+                <button
+                  type="button"
+                  className={receiptLayout === '80mm' ? 'btn btn-primary' : 'btn btn-secondary'}
+                  onClick={() => setReceiptLayout('80mm')}
+                >
+                  80mm Thermal
+                </button>
+                <button
+                  type="button"
+                  className={receiptLayout === 'A4' ? 'btn btn-primary' : 'btn btn-secondary'}
+                  onClick={() => setReceiptLayout('A4')}
+                >
+                  A4 Receipt
+                </button>
+              </div>
+              <div style={{ display: 'flex', gap: 10 }}>
+                <button className="btn btn-secondary" onClick={() => setPrintInvoice(null)}>Close</button>
+                <button className="btn btn-primary" onClick={() => window.print()}>
+                  <Printer size={16} /> Print {receiptLayout}
+                </button>
+              </div>
             </div>
           </div>
         </div>

@@ -31,6 +31,8 @@ import type {
   DoctorSlot,
   DoctorLeave,
 } from '../../types/appointment';
+import { useAuth } from '../../context/AuthContext';
+import { getClinicTodayIso } from '../../utils/clinic-date';
 import type { Patient } from '../../types/patient';
 import type { Doctor } from '../../types/doctor';
 
@@ -63,7 +65,10 @@ export const AppointmentWorkspace: React.FC<AppointmentWorkspaceProps> = ({
   onStartConsultation,
   initialAction,
 }) => {
-  const todayStr = new Date().toISOString().split('T')[0];
+  const { organizationEdition, hasModule } = useAuth();
+  const isClinicEdition = organizationEdition === 'CLINIC';
+  const showTelemedicineToggle = !isClinicEdition || hasModule('telemedicine');
+  const todayStr = getClinicTodayIso();
 
   // Active workspace tab: 'queue' | 'list' | 'schedules'
   const [activeTab, setActiveTab] = useState<'queue' | 'list' | 'schedules'>('queue');
@@ -138,10 +143,10 @@ export const AppointmentWorkspace: React.FC<AppointmentWorkspaceProps> = ({
   // New patient inline registration
   const [newPatName, setNewPatName] = useState('');
   const [newPatPhone, setNewPatPhone] = useState('');
-  const [newPatSex, setNewPatSex] = useState('Male');
+  const [newPatSex, setNewPatSex] = useState('male');
   const [newPatAge, setNewPatAge] = useState('');
-  const [newPatBlood, setNewPatBlood] = useState('');
-  const [newPatAddress, setNewPatAddress] = useState('');
+  const [newPatBlood] = useState('');
+  const [newPatAddress] = useState('');
   // Walk-in consultation fields
   const [walkInDoctorId, setWalkInDoctorId] = useState('');
   const [walkInPriority, setWalkInPriority] = useState<'NORMAL' | 'URGENT' | 'VIP' | 'EMERGENCY'>('NORMAL');
@@ -2070,7 +2075,7 @@ export const AppointmentWorkspace: React.FC<AppointmentWorkspaceProps> = ({
 
               {walkInMode === 'existing' ? (
                 <div className="form-group">
-                  <label className="form-label">Search Patient (MRN or Name) *</label>
+                  <label className="form-label">Search Patient (Mobile +91, Name, or MRN) *</label>
                   {selectedWalkInPatient ? (
                     <div
                       style={{
@@ -2178,9 +2183,9 @@ export const AppointmentWorkspace: React.FC<AppointmentWorkspaceProps> = ({
                         value={newPatSex}
                         onChange={(e) => setNewPatSex(e.target.value)}
                       >
-                        <option value="Male">Male</option>
-                        <option value="Female">Female</option>
-                        <option value="Other">Other</option>
+                        <option value="male">Male</option>
+                        <option value="female">Female</option>
+                        <option value="other">Other</option>
                       </select>
                     </div>
                     <div className="form-group" style={{ margin: 0 }}>
@@ -2579,26 +2584,28 @@ export const AppointmentWorkspace: React.FC<AppointmentWorkspaceProps> = ({
                 />
               </div>
 
-              <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 14 }}>
-                <input
-                  type="checkbox"
-                  id="telemedicine-check"
-                  checked={isVideo}
-                  onChange={(e) => setIsVideo(e.target.checked)}
-                />
-                <label
-                  htmlFor="telemedicine-check"
-                  style={{
-                    fontSize: 13,
-                    cursor: 'pointer',
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: 4,
-                  }}
-                >
-                  <Video size={14} style={{ color: 'var(--primary)' }} /> Enable Jitsi Telemedicine Video Room
-                </label>
-              </div>
+              {showTelemedicineToggle && (
+                <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 14 }}>
+                  <input
+                    type="checkbox"
+                    id="telemedicine-check"
+                    checked={isVideo}
+                    onChange={(e) => setIsVideo(e.target.checked)}
+                  />
+                  <label
+                    htmlFor="telemedicine-check"
+                    style={{
+                      fontSize: 13,
+                      cursor: 'pointer',
+                      display: 'flex',
+                      alignItems: 'center',
+                      gap: 4,
+                    }}
+                  >
+                    <Video size={14} style={{ color: 'var(--primary)' }} /> Enable Jitsi Telemedicine Video Room
+                  </label>
+                </div>
+              )}
 
               <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 10, marginTop: 20 }}>
                 <button

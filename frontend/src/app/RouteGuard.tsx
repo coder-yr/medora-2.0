@@ -125,6 +125,72 @@ export const RequirePermission: React.FC<RequirePermissionProps> = ({ permission
   return <>{children}</>;
 };
 
+interface RequireEntitlementProps {
+  module: string;
+  label?: string;
+  children: React.ReactNode;
+}
+
+export const RequireEntitlement: React.FC<RequireEntitlementProps> = ({
+  module,
+  label,
+  children,
+}) => {
+  const { hasModule, organizationEdition, authLoading } = useAuth();
+  const navigate = useNavigate();
+
+  if (authLoading) {
+    return null;
+  }
+
+  if (!hasModule(module)) {
+    return (
+      <div style={{
+        maxWidth: 560,
+        margin: '60px auto',
+        padding: 32,
+        borderRadius: 12,
+        background: '#ffffff',
+        border: '1px solid #e2e8f0',
+        textAlign: 'center',
+      }}>
+        <div style={{
+          width: 56,
+          height: 56,
+          borderRadius: '50%',
+          background: '#f0fdfa',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          color: '#0f766e',
+          margin: '0 auto 16px',
+        }}>
+          <ShieldAlert size={28} />
+        </div>
+        <h3 style={{ margin: '0 0 8px 0', fontSize: 20, fontWeight: 700, color: '#0f172a' }}>
+          Module Not Enabled for This {organizationEdition === 'CLINIC' ? 'Clinic' : 'Organization'}
+        </h3>
+        <p style={{ margin: '0 0 16px 0', fontSize: 13.5, color: '#475569', lineHeight: 1.5 }}>
+          {label ? `${label} (` : 'This workspace ('}
+          <code>{module}</code>
+          {label ? ')' : ')'} is not included in your active {organizationEdition} configuration.
+        </p>
+        <div style={{ display: 'flex', justifyContent: 'center', gap: 12 }}>
+          <button
+            onClick={() => navigate('/dashboard')}
+            className="btn btn-primary"
+            style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '8px 18px', fontSize: 13 }}
+          >
+            <ArrowLeft size={16} /> Back to Today Workspace
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  return <>{children}</>;
+};
+
 export const RequireSuperAdmin: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const { userRole } = useAuth();
   const navigate = useNavigate();

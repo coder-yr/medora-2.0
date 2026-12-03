@@ -19,6 +19,8 @@ import {
   ApiTags,
 } from '@nestjs/swagger';
 import { HospitalPermission } from '../../common/constants/permissions.enum';
+import { MODULE_KEYS } from '../../common/constants/edition-modules';
+import { RequireEntitlement } from '../../common/decorators/entitlement.decorator';
 import { RequirePermissions } from '../../common/decorators/permissions.decorator';
 import { CurrentUser } from '../../common/decorators/current-user.decorator';
 import { AuthUser } from '../../common/types/auth-user.interface';
@@ -42,6 +44,7 @@ import { StaffService } from './staff.service';
 @ApiTags('Staff & HR Directory')
 @ApiBearerAuth()
 @UseGuards(JwtAuthGuard, RolesGuard, PermissionsGuard)
+@RequireEntitlement(MODULE_KEYS.STAFF)
 @Controller('staff')
 export class StaffController {
   constructor(private readonly staffService: StaffService) {}

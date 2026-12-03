@@ -21,6 +21,8 @@ import {
   ApiTags,
 } from '@nestjs/swagger';
 import { HospitalPermission } from '../../common/constants/permissions.enum';
+import { MODULE_KEYS } from '../../common/constants/edition-modules';
+import { RequireEntitlement } from '../../common/decorators/entitlement.decorator';
 import { RequirePermissions } from '../../common/decorators/permissions.decorator';
 import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard';
 import { PermissionsGuard } from '../../common/guards/permissions.guard';
@@ -47,6 +49,7 @@ import { OpdQueueResponseDto } from './dto/queue-response.dto';
 @ApiBearerAuth()
 @UseGuards(JwtAuthGuard, RolesGuard, PermissionsGuard, ClinicalAccessGuard)
 @ProtectClinicalAccess()
+@RequireEntitlement(MODULE_KEYS.APPOINTMENTS)
 @Controller('appointments')
 export class AppointmentController {
   constructor(private readonly appointmentService: AppointmentService) {}

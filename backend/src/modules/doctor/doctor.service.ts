@@ -8,6 +8,7 @@ import type { Doctor } from '@prisma/client';
 import * as argon2 from 'argon2';
 import { DepartmentService } from '../department/department.service';
 import { PrismaService } from '../prisma/prisma.service';
+import { getClinicDateString } from '../../common/utils/clinic-date.util';
 import { CreateDoctorDto } from './dto/create-doctor.dto';
 import { DoctorQueryDto } from './dto/doctor-query.dto';
 import { DoctorResponseDto, PaginatedDoctorsDto } from './dto/doctor-response.dto';
@@ -58,7 +59,7 @@ export class DoctorService {
     const limit = Math.max(1, Math.min(100, query.limit || 25));
     const skip = (page - 1) * limit;
     const term = (query.q || '').trim();
-    const todayStr = new Date().toISOString().slice(0, 10);
+    const todayStr = getClinicDateString();
 
     let whereClause: any = term
       ? {
@@ -138,7 +139,7 @@ export class DoctorService {
    */
   async findById(id: string | number): Promise<DoctorResponseDto> {
     const searchId = String(id).trim();
-    const todayStr = new Date().toISOString().slice(0, 10);
+    const todayStr = getClinicDateString();
 
     const doctor = await this.prisma.doctor.findUnique({
       where: { id: BigInt(searchId) },
@@ -226,6 +227,9 @@ export class DoctorService {
       phone: dto.phone?.trim() || null,
       address: dto.address?.trim() || null,
       department: dto.department?.trim() || null,
+      qualifications: dto.qualifications?.trim() || null,
+      registrationNumber: dto.registrationNumber?.trim() || null,
+      medicalCouncil: dto.medicalCouncil?.trim() || null,
       profile: dto.profile?.trim() || null,
       procedureId: dto.procedureId?.trim() || null,
       branchId,
@@ -295,6 +299,12 @@ export class DoctorService {
     if (dto.phone !== undefined) updateData.phone = dto.phone?.trim() || null;
     if (dto.address !== undefined) updateData.address = dto.address?.trim() || null;
     if (dto.department !== undefined) updateData.department = dto.department?.trim() || null;
+    if (dto.qualifications !== undefined)
+      updateData.qualifications = dto.qualifications?.trim() || null;
+    if (dto.registrationNumber !== undefined)
+      updateData.registrationNumber = dto.registrationNumber?.trim() || null;
+    if (dto.medicalCouncil !== undefined)
+      updateData.medicalCouncil = dto.medicalCouncil?.trim() || null;
     if (dto.profile !== undefined) updateData.profile = dto.profile?.trim() || null;
     if (dto.procedureId !== undefined) updateData.procedureId = dto.procedureId?.trim() || null;
     if (dto.branchId !== undefined) {
@@ -535,6 +545,9 @@ export class DoctorService {
       phone: d.phone || null,
       address: d.address || null,
       department: d.department || null,
+      qualifications: (d as any).qualifications || null,
+      registrationNumber: (d as any).registrationNumber || null,
+      medicalCouncil: (d as any).medicalCouncil || null,
       profile: d.profile || null,
       imageUrl: d.imageUrl || null,
       ionUserId: ionId || null,

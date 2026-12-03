@@ -1761,6 +1761,7 @@ export function CashierWorkspace({ token, userRole: _userRole }: Props) {
                       onChange={(e) => setSettleMethod(e.target.value)}
                     >
                       <option value="Cash">Cash (Drawer)</option>
+                      <option value="UPI">UPI (QR / VPA)</option>
                       <option value="Card">Credit/Debit Card (POS)</option>
                       <option value="Bank Transfer">Bank Transfer</option>
                       <option value="Cheque">Cheque</option>

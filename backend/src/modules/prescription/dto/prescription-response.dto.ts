@@ -92,10 +92,16 @@ export class DoctorBriefDto {
   @ApiPropertyOptional({ example: 'Cardiology' })
   department?: string | null;
 
-  @ApiPropertyOptional({ example: 'MBBS, FCPS' })
+  @ApiPropertyOptional({ example: 'MBBS, MD (General Medicine)' })
   qualifications?: string | null;
 
-  @ApiPropertyOptional({ example: 'PMC-12345' })
+  @ApiPropertyOptional({ example: 'MMC-2016/04/1842' })
+  registrationNumber?: string | null;
+
+  @ApiPropertyOptional({ example: 'Maharashtra Medical Council' })
+  medicalCouncil?: string | null;
+
+  @ApiPropertyOptional({ example: 'MMC-2016/04/1842' })
   licenseNumber?: string | null;
 }
 

@@ -2,17 +2,24 @@ import React, { useState, useEffect, useCallback } from 'react';
 import {
   CalendarCheck,
   AlertTriangle,
-  Clock,
-  User,
   CheckCircle2,
-  XCircle,
   Plus,
   RefreshCw,
   Search,
   Check,
-  Building2,
   BellRing,
+  MessageCircle,
 } from 'lucide-react';
+import { useAuth } from '../../context/AuthContext';
+
+const toWaPhone = (phone?: string | null): string | null => {
+  if (!phone) return null;
+  const digits = phone.replace(/\D/g, '');
+  if (!digits) return null;
+  if (digits.length === 10 && /^[6-9]/.test(digits)) return `91${digits}`;
+  if (digits.length === 11 && digits.startsWith('0')) return `91${digits.slice(1)}`;
+  return digits;
+};
 
 interface FollowUpItem {
   id: string;
@@ -76,8 +83,9 @@ export const FollowUpWorkspace: React.FC<FollowUpWorkspaceProps> = ({
   const [notice, setNotice] = useState<string | null>(null);
 
   // New Follow-up Form
+  const { organization } = useAuth();
   const [formPatientId, setFormPatientId] = useState<string>('');
-  const [formDoctorId, setFormDoctorId] = useState<string>('1');
+  const [formDoctorId] = useState<string>('1');
   const [formDueDate, setFormDueDate] = useState<string>('');
   const [formDueTime, setFormDueTime] = useState<string>('');
   const [formReason, setFormReason] = useState<string>('');
@@ -488,26 +496,42 @@ export const FollowUpWorkspace: React.FC<FollowUpWorkspaceProps> = ({
                       </span>
                     </td>
                     <td style={{ padding: '12px 16px', textAlign: 'right' }}>
-                      {fu.status === 'SCHEDULED' && (
-                        <div style={{ display: 'flex', gap: 6, justifyContent: 'flex-end' }}>
-                          <button
-                            onClick={() => void handleComplete(fu.id)}
+                      <div style={{ display: 'flex', gap: 6, justifyContent: 'flex-end', flexWrap: 'wrap' }}>
+                        {toWaPhone(fu.patient?.phone) && (
+                          <a
+                            href={`https://wa.me/${toWaPhone(fu.patient?.phone)}?text=${encodeURIComponent(
+                              `Namaste ${fu.patient?.name || ''}, reminder from ${organization?.name || 'your clinic'} for your follow-up visit on ${fu.dueDate}. Please reply to confirm your slot.`,
+                            )}`}
+                            target="_blank"
+                            rel="noreferrer"
                             className="btn btn-secondary"
-                            style={{ padding: '4px 8px', fontSize: 11.5, color: '#15803d', borderColor: '#bbf7d0', background: '#f0fdf4' }}
-                            title="Mark Completed"
+                            style={{ padding: '4px 8px', fontSize: 11.5, color: '#15803d', borderColor: '#bbf7d0', background: '#f0fdf4', textDecoration: 'none' }}
+                            title="Send WhatsApp Follow-up Reminder"
                           >
-                            <Check size={13} /> Complete
-                          </button>
-                          <button
-                            onClick={() => void handleCancel(fu.id)}
-                            className="btn btn-secondary"
-                            style={{ padding: '4px 8px', fontSize: 11.5, color: '#b91c1c', borderColor: '#fecdd3', background: '#fff1f2' }}
-                            title="Cancel Follow-up"
-                          >
-                            Cancel
-                          </button>
-                        </div>
-                      )}
+                            <MessageCircle size={13} /> WhatsApp
+                          </a>
+                        )}
+                        {fu.status === 'SCHEDULED' && (
+                          <>
+                            <button
+                              onClick={() => void handleComplete(fu.id)}
+                              className="btn btn-secondary"
+                              style={{ padding: '4px 8px', fontSize: 11.5, color: '#15803d', borderColor: '#bbf7d0', background: '#f0fdf4' }}
+                              title="Mark Completed"
+                            >
+                              <Check size={13} /> Complete
+                            </button>
+                            <button
+                              onClick={() => void handleCancel(fu.id)}
+                              className="btn btn-secondary"
+                              style={{ padding: '4px 8px', fontSize: 11.5, color: '#b91c1c', borderColor: '#fecdd3', background: '#fff1f2' }}
+                              title="Cancel Follow-up"
+                            >
+                              Cancel
+                            </button>
+                          </>
+                        )}
+                      </div>
                     </td>
                   </tr>
                 ))

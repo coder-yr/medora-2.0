@@ -16,19 +16,15 @@ import {
   Edit3,
   History,
   Lock,
-  User,
-  ExternalLink,
-  ChevronRight,
-  Eye,
   Check,
   FlaskConical,
 } from 'lucide-react';
+import { useAuth } from '../../context/AuthContext';
+import { getClinicTodayIso } from '../../utils/clinic-date';
 import type {
   VisitConsultationContext,
   SaveConsultationDto,
-  ConsultTemplate,
   StructuredDiagnosis,
-  ConsultationAmendmentItem,
   PatientClinicalChart,
 } from '../../types/consultation';
 import type { Appointment } from '../../types/appointment';
@@ -49,6 +45,9 @@ export const ConsultationWorkspace: React.FC<ConsultationWorkspaceProps> = ({
   activeAppointment,
   onNavigateToBilling,
 }) => {
+  const { organizationEdition, hasModule, organization } = useAuth();
+  const isClinicEdition = organizationEdition === 'CLINIC';
+  const labEnabled = hasModule('laboratory');
   const [selectedAppointmentId, setSelectedAppointmentId] = useState<string>(
     activeAppointment ? String(activeAppointment.id) : ''
   );
@@ -151,6 +150,20 @@ export const ConsultationWorkspace: React.FC<ConsultationWorkspaceProps> = ({
   const [catalogResults, setCatalogResults] = useState<any[]>([]);
   const [activeCatalogRow, setActiveCatalogRow] = useState<number | null>(null);
 
+  // Print layout & Quick 1-Tap Billing State
+  const [printPaperSize, setPrintPaperSize] = useState<'A4' | 'A5'>('A5');
+  const [quickBillInvoice, setQuickBillInvoice] = useState<{
+    id: string;
+    invoiceNumber?: string;
+    grossTotal: string;
+    balance: string;
+    status: string;
+  } | null>(null);
+  const [quickPayUpiRef, setQuickPayUpiRef] = useState('');
+  const [quickFeeOverride, setQuickFeeOverride] = useState('');
+  const [needsFeeInput, setNeedsFeeInput] = useState(false);
+  const [quickPayBusy, setQuickPayBusy] = useState(false);
+
   // Modals & Panels
   const [showPrintModal, setShowPrintModal] = useState(false);
   const [showAmendModal, setShowAmendModal] = useState(false);
@@ -169,7 +182,7 @@ export const ConsultationWorkspace: React.FC<ConsultationWorkspaceProps> = ({
   const fetchWaitingAppointments = useCallback(async () => {
     if (!token) return;
     try {
-      const today = new Date().toISOString().split('T')[0];
+      const today = getClinicTodayIso();
       const url = new URL(`${apiBaseUrl}/api/v1/appointments`);
       url.searchParams.set('date', today);
       url.searchParams.set('limit', '50');
@@ -368,7 +381,7 @@ export const ConsultationWorkspace: React.FC<ConsultationWorkspaceProps> = ({
         body: JSON.stringify({
           patientId: Number(context?.patient?.id),
           doctorId: context?.doctor?.id ? Number(context.doctor.id) : undefined,
-          appointmentId: context?.appointment?.id ? Number(context.appointment.id) : undefined,
+          appointmentId: context?.visit?.id ? Number(context.visit.id) : undefined,
           consultationId: context?.consultation?.id ? Number(context.consultation.id) : undefined,
           priority: labPriority,
           clinicalNotes: labClinicalNotes.trim() || undefined,
@@ -464,17 +477,9 @@ export const ConsultationWorkspace: React.FC<ConsultationWorkspaceProps> = ({
     setDiagnoses(diagnoses.filter((_, i) => i !== idx));
   };
 
-  const handleApplyTemplate = (tpl: ConsultTemplate) => {
-    if (tpl.fields.presenting_complaint) setPresentingComplaint(tpl.fields.presenting_complaint);
-    if (tpl.fields.history) setHistoryNotes(tpl.fields.history);
-    if (tpl.fields.provisional_diagnosis) setProvisionalDiagnosis(tpl.fields.provisional_diagnosis);
-    if (tpl.fields.diagnosis) setDiagnosis(tpl.fields.diagnosis);
-    if (tpl.fields.plan) setPlan(tpl.fields.plan);
-  };
-
   // Handle Save / Sign
-  const handleSave = async (action: 'draft' | 'sign') => {
-    if (!selectedAppointmentId) return;
+  const handleSave = async (action: 'draft' | 'sign'): Promise<string | null> => {
+    if (!selectedAppointmentId) return null;
     setSaving(true);
     setNotification(null);
 
@@ -530,11 +535,14 @@ export const ConsultationWorkspace: React.FC<ConsultationWorkspaceProps> = ({
       const data = await res.json();
 
       if (res.ok && data.success) {
+        const consultationId = String(data.data.id);
+        let rxWarning = '';
         // Save Rx items if present
         const validRxItems = rxItems.filter((i) => i.name.trim().length > 0);
         if (validRxItems.length > 0 && context) {
           try {
-            await fetch(`${apiBaseUrl}/api/v1/prescriptions`, {
+            const shouldSignRx = action === 'sign';
+            const rxRes = await fetch(`${apiBaseUrl}/api/v1/prescriptions`, {
               method: 'POST',
               headers: {
                 'Content-Type': 'application/json',
@@ -543,10 +551,10 @@ export const ConsultationWorkspace: React.FC<ConsultationWorkspaceProps> = ({
               body: JSON.stringify({
                 patientId: Number(context.patient.id),
                 doctorId: context.doctor?.id ? Number(context.doctor.id) : 1,
-                consultationId: Number(data.data.id),
-                status: signImmediately ? 'SIGNED' : 'DRAFT',
-                signImmediately: Boolean(signImmediately),
-                date: new Date().toISOString().split('T')[0],
+                consultationId: Number(consultationId),
+                status: shouldSignRx ? 'SIGNED' : 'DRAFT',
+                signImmediately: shouldSignRx,
+                date: getClinicTodayIso(),
                 symptom: presentingComplaint,
                 advice: plan,
                 items: validRxItems.map((i) => ({
@@ -564,27 +572,131 @@ export const ConsultationWorkspace: React.FC<ConsultationWorkspaceProps> = ({
                 })),
               }),
             });
+            if (!rxRes.ok) {
+              const rxData = await rxRes.json().catch(() => ({}));
+              rxWarning = rxData.message ? ` (Rx save warning: ${rxData.message})` : ' (Rx could not be saved)';
+            }
           } catch {
-            // background
+            rxWarning = ' (Rx could not be saved due to network error)';
           }
         }
 
         setNotification({
           type: 'success',
           message:
-            action === 'sign'
-              ? 'Consultation note digitally signed & locked. Encounter completed.'
-              : 'Consultation draft saved successfully.',
+            (action === 'sign'
+              ? 'Consultation note digitally signed & completed.'
+              : 'Consultation draft saved successfully.') + rxWarning,
         });
-        fetchVisitContext(selectedAppointmentId);
+        await fetchVisitContext(selectedAppointmentId);
+        return consultationId;
       } else {
         const msg = data.error?.message || data.message || 'Failed to save consultation.';
         setNotification({ type: 'error', message: Array.isArray(msg) ? msg.join(', ') : msg });
+        return null;
       }
     } catch {
       setNotification({ type: 'error', message: 'Network communication error.' });
+      return null;
     } finally {
       setSaving(false);
+    }
+  };
+
+  // 1-Click Complete & Generate Consultation Bill
+  const handleCompleteAndIssueBill = async (manualFeeAmount?: number) => {
+    setQuickPayBusy(true);
+    try {
+      let cId: string | null = context?.consultation?.id ? String(context.consultation.id) : null;
+      if (!isSigned || !cId) {
+        cId = await handleSave('sign');
+      }
+      if (!cId) return;
+
+      const bodyPayload =
+        manualFeeAmount !== undefined && !isNaN(manualFeeAmount) && manualFeeAmount > 0
+          ? {
+              items: [
+                {
+                  name: `Consultation - ${context?.doctor?.name || 'OPD'}`,
+                  quantity: 1,
+                  unit_price: manualFeeAmount,
+                },
+              ],
+            }
+          : {};
+
+      const invRes = await fetch(`${apiBaseUrl}/api/v1/invoices/from-consultation/${cId}`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify(bodyPayload),
+      });
+      const invJson = await invRes.json();
+      if (invRes.ok && invJson.success && invJson.data) {
+        setNeedsFeeInput(false);
+        setQuickBillInvoice(invJson.data);
+      } else {
+        const msg = String(invJson.error?.message || invJson.message || 'Could not generate bill');
+        if (msg.toLowerCase().includes('not configured')) {
+          setNeedsFeeInput(true);
+          setNotification({
+            type: 'error',
+            message: 'Doctor visit fee is not configured yet — enter the consultation fee below.',
+          });
+        } else {
+          setNotification({ type: 'error', message: msg });
+        }
+      }
+    } catch {
+      setNotification({ type: 'error', message: 'Network error generating consultation bill.' });
+    } finally {
+      setQuickPayBusy(false);
+    }
+  };
+
+  // 1-Tap Quick Payment Collection
+  const handleQuickPay = async (method: 'Cash' | 'UPI' | 'Card') => {
+    if (!quickBillInvoice) return;
+    const due = Number(quickBillInvoice.balance || quickBillInvoice.grossTotal || 0);
+    if (due <= 0) return;
+
+    setQuickPayBusy(true);
+    try {
+      const res = await fetch(`${apiBaseUrl}/api/v1/invoices/${quickBillInvoice.id}/pay`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({
+          amount: due,
+          method,
+          reference: quickPayUpiRef.trim() || undefined,
+          upiReference: method === 'UPI' ? quickPayUpiRef.trim() || undefined : undefined,
+          date: getClinicTodayIso(),
+        }),
+      });
+      const json = await res.json();
+      if (res.ok && json.success) {
+        setQuickBillInvoice(json.data);
+        setQuickPayUpiRef('');
+        setNotification({
+          type: 'success',
+          message: `Collected ₹${due.toFixed(2)} via ${method} against ${json.data.invoiceNumber || 'Invoice'}.`,
+        });
+      } else {
+        setNotification({
+          type: 'error',
+          message: json.error?.message || json.message || 'Payment collection failed.',
+        });
+      }
+    } catch {
+      setNotification({ type: 'error', message: 'Network error recording payment.' });
+    } finally {
+      setQuickPayBusy(false);
     }
   };
 
@@ -801,25 +913,27 @@ export const ConsultationWorkspace: React.FC<ConsultationWorkspaceProps> = ({
             >
               <Pill size={16} /> Prescriptions (Rx)
             </button>
-            <button
-              type="button"
-              onClick={() => setActiveTab('lab')}
-              style={{
-                padding: '8px 16px',
-                background: 'none',
-                border: 'none',
-                borderBottom: activeTab === 'lab' ? '3px solid var(--primary)' : '3px solid transparent',
-                color: activeTab === 'lab' ? 'var(--primary)' : 'var(--text-muted)',
-                fontWeight: 700,
-                fontSize: 14,
-                cursor: 'pointer',
-                display: 'flex',
-                alignItems: 'center',
-                gap: 6,
-              }}
-            >
-              <FlaskConical size={16} /> Lab Investigations
-            </button>
+            {labEnabled && (
+              <button
+                type="button"
+                onClick={() => setActiveTab('lab')}
+                style={{
+                  padding: '8px 16px',
+                  background: 'none',
+                  border: 'none',
+                  borderBottom: activeTab === 'lab' ? '3px solid var(--primary)' : '3px solid transparent',
+                  color: activeTab === 'lab' ? 'var(--primary)' : 'var(--text-muted)',
+                  fontWeight: 700,
+                  fontSize: 14,
+                  cursor: 'pointer',
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: 6,
+                }}
+              >
+                <FlaskConical size={16} /> Lab Investigations
+              </button>
+            )}
             <button
               type="button"
               onClick={() => setActiveTab('chart')}
@@ -1318,6 +1432,74 @@ export const ConsultationWorkspace: React.FC<ConsultationWorkspaceProps> = ({
                   />
                 </div>
               </div>
+
+              {/* Quick Embedded Prescription Block for Clinic OPD */}
+              {isClinicEdition && (
+                <div className="card" style={{ borderLeft: '4px solid var(--primary)' }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10 }}>
+                    <h4 style={{ margin: 0, fontSize: 14, fontWeight: 700, display: 'flex', alignItems: 'center', gap: 6, color: 'var(--primary)' }}>
+                      <Pill size={16} /> Quick Prescription (℞ — Saved Together on Sign)
+                    </h4>
+                    {!isSigned && (
+                      <button type="button" className="btn btn-secondary" onClick={addRxItem} style={{ fontSize: 12 }}>
+                        <Plus size={14} /> Add Medicine
+                      </button>
+                    )}
+                  </div>
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+                    {rxItems.map((item, idx) => (
+                      <div key={idx} style={{ display: 'grid', gridTemplateColumns: '2fr 1fr 1fr 1.4fr auto', gap: 8, alignItems: 'center', position: 'relative' }}>
+                        <input
+                          type="text"
+                          className="form-input"
+                          placeholder="Medicine name (e.g. Tab Dolo 650)..."
+                          disabled={isSigned}
+                          value={item.name}
+                          onChange={(e) => {
+                            updateRxItem(idx, 'name', e.target.value);
+                            setCatalogQuery(e.target.value);
+                            setActiveCatalogRow(idx);
+                          }}
+                        />
+                        <input
+                          type="text"
+                          className="form-input"
+                          placeholder="1-0-1 / BD"
+                          disabled={isSigned}
+                          value={item.dosage}
+                          onChange={(e) => updateRxItem(idx, 'dosage', e.target.value)}
+                        />
+                        <input
+                          type="text"
+                          className="form-input"
+                          placeholder="5 days"
+                          disabled={isSigned}
+                          value={item.duration}
+                          onChange={(e) => updateRxItem(idx, 'duration', e.target.value)}
+                        />
+                        <input
+                          type="text"
+                          className="form-input"
+                          placeholder="After food"
+                          disabled={isSigned}
+                          value={item.instructions}
+                          onChange={(e) => updateRxItem(idx, 'instructions', e.target.value)}
+                        />
+                        {!isSigned && rxItems.length > 1 && (
+                          <button
+                            type="button"
+                            onClick={() => removeRxItem(idx)}
+                            style={{ color: '#dc2626', background: 'none', border: 'none', cursor: 'pointer' }}
+                            title="Remove medicine"
+                          >
+                            <Trash2 size={15} />
+                          </button>
+                        )}
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
             </div>
           )}
 
@@ -1906,13 +2088,13 @@ export const ConsultationWorkspace: React.FC<ConsultationWorkspaceProps> = ({
               />
             </div>
 
-            <div style={{ display: 'flex', gap: 10 }}>
+            <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
               <button
                 type="button"
                 className="btn btn-secondary"
                 onClick={() => setShowPrintModal(true)}
               >
-                <Printer size={16} /> Print Note
+                <Printer size={16} /> Print Rx / Note
               </button>
 
               {onNavigateToBilling && (
@@ -1922,7 +2104,7 @@ export const ConsultationWorkspace: React.FC<ConsultationWorkspaceProps> = ({
                   style={{ color: '#16a34a' }}
                   onClick={() => onNavigateToBilling(context.patient.id, context.doctor?.id)}
                 >
-                  <CreditCard size={16} /> Bill Patient
+                  <CreditCard size={16} /> Open Billing
                 </button>
               )}
 
@@ -1939,7 +2121,7 @@ export const ConsultationWorkspace: React.FC<ConsultationWorkspaceProps> = ({
 
                   <button
                     type="button"
-                    className="btn btn-primary"
+                    className="btn btn-secondary"
                     onClick={() => {
                       if (window.confirm('Digitally sign and lock this consultation note? Once signed, changes require an auditable amendment.')) {
                         handleSave('sign');
@@ -1949,18 +2131,129 @@ export const ConsultationWorkspace: React.FC<ConsultationWorkspaceProps> = ({
                   >
                     <CheckCircle2 size={16} /> {saving ? 'Signing...' : 'Sign & Complete'}
                   </button>
+
+                  <button
+                    type="button"
+                    className="btn btn-primary"
+                    onClick={() => handleCompleteAndIssueBill()}
+                    disabled={saving || quickPayBusy}
+                  >
+                    <CreditCard size={16} /> {quickPayBusy ? 'Billing...' : 'Complete & Collect Fee'}
+                  </button>
                 </>
               ) : (
-                <button
-                  type="button"
-                  className="btn btn-primary"
-                  onClick={() => setShowAmendModal(true)}
-                >
-                  <Edit3 size={16} /> Amend Consultation
-                </button>
+                <>
+                  <button
+                    type="button"
+                    className="btn btn-primary"
+                    onClick={() => handleCompleteAndIssueBill()}
+                    disabled={quickPayBusy}
+                  >
+                    <CreditCard size={16} /> {quickPayBusy ? 'Billing...' : 'Collect / Issue Bill'}
+                  </button>
+                  <button
+                    type="button"
+                    className="btn btn-secondary"
+                    onClick={() => setShowAmendModal(true)}
+                  >
+                    <Edit3 size={16} /> Amend Note
+                  </button>
+                </>
               )}
             </div>
           </div>
+
+          {/* 1-Tap Fee Collection Strip */}
+          {(needsFeeInput || quickBillInvoice) && (
+            <div className="card" style={{ borderLeft: '4px solid #15803D', background: '#f0fdf4' }}>
+              {needsFeeInput && !quickBillInvoice ? (
+                <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
+                  <span style={{ fontSize: 13, fontWeight: 700, color: '#0f172a' }}>
+                    Enter Consultation Fee (₹):
+                  </span>
+                  <input
+                    type="number"
+                    min="1"
+                    className="form-input"
+                    style={{ width: 140 }}
+                    placeholder="e.g. 400"
+                    value={quickFeeOverride}
+                    onChange={(e) => setQuickFeeOverride(e.target.value)}
+                  />
+                  <button
+                    type="button"
+                    className="btn btn-primary"
+                    disabled={quickPayBusy || !Number(quickFeeOverride)}
+                    onClick={() => handleCompleteAndIssueBill(Number(quickFeeOverride))}
+                  >
+                    Generate Bill
+                  </button>
+                </div>
+              ) : quickBillInvoice ? (
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 12 }}>
+                  <div>
+                    <div style={{ fontSize: 14, fontWeight: 700, color: '#0f172a' }}>
+                      {quickBillInvoice.invoiceNumber || `Invoice #${quickBillInvoice.id}`} — ₹{Number(quickBillInvoice.grossTotal).toFixed(2)}
+                    </div>
+                    <div style={{ fontSize: 12, color: '#475569' }}>
+                      Status: <strong>{quickBillInvoice.status.toUpperCase()}</strong> • Balance Due: <strong>₹{Number(quickBillInvoice.balance).toFixed(2)}</strong>
+                    </div>
+                  </div>
+                  {Number(quickBillInvoice.balance) > 0 ? (
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+                      <input
+                        type="text"
+                        className="form-input"
+                        placeholder="UPI Ref / Note (optional)"
+                        style={{ width: 170 }}
+                        value={quickPayUpiRef}
+                        onChange={(e) => setQuickPayUpiRef(e.target.value)}
+                      />
+                      <button
+                        type="button"
+                        className="btn btn-primary"
+                        disabled={quickPayBusy}
+                        onClick={() => handleQuickPay('Cash')}
+                      >
+                        ₹ Cash
+                      </button>
+                      <button
+                        type="button"
+                        className="btn btn-primary"
+                        disabled={quickPayBusy}
+                        onClick={() => handleQuickPay('UPI')}
+                      >
+                        UPI Paid
+                      </button>
+                      <button
+                        type="button"
+                        className="btn btn-secondary"
+                        disabled={quickPayBusy}
+                        onClick={() => handleQuickPay('Card')}
+                      >
+                        Card
+                      </button>
+                      <button
+                        type="button"
+                        className="btn btn-secondary"
+                        onClick={() => setQuickBillInvoice(null)}
+                      >
+                        Pay Later
+                      </button>
+                    </div>
+                  ) : (
+                    <button
+                      type="button"
+                      className="btn btn-secondary"
+                      onClick={() => setQuickBillInvoice(null)}
+                    >
+                      Paid ✓ (Close)
+                    </button>
+                  )}
+                </div>
+              ) : null}
+            </div>
+          )}
         </div>
       )}
 
@@ -2059,15 +2352,17 @@ export const ConsultationWorkspace: React.FC<ConsultationWorkspaceProps> = ({
           zIndex: 100,
           padding: 16
         }}>
-          <div className="card" style={{ maxWidth: 660, width: '100%', background: '#fff', color: '#000', padding: 32, maxHeight: '90vh', overflowY: 'auto' }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', borderBottom: '2px solid #000', paddingBottom: 16, marginBottom: 16 }}>
+          <div className={`card print-sheet print-sheet-${printPaperSize.toLowerCase()}`} style={{ maxWidth: printPaperSize === 'A5' ? 540 : 720, width: '100%', background: '#fff', color: '#000', padding: printPaperSize === 'A5' ? 22 : 32, maxHeight: '90vh', overflowY: 'auto' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', borderBottom: '2px solid #000', paddingBottom: 14, marginBottom: 14 }}>
               <div>
-                <h2 style={{ margin: 0, fontSize: 24, fontWeight: 800, color: 'var(--primary)' }}>MEDORA CLINIC</h2>
-                <p style={{ margin: 0, fontSize: 13, color: '#475569' }}>Outpatient Clinical Consultation Summary</p>
+                <h2 style={{ margin: 0, fontSize: printPaperSize === 'A5' ? 19 : 24, fontWeight: 800, color: '#0F766E' }}>
+                  {organization?.name || 'MEDORA CLINIC'}
+                </h2>
+                <p style={{ margin: 0, fontSize: 12, color: '#475569' }}>Outpatient Clinical Consultation & ℞</p>
               </div>
               <div style={{ textAlign: 'right' }}>
-                <h3 style={{ margin: 0, fontSize: 16, fontWeight: 700 }}>CLINICAL NOTE</h3>
-                <p style={{ margin: 0, fontSize: 12 }}>Date: {new Date().toISOString().split('T')[0]}</p>
+                <h3 style={{ margin: 0, fontSize: 15, fontWeight: 700 }}>CLINICAL NOTE</h3>
+                <p style={{ margin: 0, fontSize: 12 }}>Date: {getClinicTodayIso()}</p>
                 <p style={{ margin: 0, fontSize: 12 }}>Visit ID: #{selectedAppointmentId}</p>
               </div>
             </div>
@@ -2173,11 +2468,29 @@ export const ConsultationWorkspace: React.FC<ConsultationWorkspaceProps> = ({
               </div>
             </div>
 
-            <div style={{ marginTop: 24, display: 'flex', justifyContent: 'flex-end', gap: 10 }} className="no-print">
-              <button className="btn btn-secondary" onClick={() => setShowPrintModal(false)}>Close</button>
-              <button className="btn btn-primary" onClick={() => window.print()}>
-                <Printer size={16} /> Print Clinical Summary
-              </button>
+            <div style={{ marginTop: 24, display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10 }} className="no-print">
+              <div style={{ display: 'flex', gap: 6 }}>
+                <button
+                  type="button"
+                  className={printPaperSize === 'A5' ? 'btn btn-primary' : 'btn btn-secondary'}
+                  onClick={() => setPrintPaperSize('A5')}
+                >
+                  A5 Half-Sheet
+                </button>
+                <button
+                  type="button"
+                  className={printPaperSize === 'A4' ? 'btn btn-primary' : 'btn btn-secondary'}
+                  onClick={() => setPrintPaperSize('A4')}
+                >
+                  A4 Full Letterhead
+                </button>
+              </div>
+              <div style={{ display: 'flex', gap: 10 }}>
+                <button className="btn btn-secondary" onClick={() => setShowPrintModal(false)}>Close</button>
+                <button className="btn btn-primary" onClick={() => window.print()}>
+                  <Printer size={16} /> Print {printPaperSize} Summary
+                </button>
+              </div>
             </div>
           </div>
         </div>

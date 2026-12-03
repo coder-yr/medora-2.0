@@ -46,7 +46,8 @@ export const PatientWorkspace: React.FC<PatientWorkspaceProps> = ({
   onRaiseInvoice,
   initialAction,
 }) => {
-  const { userPermissions, userRole } = useAuth();
+  const { userPermissions, userRole, organizationEdition } = useAuth();
+  const isClinicEdition = organizationEdition === 'CLINIC';
   const canRegisterPatient =
     userPermissions.includes('patient_add') ||
     userRole === 'Hospital Admin' ||
@@ -78,6 +79,7 @@ export const PatientWorkspace: React.FC<PatientWorkspaceProps> = ({
     sex: 'male',
     bloodGroup: 'O+',
     cnic: '',
+    abhaAddress: '',
     guardianRelation: '',
     guardianMrn: '',
     mlc: false,
@@ -394,6 +396,7 @@ export const PatientWorkspace: React.FC<PatientWorkspaceProps> = ({
       if (formData.birthdate) payload.birthdate = formData.birthdate;
       if (formData.bloodGroup) payload.bloodGroup = formData.bloodGroup;
       if (formData.cnic?.trim()) payload.cnic = formData.cnic.trim();
+      if (formData.abhaAddress?.trim()) payload.abhaAddress = formData.abhaAddress.trim();
       if (formData.guardianRelation?.trim()) payload.guardianRelation = formData.guardianRelation.trim();
       if (formData.guardianMrn?.trim()) payload.guardianMrn = formData.guardianMrn.trim();
       if (formData.mlc !== undefined) payload.mlc = formData.mlc;
@@ -431,6 +434,7 @@ export const PatientWorkspace: React.FC<PatientWorkspaceProps> = ({
           sex: 'male',
           bloodGroup: 'O+',
           cnic: '',
+          abhaAddress: '',
           guardianRelation: '',
           guardianMrn: '',
           mlc: false,
@@ -498,7 +502,11 @@ export const PatientWorkspace: React.FC<PatientWorkspaceProps> = ({
             <input
               type="text"
               className="form-input"
-              placeholder="Search by MRN (e.g. 000001), patient name, CNIC, phone, or email..."
+              placeholder={
+                isClinicEdition
+                  ? 'Search by patient name, mobile (+91), or MRN (e.g. 000001)...'
+                  : 'Search by MRN (e.g. 000001), patient name, CNIC, phone, or email...'
+              }
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               style={{ paddingLeft: 38 }}
@@ -723,7 +731,8 @@ export const PatientWorkspace: React.FC<PatientWorkspaceProps> = ({
                 {duplicateCheck.matches.map(({ patient: m, matchedOn }) => (
                   <div key={m.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', background: '#fff', padding: '8px 12px', borderRadius: 6, marginBottom: 6, border: '1px solid #fef3c7' }}>
                     <div>
-                      <strong>{m.name}</strong> (MRN: #{m.patientId || m.id}) • Phone: {m.phone || 'N/A'} • CNIC: {m.cnic || 'N/A'}
+                      <strong>{m.name}</strong> (MRN: #{m.patientId || m.id}) • Mobile: {m.phone || 'N/A'}
+                      {!isClinicEdition && m.cnic ? ` • ID: ${m.cnic}` : ''}
                       <div style={{ fontSize: 11, color: '#b45309' }}>Matched on: {matchedOn.join(', ')}</div>
                     </div>
                     <button
@@ -835,22 +844,35 @@ export const PatientWorkspace: React.FC<PatientWorkspaceProps> = ({
                   <input
                     type="tel"
                     className="form-input"
-                    placeholder="03001234567"
+                    placeholder={isClinicEdition ? '+91 98204 11220' : '03001234567'}
                     value={formData.phone}
                     onChange={(e) => handleFieldChange('phone', e.target.value)}
                   />
                 </div>
 
-                <div className="form-group">
-                  <label className="form-label">CNIC / National Identity Card</label>
-                  <input
-                    type="text"
-                    className="form-input"
-                    placeholder="35201-1234567-1"
-                    value={formData.cnic}
-                    onChange={(e) => handleFieldChange('cnic', e.target.value)}
-                  />
-                </div>
+                {isClinicEdition ? (
+                  <div className="form-group">
+                    <label className="form-label">ABHA Address (Optional)</label>
+                    <input
+                      type="text"
+                      className="form-input"
+                      placeholder="e.g. asha.patil@abdm"
+                      value={formData.abhaAddress || ''}
+                      onChange={(e) => handleFieldChange('abhaAddress', e.target.value)}
+                    />
+                  </div>
+                ) : (
+                  <div className="form-group">
+                    <label className="form-label">National ID / Identification</label>
+                    <input
+                      type="text"
+                      className="form-input"
+                      placeholder="Optional ID number"
+                      value={formData.cnic}
+                      onChange={(e) => handleFieldChange('cnic', e.target.value)}
+                    />
+                  </div>
+                )}
 
                 <div className="form-group">
                   <label className="form-label">Email Address</label>
@@ -1146,8 +1168,12 @@ export const PatientWorkspace: React.FC<PatientWorkspaceProps> = ({
                     {selectedPatient.fatherName || '-'}
                   </div>
                   <div>
-                    <strong style={{ color: 'var(--text-muted)', display: 'block', fontSize: 11 }}>CNIC / IDENTIFICATION</strong>
-                    {selectedPatient.cnic || '-'}
+                    <strong style={{ color: 'var(--text-muted)', display: 'block', fontSize: 11 }}>
+                      {isClinicEdition ? 'ABHA ADDRESS' : 'IDENTIFICATION'}
+                    </strong>
+                    {isClinicEdition
+                      ? (selectedPatient.abhaAddress || 'Not linked')
+                      : (selectedPatient.cnic || '-')}
                   </div>
                   <div>
                     <strong style={{ color: 'var(--text-muted)', display: 'block', fontSize: 11 }}>PHONE NUMBER</strong>

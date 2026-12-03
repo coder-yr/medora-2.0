@@ -5,6 +5,13 @@ export interface UserBranch {
   isMain?: boolean;
 }
 
+export interface AuthOrganizationSummary {
+  id: string;
+  name: string;
+  edition: string;
+  enabledModules: string[];
+}
+
 export interface AuthUser {
   id: string;
   email: string;
@@ -18,6 +25,7 @@ export interface AuthUser {
   organizationRole?: string;
   organizationEdition?: string;
   organizationStatus?: string;
+  organization?: AuthOrganizationSummary;
   isSuperAdmin?: boolean;
 }
 

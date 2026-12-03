@@ -24,6 +24,8 @@ import { RolesGuard } from '../../common/guards/roles.guard';
 import { PermissionsGuard } from '../../common/guards/permissions.guard';
 import { ClinicalAccessGuard } from '../../common/guards/clinical-access.guard';
 import { ProtectClinicalAccess } from '../../common/decorators/clinical-access.decorator';
+import { RequireEntitlement } from '../../common/decorators/entitlement.decorator';
+import { MODULE_KEYS } from '../../common/constants/edition-modules';
 import { RequirePermissions } from '../../common/decorators/permissions.decorator';
 import { HospitalPermission } from '../../common/constants/permissions.enum';
 import { CurrentUser } from '../../common/decorators/current-user.decorator';
@@ -55,6 +57,7 @@ import { QueryRadiologyOrderDto, QueryRadiologyExamDto } from './dto/query.dto';
 @ApiBearerAuth()
 @UseGuards(JwtAuthGuard, RolesGuard, PermissionsGuard, ClinicalAccessGuard)
 @ProtectClinicalAccess()
+@RequireEntitlement(MODULE_KEYS.RADIOLOGY)
 @Controller('radiology')
 export class RadiologyController {
   constructor(private readonly radiologyService: RadiologyService) { }

@@ -3,6 +3,7 @@ import { ConfigService } from '@nestjs/config';
 import { PassportStrategy } from '@nestjs/passport';
 import { ExtractJwt, Strategy } from 'passport-jwt';
 import { DEFAULT_ROLE_PERMISSIONS } from '../../../common/constants/permissions.enum';
+import { resolveEnabledModules } from '../../../common/constants/edition-modules';
 import { AuthUser, HospitalRole, JwtPayload } from '../../../common/types/auth-user.interface';
 import { PrismaService } from '../../prisma/prisma.service';
 
@@ -36,10 +37,16 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
     const dbUser = await this.prisma.user.findUnique({
       where: { id: userIdBigInt },
       include: {
-        organization: true,
+        organization: {
+          include: { settings: true },
+        },
         organizationMemberships: {
           where: { isActive: true },
-          include: { organization: true },
+          include: {
+            organization: {
+              include: { settings: true },
+            },
+          },
         },
       },
     });
@@ -68,9 +75,19 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
       (m) => String(m.organizationId) === String(dbUser.organizationId),
     ) || dbUser.organizationMemberships[0];
 
+    const activeOrg = activeMembership?.organization || dbUser.organization || null;
     const orgRole = activeMembership?.accessRole || (isSuperAdmin ? 'SuperAdmin' : null);
-    const orgEdition = activeMembership?.organization?.edition || dbUser.organization?.edition || null;
-    const orgStatus = activeMembership?.organization?.status || dbUser.organization?.status || null;
+    const orgEdition = activeOrg?.edition || null;
+    const orgStatus = activeOrg?.status || null;
+    const orgSettings = (activeOrg as any)?.settings || null;
+    const organizationSummary = activeOrg
+      ? {
+          id: activeOrg.id.toString(),
+          name: activeOrg.name,
+          edition: activeOrg.edition,
+          enabledModules: resolveEnabledModules(activeOrg.edition, orgSettings?.enabledModules),
+        }
+      : null;
 
     const role = (dbUser.group as HospitalRole) || (payload.group as HospitalRole);
     const roleDefaultPerms = DEFAULT_ROLE_PERMISSIONS[role] || [];
@@ -88,6 +105,7 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
       organizationRole: orgRole,
       organizationEdition: orgEdition,
       organizationStatus: orgStatus,
+      organization: organizationSummary,
       isSuperAdmin,
     };
   }

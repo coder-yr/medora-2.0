@@ -20,6 +20,10 @@ import {
   RejectRegistrationDto,
 } from './dto/platform.dto';
 import { OrganizationEdition, OrganizationStatus, RegistrationStatus } from '@prisma/client';
+import {
+  getDefaultModulesForEdition,
+  resolveEnabledModules,
+} from '../../common/constants/edition-modules';
 
 @Injectable()
 export class PlatformService {
@@ -89,7 +93,7 @@ export class PlatformService {
       subscriptionExpiresAt: org.subscriptionExpiresAt,
       branchCount: org._count.branches,
       userCount: org._count.users,
-      enabledModules: (org.settings?.enabledModules as string[]) || [],
+      enabledModules: resolveEnabledModules(org.edition, org.settings?.enabledModules),
       createdAt: org.createdAt,
       updatedAt: org.updatedAt,
     }));
@@ -161,7 +165,7 @@ export class PlatformService {
         active: b.active,
       })),
       admins,
-      enabledModules: (org.settings?.enabledModules as string[]) || [],
+      enabledModules: resolveEnabledModules(org.edition, org.settings?.enabledModules),
       settings: org.settings,
       createdAt: org.createdAt,
       updatedAt: org.updatedAt,
@@ -197,16 +201,9 @@ export class PlatformService {
     // 2. Hash administrator password
     const hashedPassword = await argon2.hash(dto.adminPassword, { type: argon2.argon2id });
 
-    // 3. Determine default modules based on edition
+    // 3. Determine default modules based on centralized edition mapping
     const edition = dto.edition || OrganizationEdition.HOSPITAL;
-    const defaultModulesByEdition: Record<OrganizationEdition, string[]> = {
-      CLINIC: ['patients', 'appointments', 'consultations', 'prescriptions', 'billing'],
-      PROFESSIONAL: ['patients', 'appointments', 'consultations', 'prescriptions', 'pharmacy', 'billing'],
-      HOSPITAL: ['patients', 'appointments', 'consultations', 'prescriptions', 'inpatient', 'laboratory', 'radiology', 'pharmacy', 'billing', 'staff', 'departments'],
-      ENTERPRISE: ['patients', 'appointments', 'consultations', 'prescriptions', 'inpatient', 'laboratory', 'radiology', 'pharmacy', 'billing', 'staff', 'departments', 'accounting', 'telemedicine', 'multi_branch'],
-    };
-
-    const enabledModules = defaultModulesByEdition[edition] || defaultModulesByEdition.HOSPITAL;
+    const enabledModules = getDefaultModulesForEdition(edition);
 
     // 4. Transactional provision
     const result = await this.prisma.$transaction(async (tx) => {
@@ -1041,51 +1038,10 @@ export class PlatformService {
     const edition =
       dto.approvedEdition || registration.requestedEdition || OrganizationEdition.HOSPITAL;
 
-    const defaultModulesByEdition: Record<OrganizationEdition, string[]> = {
-      CLINIC: ['patients', 'appointments', 'consultations', 'prescriptions', 'billing'],
-      PROFESSIONAL: [
-        'patients',
-        'appointments',
-        'consultations',
-        'prescriptions',
-        'pharmacy',
-        'billing',
-      ],
-      HOSPITAL: [
-        'patients',
-        'appointments',
-        'consultations',
-        'prescriptions',
-        'inpatient',
-        'laboratory',
-        'radiology',
-        'pharmacy',
-        'billing',
-        'staff',
-        'departments',
-      ],
-      ENTERPRISE: [
-        'patients',
-        'appointments',
-        'consultations',
-        'prescriptions',
-        'inpatient',
-        'laboratory',
-        'radiology',
-        'pharmacy',
-        'billing',
-        'staff',
-        'departments',
-        'accounting',
-        'telemedicine',
-        'multi_branch',
-      ],
-    };
-
     const enabledModules =
       dto.approvedModules && dto.approvedModules.length > 0
         ? dto.approvedModules
-        : defaultModulesByEdition[edition] || defaultModulesByEdition.HOSPITAL;
+        : getDefaultModulesForEdition(edition);
 
     const orgCode = this.generateOrganizationCode(registration.organizationName);
     const rawInvitationToken = crypto.randomBytes(32).toString('hex');

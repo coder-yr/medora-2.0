@@ -98,6 +98,8 @@ export interface Prescription {
     name: string;
     department?: string;
     qualifications?: string | null;
+    registrationNumber?: string | null;
+    medicalCouncil?: string | null;
     licenseNumber?: string | null;
   };
   items: PrescriptionItem[];

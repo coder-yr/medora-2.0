@@ -192,6 +192,27 @@ describe('AnalyticsService — Phase 10.5.9', () => {
         service.getFinanceAnalytics(nurseUser, {}),
       ).rejects.toThrow(ForbiddenException);
     });
+    it('denies CSV export for disabled modules in CLINIC edition', async () => {
+      const prisma = makeMockPrisma();
+      prisma.organization.findUnique.mockResolvedValue({
+        id: 1n,
+        edition: 'CLINIC',
+        status: 'ACTIVE',
+        deletedAt: null,
+        settings: {
+          defaultTimezone: 'Asia/Kolkata',
+          defaultCurrency: 'INR',
+          enabledModules: ['patients', 'appointments', 'billing'],
+        },
+      });
+      const service = new AnalyticsService(prisma as never);
+      await expect(
+        service.exportAnalyticsCsv(adminUser, 'laboratory', { period: 'today' }),
+      ).rejects.toThrow(ForbiddenException);
+      await expect(
+        service.exportAnalyticsCsv(adminUser, 'pharmacy', { period: 'today' }),
+      ).rejects.toThrow(ForbiddenException);
+    });
   });
 
   describe('Financial, Clinical & Inventory Accuracy', () => {

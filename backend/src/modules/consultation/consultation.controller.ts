@@ -20,6 +20,8 @@ import {
   ApiTags,
 } from '@nestjs/swagger';
 import { HospitalPermission } from '../../common/constants/permissions.enum';
+import { MODULE_KEYS } from '../../common/constants/edition-modules';
+import { RequireEntitlement } from '../../common/decorators/entitlement.decorator';
 import { RequirePermissions } from '../../common/decorators/permissions.decorator';
 import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard';
 import { PermissionsGuard } from '../../common/guards/permissions.guard';
@@ -44,6 +46,7 @@ import { PatientClinicalChartDto } from './dto/patient-chart.dto';
 @ApiBearerAuth()
 @UseGuards(JwtAuthGuard, RolesGuard, PermissionsGuard, ClinicalAccessGuard)
 @ProtectClinicalAccess()
+@RequireEntitlement(MODULE_KEYS.CONSULTATIONS)
 @Controller('consultations')
 export class ConsultationController {
   constructor(private readonly consultationService: ConsultationService) {}

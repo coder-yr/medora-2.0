@@ -19,7 +19,8 @@
     "test:e2e": "jest --config ./test/jest-e2e.json --runInBand",
     "prisma:validate": "prisma validate --schema=prisma/schema.prisma",
     "prisma:generate": "prisma generate --schema=prisma/schema.prisma",
-    "bootstrap:superadmin": "ts-node scripts/bootstrap-superadmin.ts"
+    "bootstrap:superadmin": "ts-node scripts/bootstrap-superadmin.ts",
+    "seed:clinic": "ts-node prisma/seed-clinic.ts"
   },
   "dependencies": {
     "@nestjs/common": "^11.0.11",

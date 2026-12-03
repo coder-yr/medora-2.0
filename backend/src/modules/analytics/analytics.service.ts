@@ -5,6 +5,10 @@ import {
   Logger,
 } from '@nestjs/common';
 import { Prisma } from '@prisma/client';
+import {
+  MODULE_KEYS,
+  resolveEnabledModules,
+} from '../../common/constants/edition-modules';
 import { HospitalPermission } from '../../common/constants/permissions.enum';
 import { AuthUser } from '../../common/types/auth-user.interface';
 import { PrismaService } from '../prisma/prisma.service';
@@ -26,6 +30,8 @@ export interface OrgDateRange {
 
 export interface TenantScope {
   organizationId: bigint;
+  edition: string;
+  enabledModules: Set<string>;
   timezone: string;
   currency: string;
   branchIds: bigint[];
@@ -74,12 +80,14 @@ export class AnalyticsService {
       where: { id: organizationId },
       select: {
         id: true,
+        edition: true,
         status: true,
         deletedAt: true,
         settings: {
           select: {
             defaultTimezone: true,
             defaultCurrency: true,
+            enabledModules: true,
           },
         },
       },
@@ -93,6 +101,10 @@ export class AnalyticsService {
 
     const timezone = org.settings?.defaultTimezone || 'Asia/Kolkata';
     const currency = org.settings?.defaultCurrency || 'INR';
+    const edition = org.edition || 'CLINIC';
+    const enabledModules = new Set(
+      resolveEnabledModules(org.edition, org.settings?.enabledModules),
+    );
 
     const isGlobalAdmin =
       user.group === 'Admin' ||
@@ -202,6 +214,8 @@ export class AnalyticsService {
 
     return {
       organizationId,
+      edition,
+      enabledModules,
       timezone,
       currency,
       branchIds: selectedBranches.map((b) => b.id),
@@ -1975,6 +1989,25 @@ export class AnalyticsService {
     filter: AnalyticsFilterDto,
   ): Promise<{ filename: string; csv: string }> {
     const scope = await this.resolveTenantScope(user, filter);
+    const domainModuleMap: Partial<Record<AnalyticsDomain, string>> = {
+      patients: MODULE_KEYS.PATIENTS,
+      appointments: MODULE_KEYS.APPOINTMENTS,
+      doctors: MODULE_KEYS.CONSULTATIONS,
+      finance: MODULE_KEYS.BILLING,
+      laboratory: MODULE_KEYS.LABORATORY,
+      pharmacy: MODULE_KEYS.PHARMACY,
+      'follow-ups': MODULE_KEYS.FOLLOW_UPS,
+    };
+    const requiredModule = domainModuleMap[domain];
+    if (
+      requiredModule &&
+      !user.isSuperAdmin &&
+      !scope.enabledModules.has(requiredModule)
+    ) {
+      throw new ForbiddenException(
+        `Export for analytics domain "${domain}" requires the "${requiredModule}" module.`,
+      );
+    }
     const range = this.parseOrgDateRange(filter, scope.timezone);
 
     // Audit export attempt

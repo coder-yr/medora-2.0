@@ -60,6 +60,9 @@ export const DoctorWorkspace: React.FC<DoctorWorkspaceProps> = ({
   const [addFormData, setAddFormData] = useState<CreateDoctorDto>({
     name: '',
     department: '',
+    qualifications: '',
+    registrationNumber: '',
+    medicalCouncil: '',
     email: '',
     phone: '',
     address: '',
@@ -75,6 +78,9 @@ export const DoctorWorkspace: React.FC<DoctorWorkspaceProps> = ({
   const [editFormData, setEditFormData] = useState<UpdateDoctorDto>({
     name: '',
     department: '',
+    qualifications: '',
+    registrationNumber: '',
+    medicalCouncil: '',
     email: '',
     phone: '',
     address: '',
@@ -229,6 +235,9 @@ export const DoctorWorkspace: React.FC<DoctorWorkspaceProps> = ({
         name: addFormData.name.trim(),
       };
       if (addFormData.department?.trim()) payload.department = addFormData.department.trim();
+      if (addFormData.qualifications?.trim()) payload.qualifications = addFormData.qualifications.trim();
+      if (addFormData.registrationNumber?.trim()) payload.registrationNumber = addFormData.registrationNumber.trim();
+      if (addFormData.medicalCouncil?.trim()) payload.medicalCouncil = addFormData.medicalCouncil.trim();
       if (addFormData.email?.trim()) payload.email = addFormData.email.trim();
       if (addFormData.phone?.trim()) payload.phone = addFormData.phone.trim();
       if (addFormData.address?.trim()) payload.address = addFormData.address.trim();
@@ -287,6 +296,9 @@ export const DoctorWorkspace: React.FC<DoctorWorkspaceProps> = ({
     setEditFormData({
       name: doc.name || '',
       department: doc.department || '',
+      qualifications: doc.qualifications || '',
+      registrationNumber: doc.registrationNumber || '',
+      medicalCouncil: doc.medicalCouncil || '',
       email: doc.email || '',
       phone: doc.phone || '',
       address: doc.address || '',
@@ -310,6 +322,9 @@ export const DoctorWorkspace: React.FC<DoctorWorkspaceProps> = ({
       const payload: any = {
         name: editFormData.name.trim(),
         department: editFormData.department?.trim() || null,
+        qualifications: editFormData.qualifications?.trim() || null,
+        registrationNumber: editFormData.registrationNumber?.trim() || null,
+        medicalCouncil: editFormData.medicalCouncil?.trim() || null,
         email: editFormData.email?.trim() || null,
         phone: editFormData.phone?.trim() || null,
         address: editFormData.address?.trim() || null,
@@ -937,8 +952,42 @@ export const DoctorWorkspace: React.FC<DoctorWorkspaceProps> = ({
                 />
               </div>
 
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
+                <div className="form-group">
+                  <label className="form-label">Qualifications</label>
+                  <input
+                    type="text"
+                    className="form-input"
+                    placeholder="e.g. MBBS, MD (General Medicine)"
+                    value={addFormData.qualifications || ''}
+                    onChange={(e) => setAddFormData({ ...addFormData, qualifications: e.target.value })}
+                  />
+                </div>
+                <div className="form-group">
+                  <label className="form-label">Medical Registration No.</label>
+                  <input
+                    type="text"
+                    className="form-input"
+                    placeholder="e.g. MMC-2016/04/1842"
+                    value={addFormData.registrationNumber || ''}
+                    onChange={(e) => setAddFormData({ ...addFormData, registrationNumber: e.target.value })}
+                  />
+                </div>
+              </div>
+
               <div className="form-group">
-                <label className="form-label">Qualifications, Clinical Profile & Bio</label>
+                <label className="form-label">Registering Council (Optional)</label>
+                <input
+                  type="text"
+                  className="form-input"
+                  placeholder="e.g. Maharashtra Medical Council"
+                  value={addFormData.medicalCouncil || ''}
+                  onChange={(e) => setAddFormData({ ...addFormData, medicalCouncil: e.target.value })}
+                />
+              </div>
+
+              <div className="form-group">
+                <label className="form-label">Clinical Profile & Bio</label>
                 <textarea
                   className="form-textarea"
                   rows={2}
@@ -1093,8 +1142,42 @@ export const DoctorWorkspace: React.FC<DoctorWorkspaceProps> = ({
                 />
               </div>
 
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
+                <div className="form-group">
+                  <label className="form-label">Qualifications</label>
+                  <input
+                    type="text"
+                    className="form-input"
+                    placeholder="e.g. MBBS, MD"
+                    value={editFormData.qualifications || ''}
+                    onChange={(e) => setEditFormData({ ...editFormData, qualifications: e.target.value })}
+                  />
+                </div>
+                <div className="form-group">
+                  <label className="form-label">Medical Registration No.</label>
+                  <input
+                    type="text"
+                    className="form-input"
+                    placeholder="e.g. MMC-2016/04/1842"
+                    value={editFormData.registrationNumber || ''}
+                    onChange={(e) => setEditFormData({ ...editFormData, registrationNumber: e.target.value })}
+                  />
+                </div>
+              </div>
+
               <div className="form-group">
-                <label className="form-label">Qualifications & Profile</label>
+                <label className="form-label">Registering Council</label>
+                <input
+                  type="text"
+                  className="form-input"
+                  placeholder="e.g. Maharashtra Medical Council"
+                  value={editFormData.medicalCouncil || ''}
+                  onChange={(e) => setEditFormData({ ...editFormData, medicalCouncil: e.target.value })}
+                />
+              </div>
+
+              <div className="form-group">
+                <label className="form-label">Profile & Bio</label>
                 <textarea
                   className="form-textarea"
                   rows={3}

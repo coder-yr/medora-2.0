@@ -129,6 +129,7 @@ export class AuthController {
       organizationRole: user.organizationRole || null,
       organizationEdition: user.organizationEdition || null,
       organizationStatus: user.organizationStatus || null,
+      organization: user.organization || null,
       isSuperAdmin: Boolean(user.isSuperAdmin),
     };
   }

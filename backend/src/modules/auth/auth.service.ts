@@ -14,7 +14,14 @@ import * as argon2 from 'argon2';
 import * as bcrypt from 'bcryptjs';
 import * as crypto from 'crypto';
 import { DEFAULT_ROLE_PERMISSIONS } from '../../common/constants/permissions.enum';
-import { AuthUser, HospitalRole, JwtPayload } from '../../common/types/auth-user.interface';
+import { resolveEnabledModules } from '../../common/constants/edition-modules';
+import {
+  AuthOrganizationSummary,
+  AuthUser,
+  HospitalRole,
+  JwtPayload,
+  VALID_HOSPITAL_ROLES,
+} from '../../common/types/auth-user.interface';
 import { PrismaService } from '../prisma/prisma.service';
 import { AuthResponseDto } from './dto/auth-response.dto';
 import { LoginDto } from './dto/login.dto';
@@ -30,6 +37,23 @@ import { VerifyMfaDto, DisableMfaDto } from './dto/mfa.dto';
 @Injectable()
 export class AuthService {
   private readonly logger = new Logger(AuthService.name);
+
+  private buildOrganizationSummary(
+    org?: {
+      id: bigint;
+      name: string;
+      edition: string;
+      settings?: { enabledModules?: unknown } | null;
+    } | null,
+  ): AuthOrganizationSummary | null {
+    if (!org) return null;
+    return {
+      id: org.id.toString(),
+      name: org.name,
+      edition: org.edition,
+      enabledModules: resolveEnabledModules(org.edition, org.settings?.enabledModules),
+    };
+  }
 
   constructor(
     private readonly prisma: PrismaService,
@@ -115,10 +139,10 @@ export class AuthService {
         ],
       },
       include: {
-        organization: true,
+        organization: { include: { settings: true } },
         organizationMemberships: {
           where: { isActive: true },
-          include: { organization: true },
+          include: { organization: { include: { settings: true } } },
         },
       },
     });
@@ -168,23 +192,8 @@ export class AuthService {
     }
 
     // Derive role and permissions strictly from database-controlled assignments (no fallback to Admin)
-    const validRoles: HospitalRole[] = [
-      'SuperAdmin',
-      'Admin',
-      'OrganizationAdmin',
-      'ClinicAdmin',
-      'Doctor',
-      'Nurse',
-      'Accountant',
-      'Receptionist',
-      'Pharmacist',
-      'Laboratorist',
-      'Radiologist',
-      'Cashier',
-      'HR',
-    ];
     const rawGroup = dbUser.group ? (dbUser.group.trim() as HospitalRole) : null;
-    const isKnown = Boolean(rawGroup && validRoles.includes(rawGroup!));
+    const isKnown = Boolean(rawGroup && VALID_HOSPITAL_ROLES.includes(rawGroup!));
     const role: HospitalRole = isKnown ? rawGroup! : ('Unconfigured' as any);
     const permissions = isKnown ? DEFAULT_ROLE_PERMISSIONS[role] || [] : [];
 
@@ -194,9 +203,11 @@ export class AuthService {
       (m) => String(m.organizationId) === String(dbUser.organizationId),
     ) || memberships[0];
 
+    const activeOrg = activeMembership?.organization || dbUser.organization || null;
     const orgRole = activeMembership?.accessRole || (isSuperAdmin ? 'SuperAdmin' : null);
-    const orgEdition = activeMembership?.organization?.edition || dbUser.organization?.edition || null;
-    const orgStatus = activeMembership?.organization?.status || dbUser.organization?.status || null;
+    const orgEdition = activeOrg?.edition || null;
+    const orgStatus = activeOrg?.status || null;
+    const organizationSummary = this.buildOrganizationSummary(activeOrg);
     const organizations = memberships.map((m) => ({
       id: m.organizationId.toString(),
       name: m.organization?.name || 'Organization',
@@ -218,6 +229,7 @@ export class AuthService {
       organizationRole: orgRole,
       organizationEdition: orgEdition,
       organizationStatus: orgStatus,
+      organization: organizationSummary,
       isSuperAdmin,
     };
 
@@ -250,6 +262,7 @@ export class AuthService {
           organizationRole: orgRole,
           organizationEdition: orgEdition,
           organizationStatus: orgStatus,
+          organization: organizationSummary,
           isSuperAdmin,
         },
       };
@@ -434,10 +447,10 @@ export class AuthService {
       include: {
         user: {
           include: {
-            organization: true,
+            organization: { include: { settings: true } },
             organizationMemberships: {
               where: { isActive: true },
-              include: { organization: true },
+              include: { organization: { include: { settings: true } } },
             },
           },
         },
@@ -506,23 +519,8 @@ export class AuthService {
       });
     });
 
-    const validRoles: HospitalRole[] = [
-      'SuperAdmin',
-      'Admin',
-      'OrganizationAdmin',
-      'ClinicAdmin',
-      'Doctor',
-      'Nurse',
-      'Accountant',
-      'Receptionist',
-      'Pharmacist',
-      'Laboratorist',
-      'Radiologist',
-      'Cashier',
-      'HR',
-    ];
     const rawGroup = dbUser.group ? (dbUser.group.trim() as HospitalRole) : null;
-    const isKnown = Boolean(rawGroup && validRoles.includes(rawGroup!));
+    const isKnown = Boolean(rawGroup && VALID_HOSPITAL_ROLES.includes(rawGroup!));
     const role: HospitalRole = isKnown ? rawGroup! : ('Unconfigured' as any);
     const permissions = isKnown ? DEFAULT_ROLE_PERMISSIONS[role] || [] : [];
 
@@ -530,9 +528,11 @@ export class AuthService {
       (m) => String(m.organizationId) === String(dbUser.organizationId),
     ) || dbUser.organizationMemberships?.[0];
 
+    const refreshActiveOrg = activeMembership?.organization || dbUser.organization || null;
     const orgRole = activeMembership?.accessRole || (isSuperAdmin ? 'SuperAdmin' : null);
-    const orgEdition = activeMembership?.organization?.edition || dbUser.organization?.edition || null;
-    const orgStatus = activeMembership?.organization?.status || dbUser.organization?.status || null;
+    const orgEdition = refreshActiveOrg?.edition || null;
+    const orgStatus = refreshActiveOrg?.status || null;
+    const organizationSummary = this.buildOrganizationSummary(refreshActiveOrg);
     const organizations = (dbUser.organizationMemberships || []).map((m) => ({
       id: m.organizationId.toString(),
       name: m.organization.name,
@@ -554,6 +554,7 @@ export class AuthService {
       organizationRole: orgRole,
       organizationEdition: orgEdition,
       organizationStatus: orgStatus,
+      organization: organizationSummary,
       isSuperAdmin,
     };
 
@@ -668,7 +669,7 @@ export class AuthService {
         },
       },
       include: {
-        organization: true,
+        organization: { include: { settings: true } },
       },
     });
 
@@ -715,23 +716,8 @@ export class AuthService {
       }
     }
 
-    const validRoles: HospitalRole[] = [
-      'SuperAdmin',
-      'Admin',
-      'OrganizationAdmin',
-      'ClinicAdmin',
-      'Doctor',
-      'Nurse',
-      'Accountant',
-      'Receptionist',
-      'Pharmacist',
-      'Laboratorist',
-      'Radiologist',
-      'Cashier',
-      'HR',
-    ];
     const orgRole = membership.accessRole || 'Staff';
-    const mappedRole: HospitalRole = validRoles.includes(orgRole as HospitalRole)
+    const mappedRole: HospitalRole = VALID_HOSPITAL_ROLES.includes(orgRole as HospitalRole)
       ? (orgRole as HospitalRole)
       : user.isSuperAdmin
         ? 'SuperAdmin'
@@ -774,6 +760,7 @@ export class AuthService {
       organizationRole: orgRole,
       organizationEdition: membership.organization.edition,
       organizationStatus: membership.organization.status,
+      organization: this.buildOrganizationSummary(membership.organization),
       isSuperAdmin: user.isSuperAdmin,
     };
 
@@ -843,6 +830,7 @@ export class AuthService {
         organizationRole: orgRole,
         organizationEdition: orgEdition,
         organizationStatus: orgStatus,
+        organization: user.organization || null,
         organizations: extraOrgContext?.organizations || [],
         isSuperAdmin: Boolean(user.isSuperAdmin),
       },
@@ -911,7 +899,7 @@ export class AuthService {
       where: {
         OR: [{ token: tokenHash }, { token: raw }],
       },
-      include: { organization: true },
+      include: { organization: { include: { settings: true } } },
     });
 
     if (!invitation || invitation.status !== 'PENDING' || invitation.expiresAt < new Date()) {
@@ -1072,6 +1060,7 @@ export class AuthService {
       organizationRole: role,
       organizationEdition: invitation.organization?.edition || null,
       organizationStatus: invitation.organization?.status || null,
+      organization: this.buildOrganizationSummary(invitation.organization),
       isSuperAdmin: false,
     };
 
@@ -1142,9 +1131,9 @@ export class AuthService {
     const dbUser = await this.prisma.user.findUnique({
       where: { id: userId },
       include: {
-        organization: true,
+        organization: { include: { settings: true } },
         organizationMemberships: {
-          include: { organization: true },
+          include: { organization: { include: { settings: true } } },
         },
       },
     });
@@ -1154,23 +1143,8 @@ export class AuthService {
     }
 
     const isSuperAdmin = Boolean(dbUser.isSuperAdmin);
-    const validRoles: HospitalRole[] = [
-      'SuperAdmin',
-      'Admin',
-      'OrganizationAdmin',
-      'ClinicAdmin',
-      'Doctor',
-      'Nurse',
-      'Accountant',
-      'Receptionist',
-      'Pharmacist',
-      'Laboratorist',
-      'Radiologist',
-      'Cashier',
-      'HR',
-    ];
     const rawGroup = dbUser.group ? (dbUser.group.trim() as HospitalRole) : null;
-    const isKnown = Boolean(rawGroup && validRoles.includes(rawGroup!));
+    const isKnown = Boolean(rawGroup && VALID_HOSPITAL_ROLES.includes(rawGroup!));
     const role: HospitalRole = isKnown ? rawGroup! : ('Unconfigured' as any);
     const permissions = isKnown ? DEFAULT_ROLE_PERMISSIONS[role] || [] : [];
 
@@ -1179,11 +1153,11 @@ export class AuthService {
         (m) => String(m.organizationId) === String(dbUser.organizationId),
       ) || dbUser.organizationMemberships[0];
 
+    const mfaActiveOrg = activeMembership?.organization || dbUser.organization || null;
     const orgRole = activeMembership?.accessRole || (isSuperAdmin ? 'SuperAdmin' : null);
-    const orgEdition =
-      activeMembership?.organization?.edition || dbUser.organization?.edition || null;
-    const orgStatus =
-      activeMembership?.organization?.status || dbUser.organization?.status || null;
+    const orgEdition = mfaActiveOrg?.edition || null;
+    const orgStatus = mfaActiveOrg?.status || null;
+    const organizationSummary = this.buildOrganizationSummary(mfaActiveOrg);
     const organizations = dbUser.organizationMemberships.map((m) => ({
       id: m.organizationId.toString(),
       name: m.organization.name,
@@ -1205,6 +1179,7 @@ export class AuthService {
       organizationRole: orgRole,
       organizationEdition: orgEdition,
       organizationStatus: orgStatus,
+      organization: organizationSummary,
       isSuperAdmin,
     };
 

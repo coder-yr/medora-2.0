@@ -12,10 +12,9 @@ import {
   ShieldCheck,
   Ban,
   Edit3,
-  Clock,
-  Check,
-  X
 } from 'lucide-react';
+import { useAuth } from '../../context/AuthContext';
+import { getClinicTodayIso } from '../../utils/clinic-date';
 import type {
   Prescription,
   MedicineItem,
@@ -38,10 +37,13 @@ interface PrescriptionWorkspaceProps {
 export const PrescriptionWorkspace: React.FC<PrescriptionWorkspaceProps> = ({
   token,
   apiBaseUrl,
-  userRole,
+  userRole: _userRole,
   initialPatientId,
   initialDoctorId,
 }) => {
+  const { organization } = useAuth();
+  const [printLang, setPrintLang] = useState<'en' | 'mr' | 'hi'>('en');
+  const [rxPaperSize, setRxPaperSize] = useState<'A5' | 'A4'>('A5');
   const [prescriptions, setPrescriptions] = useState<Prescription[]>([]);
   const [loading, setLoading] = useState(false);
   const [searchDrug, setSearchDrug] = useState('');
@@ -56,7 +58,7 @@ export const PrescriptionWorkspace: React.FC<PrescriptionWorkspaceProps> = ({
 
   // Form State
   const [selectedDoctorId, setSelectedDoctorId] = useState<string>(initialDoctorId || '');
-  const [date, setDate] = useState(new Date().toISOString().split('T')[0]);
+  const [date, setDate] = useState(getClinicTodayIso());
   const [symptom, setSymptom] = useState('');
   const [advice, setAdvice] = useState('');
   const [note, setNote] = useState('');
@@ -1171,13 +1173,14 @@ export const PrescriptionWorkspace: React.FC<PrescriptionWorkspaceProps> = ({
           zIndex: 100,
           padding: 16,
         }}>
-          <div className="card" style={{ maxWidth: 680, width: '100%', background: '#fff', color: '#000', padding: 36, maxHeight: '90vh', overflowY: 'auto', borderRadius: 8 }}>
+          <div className={`card print-sheet print-sheet-${rxPaperSize.toLowerCase()}`} style={{ maxWidth: rxPaperSize === 'A5' ? 540 : 680, width: '100%', background: '#fff', color: '#000', padding: rxPaperSize === 'A5' ? 24 : 36, maxHeight: '90vh', overflowY: 'auto', borderRadius: 8 }}>
             {/* Header */}
             <div style={{ display: 'flex', justifyContent: 'space-between', borderBottom: '2px solid #0f172a', paddingBottom: 16, marginBottom: 16 }}>
               <div>
-                <h2 style={{ margin: 0, fontSize: 24, fontWeight: 800, color: 'var(--primary)' }}>MEDORA HEALTHCARE CLINIC</h2>
-                <p style={{ margin: 0, fontSize: 12, color: '#475569' }}>Outpatient Department & Clinical Pharmacy</p>
-                <p style={{ margin: '2px 0 0 0', fontSize: 11, color: '#64748b' }}>Ph: +92-51-1234567 • Email: clinic@medora.health</p>
+                <h2 style={{ margin: 0, fontSize: rxPaperSize === 'A5' ? 19 : 24, fontWeight: 800, color: '#0F766E' }}>
+                  {organization?.name || 'MEDORA CLINIC'}
+                </h2>
+                <p style={{ margin: 0, fontSize: 12, color: '#475569' }}>Outpatient Consultation & Prescription</p>
               </div>
               <div style={{ textAlign: 'right' }}>
                 <h3 style={{ margin: 0, fontSize: 16, fontWeight: 700, letterSpacing: '0.5px' }}>OUTPATIENT PRESCRIPTION</h3>
@@ -1207,7 +1210,16 @@ export const PrescriptionWorkspace: React.FC<PrescriptionWorkspaceProps> = ({
               <div>
                 <p style={{ margin: '0 0 4px 0' }}><strong>Prescribing Doctor:</strong> {selectedPrescription.doctor?.name || `Doctor #${selectedPrescription.doctorId}`}</p>
                 <p style={{ margin: '0 0 4px 0' }}><strong>Department:</strong> {selectedPrescription.doctor?.department || 'General OPD'}</p>
-                <p style={{ margin: '0 0 4px 0' }}><strong>Qualifications:</strong> {selectedPrescription.doctor?.qualifications || 'MBBS'}</p>
+                {selectedPrescription.doctor?.qualifications && (
+                  <p style={{ margin: '0 0 4px 0' }}><strong>Qualifications:</strong> {selectedPrescription.doctor.qualifications}</p>
+                )}
+                {(selectedPrescription.doctor?.registrationNumber || selectedPrescription.doctor?.licenseNumber) && (
+                  <p style={{ margin: '0 0 4px 0' }}>
+                    <strong>Reg. No.:</strong>{' '}
+                    {selectedPrescription.doctor.registrationNumber || selectedPrescription.doctor.licenseNumber}
+                    {selectedPrescription.doctor.medicalCouncil ? ` (${selectedPrescription.doctor.medicalCouncil})` : ''}
+                  </p>
+                )}
                 {selectedPrescription.signedAt && (
                   <p style={{ margin: 0, color: '#166534', fontWeight: 600 }}>
                     ✓ Digitally Signed: {new Date(selectedPrescription.signedAt).toLocaleDateString()}
@@ -1250,8 +1262,31 @@ export const PrescriptionWorkspace: React.FC<PrescriptionWorkspaceProps> = ({
                           <div style={{ fontSize: 10, color: '#64748b' }}>{it.route || 'Oral'}</div>
                         </td>
                         <td style={{ padding: '8px' }}>
-                          <div>{it.frequency || '-'}</div>
+                          <div>{it.frequency || it.dosage || '-'}</div>
                           <div style={{ fontSize: 10, color: '#64748b' }}>{it.timing || '-'}</div>
+                          {printLang !== 'en' && (
+                            <div className="font-devanagari" style={{ fontSize: 10.5, color: '#0F766E', fontWeight: 600, marginTop: 2 }}>
+                              {(() => {
+                                const freq = (it.frequency || it.dosage || '').toLowerCase();
+                                const timing = (it.timing || '').toLowerCase();
+                                const freqLabel = printLang === 'mr'
+                                  ? freq.includes('1+1+1') || freq.includes('1-1-1') || freq.includes('tds') ? 'सकाळ - दुपार - रात्र'
+                                    : freq.includes('1+0+1') || freq.includes('1-0-1') || freq.includes('bd') ? 'सकाळ - रात्र'
+                                      : freq.includes('od') || freq.includes('1-0-0') ? 'दिवसातून एकदा'
+                                        : freq.includes('sos') ? 'गरज पडल्यास' : ''
+                                  : freq.includes('1+1+1') || freq.includes('1-1-1') || freq.includes('tds') ? 'सुबह - दोपहर - रात'
+                                    : freq.includes('1+0+1') || freq.includes('1-0-1') || freq.includes('bd') ? 'सुबह - रात'
+                                      : freq.includes('od') || freq.includes('1-0-0') ? 'दिन में एक बार'
+                                        : freq.includes('sos') ? 'जरूरत पड़ने पर' : '';
+                                const mealLabel = printLang === 'mr'
+                                  ? timing.includes('after') || timing.includes('meal') ? 'जेवणानंतर'
+                                    : timing.includes('before') ? 'जेवण्यापूर्वी' : ''
+                                  : timing.includes('after') || timing.includes('meal') ? 'खाने के बाद'
+                                    : timing.includes('before') ? 'खाने से पहले' : '';
+                                return [freqLabel, mealLabel].filter(Boolean).join(' • ');
+                              })()}
+                            </div>
+                          )}
                         </td>
                         <td style={{ padding: '8px' }}>{it.duration || '-'}</td>
                         <td style={{ padding: '8px', textAlign: 'right', fontWeight: 600 }}>
@@ -1295,16 +1330,46 @@ export const PrescriptionWorkspace: React.FC<PrescriptionWorkspaceProps> = ({
                 <p style={{ margin: 0, color: '#64748b' }}>Medora 2.0 Secure Clinical System • Confidential</p>
               </div>
               <div style={{ textAlign: 'center', borderTop: '1px solid #0f172a', width: 200, paddingTop: 6 }}>
-                <div style={{ fontWeight: 600 }}>{selectedPrescription.doctor?.name || 'Dr. Nadia Aslam'}</div>
-                <div style={{ fontSize: 10, color: '#64748b' }}>Licensed Medical Practitioner</div>
+                <div style={{ fontWeight: 600 }}>{selectedPrescription.doctor?.name || 'Attending Physician'}</div>
+                {selectedPrescription.doctor?.registrationNumber && (
+                  <div style={{ fontSize: 10, color: '#475569' }}>Reg: {selectedPrescription.doctor.registrationNumber}</div>
+                )}
               </div>
             </div>
 
-            <div style={{ marginTop: 24, display: 'flex', justifyContent: 'flex-end', gap: 10 }} className="no-print">
-              <button className="btn btn-secondary" onClick={() => setSelectedPrescription(null)}>Close</button>
-              <button className="btn btn-primary" onClick={() => window.print()}>
-                <Printer size={16} /> Print Prescription Slip
-              </button>
+            <div style={{ marginTop: 24, display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 10 }} className="no-print">
+              <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+                <button
+                  type="button"
+                  className={rxPaperSize === 'A5' ? 'btn btn-primary' : 'btn btn-secondary'}
+                  onClick={() => setRxPaperSize('A5')}
+                >
+                  A5 Slip
+                </button>
+                <button
+                  type="button"
+                  className={rxPaperSize === 'A4' ? 'btn btn-primary' : 'btn btn-secondary'}
+                  onClick={() => setRxPaperSize('A4')}
+                >
+                  A4 Letterhead
+                </button>
+                <select
+                  className="form-select"
+                  style={{ width: 'auto', padding: '4px 10px', fontSize: 12 }}
+                  value={printLang}
+                  onChange={(e) => setPrintLang(e.target.value as 'en' | 'mr' | 'hi')}
+                >
+                  <option value="en">Instructions: English</option>
+                  <option value="mr">सूचना: मराठी (Marathi)</option>
+                  <option value="hi">निर्देश: हिन्दी (Hindi)</option>
+                </select>
+              </div>
+              <div style={{ display: 'flex', gap: 10 }}>
+                <button className="btn btn-secondary" onClick={() => setSelectedPrescription(null)}>Close</button>
+                <button className="btn btn-primary" onClick={() => window.print()}>
+                  <Printer size={16} /> Print Prescription Slip
+                </button>
+              </div>
             </div>
           </div>
         </div>

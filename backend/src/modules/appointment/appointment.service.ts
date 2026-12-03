@@ -11,6 +11,11 @@ import { PatientService } from '../patient/patient.service';
 import { PrismaService } from '../prisma/prisma.service';
 import { NotificationService } from '../notification/notification.service';
 import { BranchAuthorizationService } from '../../common/services/branch-authorization.service';
+import {
+  getCalendarWeekday,
+  getClinicDateString,
+  getClinicTimeString,
+} from '../../common/utils/clinic-date.util';
 import { AuthUser } from '../../common/types/auth-user.interface';
 import { AppointmentQueryDto } from './dto/appointment-query.dto';
 import {
@@ -169,7 +174,7 @@ export class AppointmentService {
           priority: dto.priority || 'NORMAL',
           department: dto.department || (doctor as any).department || null,
           remarks: dto.reason ? `${dto.reason}${dto.remarks ? ' - ' + dto.remarks : ''}` : (dto.remarks ?? ''),
-          addDate: new Date().toISOString().split('T')[0],
+          addDate: getClinicDateString(),
           registrationTime: new Date().toISOString(),
           checkedInAt,
           tokenNo,
@@ -224,7 +229,7 @@ export class AppointmentService {
       patientRecord = await this.patientService.create(dto.newPatient, userId, user);
     } else if (dto.patient) {
       try {
-        patientRecord = await this.patientService.findById(dto.patient);
+        patientRecord = await this.patientService.findById(dto.patient, user);
       } catch {
         throw new BadRequestException('Patient does not exist.');
       }
@@ -241,11 +246,9 @@ export class AppointmentService {
       throw new BadRequestException('Doctor does not exist.');
     }
 
-    const today = new Date().toISOString().split('T')[0];
     const now = new Date();
-    const currentHours = now.getHours().toString().padStart(2, '0');
-    const currentMinutes = now.getMinutes().toString().padStart(2, '0');
-    const startTime = `${currentHours}:${currentMinutes}`;
+    const today = getClinicDateString(now);
+    const startTime = getClinicTimeString(now);
     const { startStr, endStr, timeSlot, sTimeKey } = this.calculateTimeBounds(
       today,
       startTime,
@@ -578,7 +581,7 @@ export class AppointmentService {
           remarks: dto.reason
             ? `Rescheduled: ${dto.reason}`
             : existing.remarks,
-          addDate: new Date().toISOString().split('T')[0],
+          addDate: getClinicDateString(),
           registrationTime: new Date().toISOString(),
           user: userId,
           request: '',
@@ -612,7 +615,7 @@ export class AppointmentService {
     date?: string,
     user?: AuthUser,
   ): Promise<OpdQueueResponseDto> {
-    const targetDate = date || new Date().toISOString().split('T')[0];
+    const targetDate = date || getClinicDateString();
 
     const where: Record<string, unknown> = {
       date: targetDate,
@@ -756,7 +759,7 @@ export class AppointmentService {
     } else if (query.date && query.date.trim() !== '') {
       targetDate = query.date.trim();
     } else {
-      targetDate = new Date().toISOString().split('T')[0];
+      targetDate = getClinicDateString();
     }
 
     const doctorIdStr = query.doctor ? String(query.doctor) : undefined;
@@ -958,9 +961,7 @@ export class AppointmentService {
       return [];
     }
     const docIdStr = String(docIdNum);
-    const [y, m, d] = date.split('-').map(Number);
-    const day = new Date(y, (m || 1) - 1, d || 1);
-    const weekday = day.getDay(); // 0=Sunday .. 6=Saturday
+    const weekday = getCalendarWeekday(date); // 0=Sunday .. 6=Saturday
 
     // 1. Get weekly doctor slots
     const slotWhere: Record<string, unknown> = {

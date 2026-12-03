@@ -153,6 +153,13 @@ describe('CashierService', () => {
           paymentMethod: 'Bank transfer',
         },
         {
+          transactionType: 'PAYMENT_RECEIVED',
+          amount: new Prisma.Decimal(450),
+          isCash: false,
+          direction: 'INFLOW',
+          paymentMethod: 'UPI',
+        },
+        {
           transactionType: 'CASH_PAYOUT',
           amount: new Prisma.Decimal(200),
           isCash: true,
@@ -177,12 +184,13 @@ describe('CashierService', () => {
       expect(totals.expectedCash).toBe(1300);
 
       // Non-cash breakdown
+      expect(totals.upiTotal).toBe(450);
       expect(totals.cardTotal).toBe(1500);
       expect(totals.bankTransferTotal).toBe(2000);
       expect(totals.writeOffTotal).toBe(300);
 
-      // Total money collected = 500 + 1000 + 1500 + 2000 - 200 = 4800 (excludes write-off)
-      expect(totals.totalCollected).toBe(4800);
+      // Total money collected = 500 + 1000 + 450 + 1500 + 2000 - 200 = 5250 (excludes write-off)
+      expect(totals.totalCollected).toBe(5250);
     });
   });
 

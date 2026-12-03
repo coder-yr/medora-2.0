@@ -11,10 +11,12 @@ import { ApiProperty } from '@nestjs/swagger';
 
 export const ALLOWED_STAFF_ROLES = [
   'Admin',
+  'ClinicAdmin',
   'Doctor',
   'Nurse',
   'Accountant',
   'Receptionist',
+  'Assistant',
   'Pharmacist',
   'Laboratorist',
   'Radiologist',

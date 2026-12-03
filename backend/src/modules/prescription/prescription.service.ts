@@ -239,6 +239,9 @@ export class PrescriptionService {
             id: true,
             name: true,
             department: true,
+            qualifications: true,
+            registrationNumber: true,
+            medicalCouncil: true,
           },
         },
         signedBy: {
@@ -405,6 +408,9 @@ export class PrescriptionService {
                 id: true,
                 name: true,
                 department: true,
+                qualifications: true,
+                registrationNumber: true,
+                medicalCouncil: true,
               },
             },
             signedBy: {
@@ -506,6 +512,9 @@ export class PrescriptionService {
             id: true,
             name: true,
             department: true,
+            qualifications: true,
+            registrationNumber: true,
+            medicalCouncil: true,
           },
         },
         signedBy: {
@@ -604,6 +613,9 @@ export class PrescriptionService {
             id: true,
             name: true,
             department: true,
+            qualifications: true,
+            registrationNumber: true,
+            medicalCouncil: true,
           },
         },
         signedBy: {
@@ -817,6 +829,9 @@ export class PrescriptionService {
                 id: true,
                 name: true,
                 department: true,
+                qualifications: true,
+                registrationNumber: true,
+                medicalCouncil: true,
               },
             },
             signedBy: {
@@ -956,6 +971,9 @@ export class PrescriptionService {
             id: true,
             name: true,
             department: true,
+            qualifications: true,
+            registrationNumber: true,
+            medicalCouncil: true,
           },
         },
         medicines: {
@@ -986,8 +1004,8 @@ export class PrescriptionService {
 
     let orgName = 'Medora Healthcare Clinic';
     let branchName = 'Main Clinic';
-    let address = 'Central Medical Complex';
-    let phone = '+92-51-1234567';
+    let address = '';
+    let phone = '';
     let logoUrl = '/assets/medora-logo.png';
 
     const branch = prescription.branchId
@@ -1257,6 +1275,10 @@ export class PrescriptionService {
             id: raw.doctor.id.toString(),
             name: raw.doctor.name,
             department: raw.doctor.department,
+            qualifications: raw.doctor.qualifications || null,
+            registrationNumber: raw.doctor.registrationNumber || null,
+            medicalCouncil: raw.doctor.medicalCouncil || null,
+            licenseNumber: raw.doctor.registrationNumber || null,
           }
         : undefined,
       items: (raw.medicines || []).map((m: any) => {

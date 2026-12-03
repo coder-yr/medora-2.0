@@ -12,13 +12,28 @@ import { CashierDashboard } from './cashier/CashierDashboard';
 import { AccountantDashboard } from './accountant/AccountantDashboard';
 import { HRDashboard } from './hr/HRDashboard';
 import { UnconfiguredRoleView } from './components/UnconfiguredRoleView';
+import { ClinicTodayDashboard } from './clinic/ClinicTodayDashboard';
 
 export const DashboardResolver: React.FC = () => {
-  const { userRole } = useAuth();
+  const { userRole, organizationEdition } = useAuth();
+  const isClinicEdition = organizationEdition === 'CLINIC';
 
   // 1. Super Admin: Global Multi-Branch Governance Cockpit
   if (userRole === 'Super Admin') {
     return <SuperAdminDashboard />;
+  }
+
+  // Clinic Edition: Unified Today Operational Workspace for clinic doctors, front desk, and admins
+  if (
+    isClinicEdition &&
+    (userRole === 'Clinic Admin' ||
+      userRole === 'Organization Admin' ||
+      userRole === 'Hospital Admin' ||
+      userRole === 'Doctor' ||
+      userRole === 'Receptionist' ||
+      userRole === 'Assistant')
+  ) {
+    return <ClinicTodayDashboard />;
   }
 
   // 2. Hospital & Organization Admin: Operations & Staff Administration
@@ -31,8 +46,8 @@ export const DashboardResolver: React.FC = () => {
     return <DoctorDashboard />;
   }
 
-  // 4. Receptionist Persona: Front Desk & Outpatient Reception
-  if (userRole === 'Receptionist') {
+  // 4. Receptionist & Clinic Assistant Persona: Front Desk & Outpatient Reception
+  if (userRole === 'Receptionist' || userRole === 'Assistant') {
     return <ReceptionistDashboard />;
   }
 

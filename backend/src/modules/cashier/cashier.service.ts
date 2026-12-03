@@ -48,6 +48,9 @@ export class CashierService {
   private static bucket(method?: string | null): string {
     const m = (method || '').toLowerCase().trim();
     if (m === '' || m === 'cash') return 'cash';
+    if (m === 'upi' || m.includes('upi') || m.includes('gpay') || m.includes('phonepe') || m.includes('paytm')) {
+      return 'upi';
+    }
     if (m.includes('bank') || m.includes('transfer')) return 'bank_transfer';
     if (m.includes('card') || m.includes('pos')) return 'card';
     if (m.includes('cheque') || m.includes('check')) return 'cheque';
@@ -262,6 +265,7 @@ export class CashierService {
     let openingFloat = 0;
     let cashInflow = 0;
     let cashOutflow = 0;
+    let upiTotal = 0;
     let cardTotal = 0;
     let bankTransferTotal = 0;
     let chequeTotal = 0;
@@ -283,7 +287,8 @@ export class CashierService {
         }
       } else {
         const bucket = CashierService.bucket(t.paymentMethod);
-        if (bucket === 'card') cardTotal += amt;
+        if (bucket === 'upi') upiTotal += amt;
+        else if (bucket === 'card') cardTotal += amt;
         else if (bucket === 'bank_transfer') bankTransferTotal += amt;
         else if (bucket === 'cheque') chequeTotal += amt;
         else if (bucket === 'write_off') writeOffTotal += amt;
@@ -292,7 +297,9 @@ export class CashierService {
     }
 
     const expectedCash = CashierService.round2(openingFloat + cashInflow - cashOutflow);
-    const nonCashTotal = CashierService.round2(cardTotal + bankTransferTotal + chequeTotal + otherTotal);
+    const nonCashTotal = CashierService.round2(
+      upiTotal + cardTotal + bankTransferTotal + chequeTotal + otherTotal,
+    );
     const totalCollected = CashierService.round2(openingFloat + cashInflow + nonCashTotal - cashOutflow);
 
     return {
@@ -300,6 +307,7 @@ export class CashierService {
       cashInflow: CashierService.round2(cashInflow),
       cashOutflow: CashierService.round2(cashOutflow),
       expectedCash,
+      upiTotal: CashierService.round2(upiTotal),
       cardTotal: CashierService.round2(cardTotal),
       bankTransferTotal: CashierService.round2(bankTransferTotal),
       chequeTotal: CashierService.round2(chequeTotal),
@@ -1211,6 +1219,7 @@ export class CashierService {
     // Collections by mode
     const collections = {
       cash: 0,
+      upi: 0,
       bank_transfer: 0,
       card: 0,
       cheque: 0,
@@ -1226,9 +1235,9 @@ export class CashierService {
       if (b === 'write_off') {
         collections.write_off = CashierService.round2(collections.write_off + amt);
       } else {
-        collections[b as 'cash' | 'bank_transfer' | 'card' | 'cheque' | 'other'] =
+        collections[b as 'cash' | 'upi' | 'bank_transfer' | 'card' | 'cheque' | 'other'] =
           CashierService.round2(
-            collections[b as 'cash' | 'bank_transfer' | 'card' | 'cheque' | 'other'] + amt,
+            collections[b as 'cash' | 'upi' | 'bank_transfer' | 'card' | 'cheque' | 'other'] + amt,
           );
         collections.total = CashierService.round2(collections.total + amt);
         collections.count++;

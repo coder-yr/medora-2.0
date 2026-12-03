@@ -9,6 +9,11 @@ import {
 } from '@nestjs/common';
 import { Prisma } from '@prisma/client';
 import { BranchAuthorizationService } from '../../common/services/branch-authorization.service';
+import {
+  getClinicCompactDate,
+  getClinicDateString,
+  getClinicTimeWithSeconds,
+} from '../../common/utils/clinic-date.util';
 import { DoctorService } from '../doctor/doctor.service';
 import { PatientService } from '../patient/patient.service';
 import { PrismaService } from '../prisma/prisma.service';
@@ -52,7 +57,9 @@ export class InvoiceService {
     dateStr?: string,
   ): Promise<string> {
     const today = dateStr ? new Date(dateStr) : new Date();
-    const dStr = today.toISOString().slice(0, 10).replace(/-/g, '');
+    const dStr = dateStr
+      ? today.toISOString().slice(0, 10).replace(/-/g, '')
+      : getClinicCompactDate(today);
     const prefix = `INV-${dStr}`;
 
     if (typeof (tx as any).$executeRaw === 'function') {
@@ -82,7 +89,9 @@ export class InvoiceService {
     dateStr?: string,
   ): Promise<string> {
     const today = dateStr ? new Date(dateStr) : new Date();
-    const dStr = today.toISOString().slice(0, 10).replace(/-/g, '');
+    const dStr = dateStr
+      ? today.toISOString().slice(0, 10).replace(/-/g, '')
+      : getClinicCompactDate(today);
     const prefix = `RCP-${dStr}`;
 
     if (typeof (tx as any).$executeRaw === 'function') {
@@ -110,8 +119,7 @@ export class InvoiceService {
   async generateRefundNumber(
     tx: Prisma.TransactionClient,
   ): Promise<string> {
-    const today = new Date();
-    const dStr = today.toISOString().slice(0, 10).replace(/-/g, '');
+    const dStr = getClinicCompactDate();
     const prefix = `RFD-${dStr}`;
 
     if (typeof (tx as any).$executeRaw === 'function') {
@@ -354,7 +362,9 @@ export class InvoiceService {
     }
 
     const now = new Date();
-    const paidAt = dto.date ? `${dto.date} ${now.toTimeString().split(' ')[0]}` : now.toISOString();
+    const paidAt = dto.date
+      ? `${dto.date} ${getClinicTimeWithSeconds(now)}`
+      : now.toISOString();
 
     return await this.prisma.$transaction(
       async (tx) => {
@@ -417,6 +427,16 @@ export class InvoiceService {
 
         const receiptNumber = await this.generateReceiptNumber(tx, dto.date);
 
+        const methodLower = (dto.method || 'Cash').toLowerCase().trim();
+        const isUpi =
+          methodLower === 'upi' ||
+          methodLower.includes('upi') ||
+          methodLower.includes('gpay') ||
+          methodLower.includes('phonepe') ||
+          methodLower.includes('paytm');
+        const resolvedUpiRef =
+          dto.upiReference?.trim() || (isUpi ? dto.reference?.trim() || null : null);
+
         const createdInvPayment = await tx.invoicePayment.create({
           data: {
             receiptNumber,
@@ -425,7 +445,8 @@ export class InvoiceService {
             paymentId: BigInt(idStr),
             amount,
             method: dto.method || 'Cash',
-            reference: dto.reference ?? null,
+            reference: dto.reference?.trim() || resolvedUpiRef || null,
+            upiReference: resolvedUpiRef,
             paidAt,
             receivedBy: userId ? BigInt(userId) : null,
             shiftId: activeShiftId,
@@ -436,7 +457,7 @@ export class InvoiceService {
         if (activeShiftId && (tx as any).cashTransaction) {
           const methodStr = (dto.method || 'Cash').toLowerCase().trim();
           const isCash = methodStr === '' || methodStr === 'cash';
-          const dateStr = now.toISOString().slice(0, 10).replace(/-/g, '');
+          const dateStr = getClinicCompactDate(now);
           const count = await (tx as any).cashTransaction.count({
             where: { transactionNumber: { startsWith: `CTX-${dateStr}-` } },
           });
@@ -636,7 +657,7 @@ export class InvoiceService {
 
         if (activeShiftId && (tx as any).cashTransaction) {
           const now = new Date();
-          const dateStr = now.toISOString().slice(0, 10).replace(/-/g, '');
+          const dateStr = getClinicCompactDate(now);
           const count = await (tx as any).cashTransaction.count({
             where: { transactionNumber: { startsWith: `CTX-${dateStr}-` } },
           });
@@ -801,19 +822,70 @@ export class InvoiceService {
       throw new NotFoundException(`Consultation #${consultationId} not found.`);
     }
 
-    // Default consultation fee lookup
-    let fee = 500;
+    // P1-6: Authoritative Consultation Fee Resolution (no silent ₹500 fallback)
+    const manualUnitPrice = dto.items?.[0]?.unit_price;
     const cat = await this.prisma.paymentCategory.findFirst({
       where: { kind: 'consultation', active: true },
     });
-    if (cat && cat.cPrice) {
-      fee = Number(cat.cPrice);
+
+    let fee: number | null =
+      manualUnitPrice !== undefined && manualUnitPrice !== null
+        ? Number(manualUnitPrice)
+        : null;
+
+    if (fee === null) {
+      let visitType = 'first_visit';
+      if (consultation.appointmentId && (this.prisma as any).appointment?.findUnique) {
+        const appt = await (this.prisma as any).appointment.findUnique({
+          where: { id: consultation.appointmentId },
+          select: { visitType: true },
+        });
+        if (appt?.visitType) {
+          visitType = appt.visitType;
+        }
+      }
+
+      const doctorId = consultation.doctorId ?? null;
+      const patientTypeId = consultation.patient?.patientTypeId ?? null;
+
+      if ((this.prisma as any).visitFee?.findFirst) {
+        const vfRepo = (this.prisma as any).visitFee;
+        const candidates: Array<Record<string, unknown>> = [];
+        if (doctorId && patientTypeId) {
+          candidates.push({ doctorId, visitType, patientTypeId, active: true });
+        }
+        if (doctorId) {
+          candidates.push({ doctorId, visitType, patientTypeId: null, active: true });
+          if (visitType !== 'first_visit') {
+            candidates.push({ doctorId, visitType: 'first_visit', active: true });
+          }
+        }
+        candidates.push({ doctorId: null, visitType, patientTypeId: null, active: true });
+
+        for (const where of candidates) {
+          const vf = await vfRepo.findFirst({ where });
+          if (vf?.amount !== undefined && vf?.amount !== null) {
+            fee = Number(vf.amount);
+            break;
+          }
+        }
+      }
+
+      if (fee === null && cat?.cPrice !== undefined && cat?.cPrice !== null) {
+        fee = Number(cat.cPrice);
+      }
+
+      if (fee === null) {
+        throw new BadRequestException(
+          'Consultation fee is not configured for this doctor or visit type. Configure Visit Fee or enter a fee manually.',
+        );
+      }
     }
 
     const invoiceDto: CreateInvoiceDto = {
       patient: consultation.patientId.toString(),
       doctor: consultation.doctorId ? consultation.doctorId.toString() : undefined,
-      date: new Date().toISOString().slice(0, 10),
+      date: getClinicDateString(),
       consultation_id: consultation.id.toString(),
       appointment_id: consultation.appointmentId ? consultation.appointmentId.toString() : undefined,
       branchId: consultation.branchId ? consultation.branchId.toString() : (user?.branchId || undefined),
@@ -821,7 +893,7 @@ export class InvoiceService {
         {
           name: `Consultation - ${consultation.doctor ? consultation.doctor.name : 'OPD'}`,
           quantity: 1,
-          unit_price: dto.items?.[0]?.unit_price ?? fee,
+          unit_price: fee,
           payment_category_id: cat ? cat.id.toString() : undefined,
           doctor_id: consultation.doctorId ? consultation.doctorId.toString() : undefined,
         },
@@ -879,7 +951,7 @@ export class InvoiceService {
     const invoiceDto: CreateInvoiceDto = {
       patient: labOrder.patientId.toString(),
       doctor: labOrder.doctorId ? labOrder.doctorId.toString() : undefined,
-      date: new Date().toISOString().slice(0, 10),
+      date: getClinicDateString(),
       lab_order_id: labOrder.id.toString(),
       branchId: labOrder.branchId ? labOrder.branchId.toString() : (user?.branchId || undefined),
       items: items.length > 0 ? items : [{ name: 'Laboratory Investigations', quantity: 1, unit_price: 0 }],
@@ -1369,6 +1441,7 @@ export class InvoiceService {
         status: pay.status || 'COMPLETED',
         method: pay.method || 'Cash',
         reference: pay.reference || null,
+        upiReference: pay.upiReference || null,
         paidAt: pay.paidAt || null,
         receivedBy: pay.receivedBy ? pay.receivedBy.toString() : null,
         createdAt: pay.createdAt ? pay.createdAt.toISOString() : null,

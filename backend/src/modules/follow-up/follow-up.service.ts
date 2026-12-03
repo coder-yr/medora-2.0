@@ -7,6 +7,7 @@ import {
 } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { NotificationService } from '../notification/notification.service';
+import { getClinicCompactDate } from '../../common/utils/clinic-date.util';
 import { AuthUser } from '../../common/types/auth-user.interface';
 import {
   CreateFollowUpDto,
@@ -30,8 +31,7 @@ export class FollowUpService {
    * Generates a unique, sequential follow-up number: FOL-YYYYMMDD-XXXX
    */
   private async generateFollowUpNumber(): Promise<string> {
-    const today = new Date();
-    const datePrefix = today.toISOString().split('T')[0].replace(/-/g, '');
+    const datePrefix = getClinicCompactDate();
     const prefix = `FOL-${datePrefix}-`;
 
     const count = await this.prisma.followUp.count({

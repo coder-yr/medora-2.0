@@ -427,6 +427,59 @@ describe('InvoiceService - Phase 10.5.6 (Billing, Invoicing, Refunds & Clinical 
       expect(inv2.invoiceNumber).toBe(inv1.invoiceNumber);
     });
 
+    it('resolves consultation fee from VisitFee (doctorId + visitType) before PaymentCategory', async () => {
+      const user = { id: '99', organizationId: '1', branchId: '5' };
+      mockPrisma.consultation.findUnique.mockResolvedValueOnce({
+        id: BigInt(56),
+        patientId: BigInt(mockPatient.id),
+        doctorId: BigInt(mockDoctor.id),
+        appointmentId: BigInt(700),
+        date: new Date('2026-12-03'),
+        branchId: BigInt(5),
+        patient: mockPatient,
+        doctor: mockDoctor,
+      });
+      mockPrisma.appointment = {
+        findUnique: jest.fn().mockResolvedValue({ visitType: 'follow_up' }),
+        update: jest.fn().mockResolvedValue({}),
+      };
+      mockPrisma.visitFee = {
+        findFirst: jest.fn().mockResolvedValue({
+          id: BigInt(9),
+          doctorId: BigInt(mockDoctor.id),
+          visitType: 'follow_up',
+          amount: new Prisma.Decimal('250.00'),
+        }),
+      };
+
+      try {
+        const inv = await service.createFromConsultation('56', {}, user);
+        expect(inv.grossTotal).toBe('250.00');
+      } finally {
+        delete mockPrisma.appointment;
+        delete mockPrisma.visitFee;
+      }
+    });
+
+    it('throws BadRequestException instead of silent 500 fallback when no VisitFee or PaymentCategory exists', async () => {
+      const user = { id: '99', organizationId: '1', branchId: '5' };
+      mockPrisma.consultation.findUnique.mockResolvedValueOnce({
+        id: BigInt(57),
+        patientId: BigInt(mockPatient.id),
+        doctorId: BigInt(mockDoctor.id),
+        appointmentId: null,
+        date: new Date('2026-12-03'),
+        branchId: BigInt(5),
+        patient: mockPatient,
+        doctor: mockDoctor,
+      });
+      mockPrisma.paymentCategory.findFirst.mockResolvedValueOnce(null);
+
+      await expect(service.createFromConsultation('57', {}, user)).rejects.toThrow(
+        BadRequestException,
+      );
+    });
+
     it('idempotently creates an invoice from a laboratory diagnostic order', async () => {
       const user = { id: '99', organizationId: '1', branchId: '5' };
       const inv1 = await service.createFromLabOrder('991', user);

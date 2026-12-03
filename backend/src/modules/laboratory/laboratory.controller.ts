@@ -20,6 +20,8 @@ import { PermissionsGuard } from '../../common/guards/permissions.guard';
 import { RolesGuard } from '../../common/guards/roles.guard';
 import { ClinicalAccessGuard } from '../../common/guards/clinical-access.guard';
 import { ProtectClinicalAccess } from '../../common/decorators/clinical-access.decorator';
+import { RequireEntitlement } from '../../common/decorators/entitlement.decorator';
+import { MODULE_KEYS } from '../../common/constants/edition-modules';
 import { CurrentUser } from '../../common/decorators/current-user.decorator';
 import { AuthUser } from '../../common/types/auth-user.interface';
 import { RequirePermissions } from '../../common/decorators/permissions.decorator';
@@ -43,6 +45,7 @@ import { QueryLabCatalogueDto, QueryLabOrdersDto } from './dto/query-lab.dto';
 @ApiBearerAuth()
 @UseGuards(JwtAuthGuard, RolesGuard, PermissionsGuard, ClinicalAccessGuard)
 @ProtectClinicalAccess()
+@RequireEntitlement(MODULE_KEYS.LABORATORY)
 @Controller('lab')
 export class LaboratoryController {
   constructor(private readonly labService: LaboratoryService) {}

@@ -29,6 +29,9 @@ export const AppShell: React.FC = () => {
     userBranches,
     activeBranchId,
     setActiveBranchId,
+    organization,
+    organizationEdition,
+    enabledModules,
     token,
     apiBaseUrl,
     handleLogout,
@@ -69,18 +72,27 @@ export const AppShell: React.FC = () => {
     return () => clearInterval(interval);
   }, [checkBackendHealth]);
 
-  // Phase 8.2: Role-tailored department branding and navigation hierarchy
+  // Phase 8.2 + Clinic Edition: Role- and module-tailored navigation hierarchy
+  const navOptions = useMemo(
+    () => ({
+      organizationEdition,
+      enabledModules,
+      organizationName: organization?.name,
+    }),
+    [organizationEdition, enabledModules, organization?.name],
+  );
+
   const roleMeta = useMemo(() => {
-    return getRoleDepartmentMeta(userRole);
-  }, [userRole]);
+    return getRoleDepartmentMeta(userRole, organizationEdition, organization?.name);
+  }, [userRole, organizationEdition, organization?.name]);
 
   const roleSections = useMemo(() => {
-    return getRoleNavigation(userRole, userPermissions);
-  }, [userRole, userPermissions]);
+    return getRoleNavigation(userRole, userPermissions, navOptions);
+  }, [userRole, userPermissions, navOptions]);
 
   const roleQuickActions = useMemo(() => {
-    return getRoleQuickActions(userRole, userPermissions);
-  }, [userRole, userPermissions]);
+    return getRoleQuickActions(userRole, userPermissions, navOptions);
+  }, [userRole, userPermissions, navOptions]);
 
   // Determine active title based on role navigation items first, fallback to master NAVIGATION_ITEMS
   const activeTitle = useMemo(() => {
@@ -120,7 +132,7 @@ export const AppShell: React.FC = () => {
           <div style={{ minWidth: 0, flex: 1 }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
               <h1 style={{ fontSize: 16, margin: 0, fontWeight: 800, color: 'var(--text-main)', letterSpacing: '-0.02em' }}>
-                MEDORA 2.0
+                {organizationEdition === 'CLINIC' && !isSuperAdmin ? 'MEDORA CLINIC' : 'MEDORA 2.0'}
               </h1>
               <span style={{
                 background: 'var(--primary-light)',

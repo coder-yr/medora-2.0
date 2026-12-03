@@ -13,6 +13,8 @@ import {
 } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
 import { HospitalPermission } from '../../common/constants/permissions.enum';
+import { MODULE_KEYS } from '../../common/constants/edition-modules';
+import { RequireEntitlement } from '../../common/decorators/entitlement.decorator';
 import { RequirePermissions } from '../../common/decorators/permissions.decorator';
 import { CurrentUser } from '../../common/decorators/current-user.decorator';
 import { ProtectClinicalAccess } from '../../common/decorators/clinical-access.decorator';
@@ -33,6 +35,7 @@ import { PatientService } from './patient.service';
 @ApiBearerAuth()
 @UseGuards(PermissionsGuard, ClinicalAccessGuard)
 @ProtectClinicalAccess()
+@RequireEntitlement(MODULE_KEYS.PATIENTS)
 @Controller('patients')
 export class PatientController {
   constructor(private readonly patientService: PatientService) {}

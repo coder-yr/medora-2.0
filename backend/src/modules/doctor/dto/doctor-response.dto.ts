@@ -19,7 +19,16 @@ export class DoctorResponseDto {
   @ApiPropertyOptional({ example: 'Cardiology', nullable: true })
   department!: string | null;
 
-  @ApiPropertyOptional({ example: 'MBBS, FCPS', nullable: true })
+  @ApiPropertyOptional({ example: 'MBBS, MD (General Medicine)', nullable: true })
+  qualifications!: string | null;
+
+  @ApiPropertyOptional({ example: 'MMC-2016/04/1842', nullable: true })
+  registrationNumber!: string | null;
+
+  @ApiPropertyOptional({ example: 'Maharashtra Medical Council', nullable: true })
+  medicalCouncil!: string | null;
+
+  @ApiPropertyOptional({ example: 'MBBS, MD', nullable: true })
   profile!: string | null;
 
   @ApiPropertyOptional({ example: 'doctors/photo_123.jpg', nullable: true })

@@ -13,6 +13,7 @@ export interface Patient {
   sex?: string | null;
   bloodGroup?: string | null;
   cnic?: string | null;
+  abhaAddress?: string | null;
   guardianRelation?: string | null;
   guardianMrn?: string | null;
   mlc?: boolean;
@@ -44,6 +45,7 @@ export interface CreatePatientDto {
   sex?: string;
   bloodGroup?: string;
   cnic?: string;
+  abhaAddress?: string;
   guardianRelation?: string;
   guardianMrn?: string;
   mlc?: boolean;

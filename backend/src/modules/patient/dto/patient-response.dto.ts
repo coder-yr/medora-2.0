@@ -40,6 +40,9 @@ export class PatientResponseDto {
   @ApiPropertyOptional({ example: '35201-1234567-1' })
   cnic?: string | null;
 
+  @ApiPropertyOptional({ example: 'asha.patil@abdm' })
+  abhaAddress?: string | null;
+
   @ApiPropertyOptional({ example: 'Father' })
   guardianRelation?: string | null;
 

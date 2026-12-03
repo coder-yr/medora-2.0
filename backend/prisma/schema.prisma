@@ -913,6 +913,7 @@ model Patient {
   name             String    @db.VarChar(100)
   email            String?   @db.VarChar(100)
   phone            String?   @db.VarChar(100)
+  normalizedPhone  String?   @map("normalized_phone") @db.VarChar(30)
   address          String?   @db.VarChar(255)
   birthdate        String?   @db.VarChar(100)
   age              String?   @db.VarChar(100)
@@ -920,6 +921,7 @@ model Patient {
   bloodGroup       String?   @map("bloodgroup") @db.VarChar(50)
   patientTypeId    BigInt?   @map("patient_type_id")
   cnic             String?   @db.VarChar(50)
+  abhaAddress      String?   @map("abha_address") @db.VarChar(120)
   fatherName       String?   @map("father_name") @db.VarChar(100)
   guardianRelation String?   @map("guardian_relation") @db.VarChar(50)
   guardianMrn      String?   @map("guardian_mrn") @db.VarChar(50)
@@ -973,6 +975,7 @@ model Patient {
   @@index([branchId])
   @@index([cnic])
   @@index([phone])
+  @@index([normalizedPhone])
   @@index([oldMrn])
   @@map("patient")
 }
@@ -1234,6 +1237,9 @@ model Doctor {
   phone         String?   @db.VarChar(50)
   address       String?   @db.VarChar(255)
   department    String?   @db.VarChar(100)
+  qualifications     String? @db.VarChar(150)
+  registrationNumber String? @map("registration_number") @db.VarChar(80)
+  medicalCouncil     String? @map("medical_council") @db.VarChar(120)
   profile       String?   @db.Text
   imageUrl      String?   @map("img_url") @db.VarChar(255)
   x             String?   @default("") @db.VarChar(50)
@@ -2653,6 +2659,7 @@ model InvoicePayment {
   status          String    @default("COMPLETED") @db.VarChar(20) // COMPLETED, PARTIALLY_REFUNDED, REFUNDED, VOID
   method          String?   @default("Cash") @db.VarChar(60) // Cash, UPI, Card, Bank transfer, Cheque, Online, Write-off
   reference       String?   @db.VarChar(120)
+  upiReference    String?   @map("upi_reference") @db.VarChar(120)
   paidAt          String?   @map("paid_at") @db.VarChar(100)
   receivedBy      BigInt?   @map("received_by")
   shiftCloseId    BigInt?   @map("shift_close_id")

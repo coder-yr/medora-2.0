@@ -1,9 +1,34 @@
 import React, { createContext, useState, useEffect, useCallback } from 'react';
-import type { AuthUser, AuthResponse, UserBranch } from '../types/auth';
+import type { AuthOrganizationSummary, AuthUser, AuthResponse, UserBranch } from '../types/auth';
+import { resolveFallbackModules } from '../config/edition-modules';
 import { resolveUserRole, type AppRole } from '../app/role-resolution';
 import { getApiBaseUrl } from '../config/api';
 
 const API_BASE_URL = getApiBaseUrl();
+
+function extractOrganizationSummary(user: AuthUser): AuthOrganizationSummary | null {
+  if (user.organization && typeof user.organization === 'object') {
+    const edition = (user.organization.edition || user.organizationEdition || 'CLINIC').toUpperCase();
+    return {
+      id: String(user.organization.id || user.organizationId || ''),
+      name: user.organization.name || 'Clinic Workspace',
+      edition,
+      enabledModules: Array.isArray(user.organization.enabledModules)
+        ? user.organization.enabledModules
+        : resolveFallbackModules(edition),
+    };
+  }
+  if (user.organizationId) {
+    const edition = (user.organizationEdition || 'CLINIC').toUpperCase();
+    return {
+      id: String(user.organizationId),
+      name: 'Clinic Workspace',
+      edition,
+      enabledModules: resolveFallbackModules(edition),
+    };
+  }
+  return null;
+}
 
 interface AuthContextType {
   token: string;
@@ -12,6 +37,10 @@ interface AuthContextType {
   userPermissions: string[];
   userBranches: UserBranch[];
   activeBranchId: string;
+  organization: AuthOrganizationSummary | null;
+  organizationEdition: string;
+  enabledModules: string[];
+  hasModule: (moduleKey?: string) => boolean;
   authLoading: boolean;
   apiBaseUrl: string;
   setActiveBranchId: (id: string) => void;
@@ -28,6 +57,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const [userRole, setUserRole] = useState<AppRole>('');
   const [userPermissions, setUserPermissions] = useState<string[]>([]);
   const [userBranches, setUserBranches] = useState<UserBranch[]>([]);
+  const [organization, setOrganization] = useState<AuthOrganizationSummary | null>(null);
   const [activeBranchId, setActiveBranchIdState] = useState<string>(
     () => localStorage.getItem('medora_active_branch') || '1',
   );
@@ -47,6 +77,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     setUserRole('');
     setUserPermissions([]);
     setUserBranches([]);
+    setOrganization(null);
   }, []);
 
   /**
@@ -58,6 +89,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       setCurrentUser(null);
       setUserRole('');
       setUserPermissions([]);
+      setOrganization(null);
       setAuthLoading(false);
       return;
     }
@@ -80,6 +112,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         const resolved = resolveUserRole(user);
         const permissions: string[] = Array.isArray(user.permissions) ? user.permissions : [];
 
+        const orgSummary = extractOrganizationSummary(user);
         const normalizedUser: AuthUser = {
           id: String(user.id),
           email: user.email,
@@ -90,14 +123,16 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
           branchId: user.branchId ? String(user.branchId) : undefined,
           organizationId: user.organizationId ? String(user.organizationId) : undefined,
           organizationRole: user.organizationRole || undefined,
-          organizationEdition: user.organizationEdition || undefined,
+          organizationEdition: orgSummary?.edition || user.organizationEdition || undefined,
           organizationStatus: user.organizationStatus || undefined,
+          organization: orgSummary || undefined,
           isSuperAdmin: Boolean(user.isSuperAdmin),
         };
 
         setCurrentUser(normalizedUser);
         setUserRole(resolved);
         setUserPermissions(permissions);
+        setOrganization(orgSummary);
         sessionStorage.setItem('medora_user', JSON.stringify(normalizedUser));
 
         // Fetch authorized branches for the validated user
@@ -173,6 +208,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
       const resolvedRole = resolveUserRole(auth.user);
       const permissions: string[] = Array.isArray(auth.user.permissions) ? auth.user.permissions : [];
+      const orgSummary = extractOrganizationSummary(auth.user);
       const normalizedUser: AuthUser = {
         ...auth.user,
         role: resolvedRole,
@@ -180,14 +216,16 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         permissions,
         organizationId: auth.user.organizationId ? String(auth.user.organizationId) : undefined,
         organizationRole: auth.user.organizationRole || undefined,
-        organizationEdition: auth.user.organizationEdition || undefined,
+        organizationEdition: orgSummary?.edition || auth.user.organizationEdition || undefined,
         organizationStatus: auth.user.organizationStatus || undefined,
+        organization: orgSummary || undefined,
         isSuperAdmin: Boolean(auth.user.isSuperAdmin),
       };
 
       setCurrentUser(normalizedUser);
       setUserRole(resolvedRole);
       setUserPermissions(permissions);
+      setOrganization(orgSummary);
       sessionStorage.setItem('medora_user', JSON.stringify(normalizedUser));
 
       if (auth.user.branches && auth.user.branches.length > 0) {
@@ -202,6 +240,23 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     [setActiveBranchId, handleLogout],
   );
 
+  const organizationEdition = (
+    organization?.edition ||
+    currentUser?.organizationEdition ||
+    'CLINIC'
+  ).toUpperCase();
+
+  const enabledModules = organization?.enabledModules ?? resolveFallbackModules(organizationEdition);
+
+  const hasModule = useCallback(
+    (moduleKey?: string) => {
+      if (!moduleKey) return true;
+      if (currentUser?.isSuperAdmin) return true;
+      return enabledModules.includes(moduleKey);
+    },
+    [currentUser?.isSuperAdmin, enabledModules],
+  );
+
   return (
     <AuthContext.Provider
       value={{
@@ -211,6 +266,10 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         userPermissions,
         userBranches,
         activeBranchId,
+        organization,
+        organizationEdition,
+        enabledModules,
+        hasModule,
         authLoading,
         apiBaseUrl: API_BASE_URL,
         setActiveBranchId,

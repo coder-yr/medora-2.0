@@ -3,7 +3,8 @@ import { BrowserRouter, Routes, Route, Navigate, useNavigate, useLocation } from
 
 // Authentication & Core Context
 import { AuthProvider, useAuth } from './context/AuthContext';
-import { ProtectedRoute, RequirePermission, RequireSuperAdmin } from './app/RouteGuard';
+import { ProtectedRoute, RequirePermission, RequireEntitlement, RequireSuperAdmin } from './app/RouteGuard';
+import { MODULE_KEYS } from './config/edition-modules';
 import { AppShell } from './app/AppShell';
 import { getDefaultRouteForRole } from './app/navigation-utils';
 import { resolveUserRole } from './app/role-resolution';
@@ -359,41 +360,51 @@ export function App() {
             <Route
               path="/patients"
               element={
-                <RequirePermission permission="patient_view">
-                  <PatientRoute />
-                </RequirePermission>
+                <RequireEntitlement module={MODULE_KEYS.PATIENTS} label="Patient Registry">
+                  <RequirePermission permission="patient_view">
+                    <PatientRoute />
+                  </RequirePermission>
+                </RequireEntitlement>
               }
             />
             <Route
               path="/appointments"
               element={
-                <RequirePermission permission="appointment_view">
-                  <AppointmentRoute />
-                </RequirePermission>
+                <RequireEntitlement module={MODULE_KEYS.APPOINTMENTS} label="Appointments">
+                  <RequirePermission permission="appointment_view">
+                    <AppointmentRoute />
+                  </RequirePermission>
+                </RequireEntitlement>
               }
             />
             <Route
               path="/consultations"
               element={
-                <RequirePermission permission="consultation_view">
-                  <ConsultationRoute />
-                </RequirePermission>
+                <RequireEntitlement module={MODULE_KEYS.CONSULTATIONS} label="Consultations">
+                  <RequirePermission permission="consultation_view">
+                    <ConsultationRoute />
+                  </RequirePermission>
+                </RequireEntitlement>
               }
             />
             <Route
               path="/follow-ups"
               element={
-                <RequirePermission permission="consultation_view">
-                  <FollowUpRoute />
-                </RequirePermission>
+                <RequireEntitlement module={MODULE_KEYS.FOLLOW_UPS} label="Follow-ups & Alerts">
+                  <RequirePermission permission="consultation_view">
+                    <FollowUpRoute />
+                  </RequirePermission>
+                </RequireEntitlement>
               }
             />
             <Route
               path="/prescriptions"
               element={
-                <RequirePermission permission="prescription_view">
-                  <PrescriptionRoute />
-                </RequirePermission>
+                <RequireEntitlement module={MODULE_KEYS.PRESCRIPTIONS} label="Prescriptions">
+                  <RequirePermission permission="prescription_view">
+                    <PrescriptionRoute />
+                  </RequirePermission>
+                </RequireEntitlement>
               }
             />
 
@@ -401,33 +412,41 @@ export function App() {
             <Route
               path="/pharmacy"
               element={
-                <RequirePermission permission="pharmacy_view">
-                  <PharmacyRoute />
-                </RequirePermission>
+                <RequireEntitlement module={MODULE_KEYS.PHARMACY} label="Pharmacy & Inventory">
+                  <RequirePermission permission="pharmacy_view">
+                    <PharmacyRoute />
+                  </RequirePermission>
+                </RequireEntitlement>
               }
             />
             <Route
               path="/medicines"
               element={
-                <RequirePermission permission="medicine_view">
-                  <MedicineRoute />
-                </RequirePermission>
+                <RequireEntitlement module={MODULE_KEYS.MEDICINES} label="Medicine Catalogue">
+                  <RequirePermission permission="medicine_view">
+                    <MedicineRoute />
+                  </RequirePermission>
+                </RequireEntitlement>
               }
             />
             <Route
               path="/laboratory"
               element={
-                <RequirePermission permission="lab_view">
-                  <LaboratoryRoute />
-                </RequirePermission>
+                <RequireEntitlement module={MODULE_KEYS.LABORATORY} label="Laboratory">
+                  <RequirePermission permission="lab_view">
+                    <LaboratoryRoute />
+                  </RequirePermission>
+                </RequireEntitlement>
               }
             />
             <Route
               path="/radiology"
               element={
-                <RequirePermission permission="radiology_view">
-                  <RadiologyRoute />
-                </RequirePermission>
+                <RequireEntitlement module={MODULE_KEYS.RADIOLOGY} label="Radiology">
+                  <RequirePermission permission="radiology_view">
+                    <RadiologyRoute />
+                  </RequirePermission>
+                </RequireEntitlement>
               }
             />
 
@@ -435,25 +454,31 @@ export function App() {
             <Route
               path="/inpatient"
               element={
-                <RequirePermission permission="inpatient_view">
-                  <InpatientRoute />
-                </RequirePermission>
+                <RequireEntitlement module={MODULE_KEYS.INPATIENT} label="Inpatient & Beds">
+                  <RequirePermission permission="inpatient_view">
+                    <InpatientRoute />
+                  </RequirePermission>
+                </RequireEntitlement>
               }
             />
             <Route
               path="/cashier"
               element={
-                <RequirePermission permission="cashier_view">
-                  <CashierRoute />
-                </RequirePermission>
+                <RequireEntitlement module={MODULE_KEYS.CASHIER} label="Cashier Till">
+                  <RequirePermission permission="cashier_view">
+                    <CashierRoute />
+                  </RequirePermission>
+                </RequireEntitlement>
               }
             />
             <Route
               path="/billing"
               element={
-                <RequirePermission permission="invoice_view">
-                  <BillingRoute />
-                </RequirePermission>
+                <RequireEntitlement module={MODULE_KEYS.BILLING} label="Billing & Invoicing">
+                  <RequirePermission permission="invoice_view">
+                    <BillingRoute />
+                  </RequirePermission>
+                </RequireEntitlement>
               }
             />
 
@@ -469,25 +494,31 @@ export function App() {
             <Route
               path="/departments"
               element={
-                <RequirePermission permission="department_view">
-                  <DepartmentRoute />
-                </RequirePermission>
+                <RequireEntitlement module={MODULE_KEYS.DEPARTMENTS} label="Departments">
+                  <RequirePermission permission="department_view">
+                    <DepartmentRoute />
+                  </RequirePermission>
+                </RequireEntitlement>
               }
             />
             <Route
               path="/staff"
               element={
-                <RequirePermission permission="staff_view">
-                  <StaffRoute />
-                </RequirePermission>
+                <RequireEntitlement module={MODULE_KEYS.STAFF} label="Staff & HR Directory">
+                  <RequirePermission permission="staff_view">
+                    <StaffRoute />
+                  </RequirePermission>
+                </RequireEntitlement>
               }
             />
             <Route
               path="/accounting"
               element={
-                <RequirePermission permission="accounting_view">
-                  <AccountingRoute />
-                </RequirePermission>
+                <RequireEntitlement module={MODULE_KEYS.ACCOUNTING} label="General Accounting">
+                  <RequirePermission permission="accounting_view">
+                    <AccountingRoute />
+                  </RequirePermission>
+                </RequireEntitlement>
               }
             />
             <Route

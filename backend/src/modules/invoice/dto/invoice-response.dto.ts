@@ -79,6 +79,9 @@ export class InvoicePaymentResponseDto {
   @ApiPropertyOptional({ example: 'TXN-00129' })
   reference?: string | null;
 
+  @ApiPropertyOptional({ example: '432819048219' })
+  upiReference?: string | null;
+
   @ApiPropertyOptional({ example: '2026-10-28 10:15:00' })
   paidAt?: string | null;
 

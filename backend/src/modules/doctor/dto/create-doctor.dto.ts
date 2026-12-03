@@ -57,7 +57,37 @@ export class CreateDoctorDto {
   department?: string;
 
   @ApiPropertyOptional({
-    example: 'MBBS, FCPS (Cardiology), 12 years clinical experience',
+    example: 'MBBS, MD (General Medicine)',
+    description: 'Verified academic degrees & medical qualifications',
+    maxLength: 150,
+  })
+  @IsOptional()
+  @IsString()
+  @MaxLength(150)
+  qualifications?: string;
+
+  @ApiPropertyOptional({
+    example: 'MMC-2016/04/1842',
+    description: 'State/National Medical Council registration number (NMC / MMC)',
+    maxLength: 80,
+  })
+  @IsOptional()
+  @IsString()
+  @MaxLength(80)
+  registrationNumber?: string;
+
+  @ApiPropertyOptional({
+    example: 'Maharashtra Medical Council',
+    description: 'Registering medical council name',
+    maxLength: 120,
+  })
+  @IsOptional()
+  @IsString()
+  @MaxLength(120)
+  medicalCouncil?: string;
+
+  @ApiPropertyOptional({
+    example: 'MBBS, MD (General Medicine), 12 years clinical experience',
     description: 'Doctor bio, qualifications, and clinical profile',
     maxLength: 1000,
   })

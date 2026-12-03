@@ -5,6 +5,9 @@ export interface Doctor {
   phone?: string | null;
   address?: string | null;
   department?: string | null;
+  qualifications?: string | null;
+  registrationNumber?: string | null;
+  medicalCouncil?: string | null;
   profile?: string | null;
   imageUrl?: string | null;
   ionUserId?: string | null;
@@ -22,6 +25,9 @@ export interface CreateDoctorDto {
   phone?: string;
   address?: string;
   department?: string;
+  qualifications?: string;
+  registrationNumber?: string;
+  medicalCouncil?: string;
   profile?: string;
   procedureId?: string;
   branchId?: number;
